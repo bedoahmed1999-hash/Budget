@@ -13,6 +13,7 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <title>Family Budget</title>
+<script src="firebase-config.js"></script>
 <script>
 try {
   var th = localStorage.getItem("family-budget-theme") || "auto";
@@ -235,6 +236,24 @@ details.more summary{font-size:12px;color:var(--accent);cursor:pointer;font-weig
 .authbox .err{font-size:12px;color:var(--out);min-height:18px;margin-top:8px;text-align:center}
 .authbox .link{background:transparent;border:0;color:var(--accent);font-size:12.5px;font-weight:600;cursor:pointer;padding:8px;width:100%}
 
+
+/* ---- readability pass ---- */
+.card h2{font-size:14px;font-weight:700;letter-spacing:.1px;color:var(--text);display:flex;align-items:center;gap:8px}
+.card h2::before{content:"";width:3px;height:14px;border-radius:2px;background:var(--accent);flex:0 0 auto}
+.rowline .nm{font-size:13.5px}
+.rowline .dt{font-size:11.5px}
+table.budget{font-size:13px}
+table.budget th{font-size:11px;letter-spacing:.4px;text-transform:uppercase}
+table.budget tr:not(.kid):not(.kid2) td{background:rgba(76,194,255,.045)}
+table.budget td.p input.pr{background:var(--card2);border:1px solid var(--line)}
+table.budget td.p input.pr:focus{border-color:var(--accent);background:var(--card)}
+#incCard{border-inline-start:3px solid var(--in)}
+#expCard{border-inline-start:3px solid var(--out)}
+.quickAmts{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.quickAmts button{flex:1 1 auto;min-width:56px;padding:9px 6px;border-radius:11px;border:1px solid var(--line);
+  background:var(--card2);color:var(--text);font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer}
+.quickAmts button:active{border-color:var(--accent);background:var(--accent-soft)}
+
 /* ---- v2 additions ---- */
 .saveCard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px;box-shadow:var(--shadow);margin:10px 0;
   border-inline-start:3px solid var(--accent)}
@@ -404,6 +423,13 @@ button.link{background:transparent;border:0;color:var(--accent);font-size:12px;f
           <div class="cur" data-i18n="add.amount">Amount in Egyptian pounds</div>
           <input id="amountInput" inputmode="decimal" placeholder="0" autocomplete="off" enterkeyhint="done">
         </div>
+        <div class="quickAmts" id="quickAmts">
+          <button type="button" data-quick="50">50</button>
+          <button type="button" data-quick="100">100</button>
+          <button type="button" data-quick="200">200</button>
+          <button type="button" data-quick="500">500</button>
+          <button type="button" data-quick="1000">1000</button>
+        </div>
         <div class="dateBox">
           <div class="top">
             <label for="dateInput" data-i18n="add.date">Date</label>
@@ -437,7 +463,7 @@ button.link{background:transparent;border:0;color:var(--accent);font-size:12px;f
 
     <section class="view" id="view-budget">
       <div class="card">
-        <h2 data-i18n="budget.expTitle">Expense: plan / actual / difference</h2>
+        <h2 data-i18n="budget.expTitle">Expenses: plan, actual and difference</h2>
         <table class="budget">
           <thead>
             <tr>
@@ -455,8 +481,8 @@ button.link{background:transparent;border:0;color:var(--accent);font-size:12px;f
         <button class="btn ghost" id="copyBudget" data-i18n="budget.copy">Copy last month's plan</button>
       </div>
 
-      <div class="card">
-        <h2 data-i18n="budget.incTitle">Income: plan / actual / difference</h2>
+      <div class="card" id="incCard">
+        <h2 data-i18n="budget.incTitle">Income: plan, actual and difference</h2>
         <table class="budget">
           <thead>
             <tr>
@@ -470,6 +496,7 @@ button.link{background:transparent;border:0;color:var(--accent);font-size:12px;f
           <tbody id="incomeBody"></tbody>
           <tfoot id="incomeFoot"></tfoot>
         </table>
+        <div class="hint" data-i18n="budget.incHint">Tap any planned amount to change it for this month.</div>
       </div>
 
       <div class="card">
@@ -615,6 +642,29 @@ button.link{background:transparent;border:0;color:var(--accent);font-size:12px;f
         <div class="hint" style="text-align:start" data-i18n="set.openingInvestHint">What you had already invested before using the app.</div>
       </div>
 
+      <div class="card">
+        <h2 data-i18n="set.alerts">Alerts</h2>
+        <div class="kv"><span data-i18n="set.alertState">Notifications</span><b id="alertState">—</b></div>
+        <button class="btn ghost" id="alertBtn" data-i18n="set.alertsOff">Turn on alerts</button>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px">
+          <span style="font-size:12.5px;font-weight:600;color:var(--muted)" data-i18n="set.reportTime">Daily report time</span>
+          <input id="reportTimeInput" type="time" value="21:00"
+            style="width:120px;text-align:center;border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:8px 10px;font-weight:700">
+        </div>
+        <div class="hint" style="text-align:start" data-i18n="set.reportHint">A short summary of the day's entries.</div>
+        <div class="hint" style="text-align:start" data-i18n="set.alertsHint">Add the app to your Home Screen first.</div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="set.who">Who is entering</h2>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+          <span style="font-size:12.5px;font-weight:600;color:var(--muted)" data-i18n="set.meName">Your name</span>
+          <input id="meNameInput" type="text" maxlength="24" dir="auto"
+            style="width:150px;text-align:start;border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:8px 10px;font-weight:600">
+        </div>
+        <div class="hint" style="text-align:start" data-i18n="set.meHint">Added to every entry you make.</div>
+      </div>
+
       <div class="card" id="restoreFlatCard" style="display:none">
         <h2 data-i18n="set.categories">Categories</h2>
         <button class="btn ghost" id="restoreFlatBtn" data-i18n="set.restoreFlat">Restore the flat categories</button>
@@ -712,12 +762,9 @@ button.link{background:transparent;border:0;color:var(--accent);font-size:12px;f
    Firebase config — paste yours from the Firebase console
    (Project settings → Your apps → Web app → SDK setup and configuration)
    ============================================================ */
-var FIREBASE = {
-  apiKey:     "PASTE_API_KEY",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId:  "PASTE_PROJECT_ID",
-  appId:      "PASTE_APP_ID"
-};
+/* the config lives in firebase-config.js, so updating index.html never wipes it */
+var FIREBASE = (typeof window !== "undefined" && window.FIREBASE_CONFIG) ? window.FIREBASE_CONFIG
+             : {apiKey: "", authDomain: "", projectId: "", appId: ""};
 var COLLECTION = "budgets";          /* document id = his uid */
 var DB_KEY   = "family-budget-v1";
 var AUTH_KEY = "family-budget-auth";
@@ -737,7 +784,7 @@ var STR = {
     "month.prev":"Previous month","month.next":"Next month",
     "sync.aria":"Sync status","sync.ok":"Synced","sync.busy":"Syncing…","sync.off":"Offline",
     "sync.error":"Not synced","sync.local":"On device","sync.signedout":"Signed out",
-    "month.sub":"Spent {spent} · Income {income}","banner.config":"Firebase config is still empty, so data stays on this device only. Open index.html and paste your config (see SETUP.md).",
+    "month.sub":"Spent {spent} · Income {income}","banner.config":"No Firebase config yet, so everything stays on this device. Open firebase-config.js and paste your config (see SETUP-FIREBASE.md).",
     "home.spent":"Spent this month","home.left":"Left to spend","home.income":"Actual income","home.avg":"Daily average",
     "home.vsPlan":"Spent vs plan","home.top":"Biggest categories","home.recent":"Recent entries",
     "home.saveMonth":"This month savings","home.savePot":"Total saved","home.totalSaved":"Total saved",
@@ -747,7 +794,7 @@ var STR = {
     "home.planInvest":"Investment","home.planIncome":"Planned income","home.planTotal":"Total plan",
     "home.planMatch":"Matches your planned income exactly.","home.planUnalloc":"{x} not allocated yet.",
     "home.planOver":"{x} over your planned income.",
-    "home.saveHint":"Taken out of this month's budget. Total saved is your opening balance plus every monthly saving — the app's own pot, not your bank balance.",
+    "home.saveHint":"Set aside from this month's budget. Total saved is your opening balance plus every month's saving. This is the app's own pot, not your bank balance.",
     "home.heroNote":"Income {income} · saving {saving} · investment {invest} · installments {inst} · plan {plan}",
     "home.planNote":"Plan {plan}","home.avgNote":"{spent} ÷ {days} days","home.avgNone":"This month hasn't started",
     "home.overPlan":"Over plan by {x}","home.leftPlan":"{x} left in the plan",
@@ -758,15 +805,16 @@ var STR = {
     "add.date":"Date","add.today":"Today","add.yesterday":"Yesterday","add.forDate":"Adding for {date}",
     "add.category":"Category","add.source":"Income source","add.newCat":"+ New category","add.newSource":"+ New source",
     "add.note":"Note (optional) — e.g. supermarket","add.save":"Save","add.saveEdit":"Save changes","add.cancel":"Cancel edit",
-    "budget.expTitle":"Expense: plan / actual / difference","budget.incTitle":"Income: plan / actual / difference",
+    "budget.expTitle":"Expenses: plan, actual and difference","budget.incTitle":"Income: plan, actual and difference",
     "budget.item":"Item","budget.source":"Source","budget.plan":"Plan","budget.actual":"Actual","budget.diff":"Diff",
-    "budget.expHint":"Edit the plan any time. Actual comes from your entries.","budget.copy":"Copy last month's plan",
+    "budget.expHint":"Tap any amount in the Plan column to change it. It applies to this month only. Actual comes from your entries.",
+    "budget.incHint":"Tap any planned amount to change it for this month.","budget.copy":"Copy last month's plan",
     "budget.cats":"Expense categories","budget.sources":"Income sources",
     "budget.addCat":"+ New category","budget.addSource":"+ New source",
     "budget.catsHint":"Rename any item, or delete it. Its entries move to Other.","prompt.mergeInto":"Move everything from {name} into…","merge.aria":"Merge into another category","toast.merged":"Moved {n} entries into {target}","budget.mergeHint":"Rename, merge into another category, or delete. Entries follow the category, so history is never lost.",
     "budget.sourcesHint":"Rename any source, or delete it. Its entries move to the first source left.",
     "budget.total":"Total",
-    "home.installments":"Installments this month","home.instCount":"{n} active","home.instNone":"No active plans","home.managePlans":"Manage plans","plans.title":"Big purchases & installments","plans.add":"+ New plan","plans.hint":"The monthly installment of an active plan counts as committed money on Home.","plans.empty":"No plans yet. Add a car, a fridge, anything you are paying in installments.","plans.status.planning":"Planning","plans.status.upcoming":"Starts {month}","plans.status.active":"Active","plans.status.finished":"Finished","plans.monthly":"Monthly","plans.of":"of {total}","plans.new":"New plan","plans.edit":"Edit plan","plans.name":"Item","plans.namePh":"e.g. Car","plans.price":"Total price","plans.down":"Down payment","plans.months":"Months","plans.rate":"Annual interest %","plans.start":"First month","plans.state":"Status","plans.statePlanning":"Still planning","plans.stateRunning":"Started","plans.preview":"Monthly installment","plans.totalInterest":"Total interest","plans.totalPaid":"Total paid","act.edit":"Edit","act.delete":"Delete","act.start":"Start","act.pause":"Pause","plans.schedule":"Payment schedule","plans.colInterest":"Interest","plans.colPrincipal":"Principal","plans.colBalance":"Balance","plans.save":"Save plan","plans.deleteAsk":"Delete this plan?","plans.started":"Marked as started","plans.planningSet":"Moved back to planning","plans.needName":"Give the plan a name","plans.needPrice":"Enter the price","plans.summary":"{monthly} × {months} months","plans.left":"{n} payments left","cats.addChild":"Add sub-category","cats.subOf":"Under {name}","cats.topLevel":"Top level","cats.chooseParent":"Where does it go?","cats.childTag":"sub","confirm.delParent":"\"{name}\" has {n} entries and {c} sub-items. Its own entries move to Other and the sub-items become top level. Continue?","toast.childAdded":"Added {name} under {parent}","toast.planSaved":"Plan saved","toast.planDeleted":"Plan deleted","stats.all":"All time","stats.net":"Net for the period (income − expense − saving − investment)","stats.invested":"Invested","stats.income":"Income","stats.expense":"Expense","stats.saved":"Saved","stats.avgSpend":"Avg spend / month","stats.overMonths":"over {n} months","stats.monthsWithEntries":"{n} months with entries","stats.note":"Averages count only the {n} months that have entries, so empty months do not drag them down.","stats.noteZero":"No months with entries in this period.","stats.change":"Change vs {period}","stats.changeIncome":"Income per month","stats.changeExpense":"Spend per month","stats.changeNote":"Compared per month, so a different number of months does not skew it.","stats.trend":"Income vs expense by month","stats.share":"Biggest categories","stats.catTable":"Average spend per category per month","stats.colCat":"Category","stats.colAvg":"Avg / month","stats.colTotal":"Total","stats.colShare":"Share","stats.bestWorst":"Best and worst months","stats.best":"Lowest spend","stats.worst":"Highest spend","stats.savingGrowth":"Savings total over the period","stats.savingNote":"From {start} to {end}","stats.monthList":"Month by month","stats.netShort":"Net","year.summary":"Year summary","year.net":"Net for the year (income − expense − saving)",
+    "home.installments":"Installments this month","home.instCount":"{n} active","home.instNone":"No active plans","home.managePlans":"Manage plans","plans.title":"Big purchases & installments","plans.add":"+ New plan","plans.hint":"The monthly installment of an active plan counts as committed money on Home.","plans.empty":"No plans yet. Add a car, a fridge, anything you are paying in installments.","plans.status.planning":"Planning","plans.status.upcoming":"Starts {month}","plans.status.active":"Active","plans.status.finished":"Finished","plans.monthly":"Monthly","plans.of":"of {total}","plans.new":"New plan","plans.edit":"Edit plan","plans.name":"Item","plans.namePh":"e.g. Car","plans.price":"Total price","plans.down":"Down payment","plans.months":"Months","plans.rate":"Annual interest %","plans.start":"First month","plans.state":"Status","plans.statePlanning":"Still planning","plans.stateRunning":"Started","plans.preview":"Monthly installment","plans.totalInterest":"Total interest","plans.totalPaid":"Total paid","act.edit":"Edit","act.delete":"Delete","act.start":"Start","act.pause":"Pause","plans.schedule":"Payment schedule","plans.colInterest":"Interest","plans.colPrincipal":"Principal","plans.colBalance":"Balance","plans.save":"Save plan","plans.deleteAsk":"Delete this plan?","plans.started":"Marked as started","plans.planningSet":"Moved back to planning","plans.needName":"Give the plan a name","plans.needPrice":"Enter the price","plans.summary":"{monthly} × {months} months","plans.left":"{n} payments left","cats.addChild":"Add sub-category","cats.subOf":"Under {name}","cats.topLevel":"Top level","cats.chooseParent":"Where does it go?","cats.childTag":"sub","confirm.delParent":"\"{name}\" has {n} entries and {c} sub-items. Its own entries move to Other and the sub-items become top level. Continue?","toast.childAdded":"Added {name} under {parent}","toast.planSaved":"Plan saved","toast.planDeleted":"Plan deleted","stats.all":"All time","stats.net":"Net for the period (income − expense − saving − investment)","stats.invested":"Invested","stats.income":"Income","stats.expense":"Expense","stats.saved":"Saved","stats.avgSpend":"Average spend per month","stats.overMonths":"over {n} months","stats.monthsWithEntries":"{n} months with entries","stats.note":"Averages count only the {n} months that have entries, so empty months do not drag them down.","stats.noteZero":"No months with entries in this period.","stats.change":"Change vs {period}","stats.changeIncome":"Income per month","stats.changeExpense":"Spend per month","stats.changeNote":"Compared per month, so a different number of months does not skew it.","stats.trend":"Income vs expense by month","stats.share":"Biggest categories","stats.catTable":"Average spend per category per month","stats.colCat":"Category","stats.colAvg":"Avg / month","stats.colTotal":"Total","stats.colShare":"Share","stats.bestWorst":"Best and worst months","stats.best":"Lowest spend","stats.worst":"Highest spend","stats.savingGrowth":"Savings total over the period","stats.savingNote":"From {start} to {end}","stats.monthList":"Month by month","stats.netShort":"Net","year.summary":"Year summary","year.net":"Net for the year (income − expense − saving)",
     "year.income":"Total income","year.expense":"Total expense","year.saved":"Saved this year","year.totalSaved":"Total saved",
     "year.overYear":"across the year","year.avgMonth":"average per month",
     "year.chart":"Income and expense by month","year.legendIncome":"Income","year.legendExpense":"Expense",
@@ -784,6 +832,15 @@ var STR = {
     "set.look":"Appearance","set.auto":"Auto","set.dark":"Dark","set.light":"Light",
     "set.lang":"Language","set.langHint":"Switch the whole app between English and Arabic.",
     "set.savings":"Savings","set.opening":"Opening balance","set.openingHint":"What you had already put aside before using the app. Total saved = this plus every monthly saving.",
+    "set.alerts":"Alerts","set.alertState":"Notifications","set.alertsOn":"Alerts are on",
+    "set.alertsOff":"Turn on alerts","set.alertsBlocked":"Notifications are blocked",
+    "set.alertsHint":"Add the app to your Home Screen first, then tap Turn on alerts and allow notifications. iPhone: alerts only work from the Home Screen app on iOS 16.4 or later.",
+    "set.reportTime":"Daily report time","set.reportHint":"A short summary of the day's entries, sent as a notification at this time.",
+    "notif.thTitle":"{name} at {pct}% of the plan","notif.thBody":"{spent} of {plan} spent. {left} left this month.",
+    "notif.reportTitle":"Today in your budget","notif.reportBody":"{n} entries: spent {spent}, income {income}.",
+    "notif.test":"Alerts are on. You will hear from me at 50%, 90% and 100% of each category.",
+    "set.who":"Who is entering","set.meName":"Your name","set.meHint":"Added to every entry you make, so the family can see who entered what. Leave it empty to use your account name.",
+    "home.byWho":"by {name}","add.quick":"Quick amounts","add.lastUsed":"Last used: {name}",
     "set.categories":"Categories","set.restoreFlat":"Restore the flat categories",
     "set.restoreFlatHint":"The grouped categories are a proposal. This puts the 16 flat categories and their plan back exactly as they were.",
     "cats.tooDeep":"Sub-categories go two levels deep at most.","toast.noProposal":"Nothing to restore.",
@@ -851,7 +908,8 @@ var STR = {
     "add.note":"ملاحظة (اختياري) — مثال: سوبر ماركت","add.save":"حفظ","add.saveEdit":"حفظ التعديل","add.cancel":"إلغاء التعديل",
     "budget.expTitle":"المصروف: مخطط / فعلي / الفرق","budget.incTitle":"الدخل: مخطط / فعلي / الفرق",
     "budget.item":"البند","budget.source":"المصدر","budget.plan":"مخطط","budget.actual":"فعلي","budget.diff":"الفرق",
-    "budget.expHint":"عدّل المخطط في أي وقت. الفعلي بيتحسب من الحركات.","budget.copy":"نسخ مخطط الشهر السابق",
+    "budget.expHint":"اضغط أي مبلغ في خانة المخطط عشان تغيّره، والتغيير للشهر ده بس. الفعلي بيتحسب من الحركات.",
+    "budget.incHint":"اضغط أي مبلغ مخطط عشان تغيّره للشهر ده.","budget.copy":"نسخ مخطط الشهر السابق",
     "budget.cats":"بنود المصروف","budget.sources":"مصادر الدخل",
     "budget.addCat":"＋ بند جديد","budget.addSource":"＋ مصدر جديد",
     "budget.catsHint":"غيّر اسم أي بند أو امسحه. حركاته بتتنقل على Other.","prompt.mergeInto":"انقل كل حاجة من {name} إلى…","merge.aria":"دمج في بند تاني","toast.merged":"اتنقلت {n} حركة على {target}","budget.mergeHint":"غيّر الاسم، أو ادمج البند في بند تاني، أو امسحه. الحركات بتمشي مع البند، فمفيش حاجة بتضيع.",
@@ -875,6 +933,15 @@ var STR = {
     "set.look":"المظهر","set.auto":"تلقائي","set.dark":"غامق","set.light":"فاتح",
     "set.lang":"اللغة","set.langHint":"بدّل التطبيق كله بين الإنجليزي والعربي.",
     "set.savings":"التوفير","set.opening":"رصيد البداية","set.openingHint":"اللي كنت مجمّعه قبل ما تستخدم التطبيق. إجمالي التوفير = ده + كل توفير شهري.",
+    "set.alerts":"التنبيهات","set.alertState":"الإشعارات","set.alertsOn":"التنبيهات شغالة",
+    "set.alertsOff":"شغّل التنبيهات","set.alertsBlocked":"الإشعارات مقفولة",
+    "set.alertsHint":"ضيف التطبيق على الشاشة الرئيسية الأول، بعد كده دوس شغّل التنبيهات ووافق على الإشعارات. على الآيفون التنبيهات بتشتغل من التطبيق اللي على الشاشة الرئيسية بس، iOS 16.4 أو أحدث.",
+    "set.reportTime":"ميعاد التقرير اليومي","set.reportHint":"ملخص قصير لحركات اليوم يوصلك إشعار في الميعاد ده.",
+    "notif.thTitle":"{name} وصل {pct}% من المخطط","notif.thBody":"اتصرف {spent} من {plan}. فاضل {left} الشهر ده.",
+    "notif.reportTitle":"يومك في الميزانية","notif.reportBody":"{n} حركة: مصروف {spent}، دخل {income}.",
+    "notif.test":"التنبيهات شغالة. هبلغك عند 50% و90% و100% من كل بند.",
+    "set.who":"مين بيسجل","set.meName":"اسمك","set.meHint":"بيتكتب على كل حركة بتسجلها عشان تعرف مين سجل إيه. سيبه فاضي وهنستخدم اسم حسابك.",
+    "home.byWho":"بواسطة {name}","add.quick":"مبالغ سريعة","add.lastUsed":"آخر بند: {name}",
     "set.categories":"البنود","set.restoreFlat":"رجّع البنود المسطحة",
     "set.restoreFlatHint":"تقسيمة المجموعات دي اقتراح. الزرار ده بيرجّع الـ16 بند القديمة ومخططها زي ما كانوا بالظبط.",
     "cats.tooDeep":"البنود الفرعية مستويين بالكتير.","toast.noProposal":"مفيش حاجة ترجعها.",
@@ -1027,7 +1094,8 @@ function isConfigured(){
 }
 function emptyDB(){ return {v:3, cats:[], sources:[], months:{}, opening:{value:0, upd:0},
                            openingInvest:{value:0, upd:0}, planSeed:"", groupSeed:"",
-                           proposal:null, plans:[]}; }
+                           proposal:null, me:{name:"", upd:0}, last:null,
+                           alerts:{on:false, time:"21:00", last:"", upd:0}, fired:{}, plans:[]}; }
 
 var toastTimer=null;
 function toast(msg, isErr){
@@ -1246,6 +1314,17 @@ function normalizeDB(obj){
   }
   if(obj && obj.planSeed) db.planSeed = String(obj.planSeed);
   if(obj && obj.groupSeed) db.groupSeed = String(obj.groupSeed);
+  if(obj && obj.me && typeof obj.me === "object"){
+    db.me = {name: String(obj.me.name || "").slice(0, 24), upd: num(obj.me.upd) || 0};
+  }
+  if(obj && obj.last && obj.last.cat) db.last = {type: obj.last.type === "income" ? "income" : "expense",
+                                                 cat: String(obj.last.cat), upd: num(obj.last.upd) || 0};
+  if(obj && obj.alerts && typeof obj.alerts === "object"){
+    db.alerts = {on: !!obj.alerts.on,
+                 time: /^\d{2}:\d{2}$/.test(String(obj.alerts.time || "")) ? String(obj.alerts.time) : "21:00",
+                 last: String(obj.alerts.last || ""), upd: num(obj.alerts.upd) || 0};
+  }
+  if(obj && obj.fired && typeof obj.fired === "object") db.fired = mergeFired({}, obj.fired);
   if(obj && obj.proposal && obj.proposal.cats) db.proposal = obj.proposal;
   /* savings is no longer a category */
   db.cats = db.cats.filter(function(c){ return c.id !== "savings" || c.del; });
@@ -1277,6 +1356,14 @@ function mergeDB(a, b){
   var ivA = a.openingInvest || {value:0, upd:0}, ivB = b.openingInvest || {value:0, upd:0};
   out.openingInvest = (num(ivA.upd) >= num(ivB.upd)) ? {value:num(ivA.value), upd:num(ivA.upd)}
                                                      : {value:num(ivB.value), upd:num(ivB.upd)};
+  var meA = a.me || {}, meB = b.me || {};
+  out.me = (num(meA.upd) >= num(meB.upd)) ? {name: meA.name || "", upd: num(meA.upd)}
+                                          : {name: meB.name || "", upd: num(meB.upd)};
+  var alA = a.alerts || {upd:0}, alB = b.alerts || {upd:0};
+  out.alerts = (num(alA.upd) >= num(alB.upd)) ? alA : alB;
+  out.fired = mergeFired(a.fired, b.fired);
+  var lcA = a.last || {}, lcB = b.last || {};
+  out.last = (num(lcA.upd) >= num(lcB.upd)) ? lcA : lcB;
   out.planSeed = a.planSeed || b.planSeed || "";
   out.groupSeed = a.groupSeed || b.groupSeed || "";
   out.proposal = a.proposal || b.proposal || null;
@@ -1428,14 +1515,15 @@ function applyPlanSeed(db){
   return changed;
 }
 /* ---------------- grouped categories (a proposal he can undo in Settings) ---------------- */
-var GROUP_VERSION = "grouped-v3";
+var GROUP_VERSION = "grouped-v4";
 var GROUP_FROM = PLAN_FROM;
 var GROUP_PARENTS = [
   {id:"hb",       name:"Home & Bills"},
   {id:"family",   name:"Family"},
   {id:"health",   name:"Health"},
   {id:"pleasure", name:"Personal & Leisure"},
-  {id:"giving",   name:"Giving"}
+  {id:"giving",   name:"Giving"},
+  {id:"subs",     name:"Subscriptions"}
 ];
 var GROUP_MOVES = {
   home:"hb", maintenance:"hb", bills:"hb",
@@ -1464,7 +1552,7 @@ var GROUP_PLAN = {
   health:0, medical:950,
   pleasure:0, personal:250, leisure:750,
   giving:0, gifts:500, charity:60,
-  other:700
+  other:700, subs:0
 };
 function cloneDeep(o){ return JSON.parse(JSON.stringify(o)); }
 function isFlatDefault(plan){
@@ -1556,10 +1644,32 @@ function upgradeGroupV2(db){
   db.groupSeed = "grouped-v3";
   return changed;
 }
+/* v3 -> v4: Subscriptions joins the top level with an amount to be set */
+function upgradeGroupV3(db){
+  if(db.groupSeed !== "grouped-v3") return false;
+  var now = nowMs(), changed = false, has = false;
+  db.cats.forEach(function(c){ if(c.id === "subs") has = true; });
+  if(!has){
+    db.cats.push({id:"subs", name:"Subscriptions", color:PALETTE[db.cats.length % PALETTE.length],
+                  upd:now, del:0});
+    changed = true;
+  }
+  Object.keys(db.months).forEach(function(k){
+    if(k < GROUP_FROM) return;
+    var mm = db.months[k];
+    if(mm.grp === "grouped-v3"){ mm.grp = "grouped-v4"; changed = true; }
+    if(mm.grp === "grouped-v4" && mm.plan && mm.plan.subs === undefined){
+      mm.plan.subs = num(GROUP_PLAN.subs); mm.planUpd = now; changed = true;
+    }
+  });
+  db.groupSeed = "grouped-v4";
+  return changed;
+}
 function upgradeGroup(db){
   var changed = false;
   if(db.groupSeed === "grouped-v1") changed = upgradeGroupV1(db) || changed;
   if(db.groupSeed === "grouped-v2") changed = upgradeGroupV2(db) || changed;
+  if(db.groupSeed === "grouped-v3") changed = upgradeGroupV3(db) || changed;
   return changed;
 }
 function applyGroupProposal(db){
@@ -1645,6 +1755,32 @@ function applySeeds(db){
   var b = applyGroupProposal(db);
   var c = applyGroupPlan(db);
   return a || b || c;
+}
+/* the name attached to every entry he or his family add */
+/* thresholds already announced, per month and category */
+function mergeFired(a, b){
+  var out = {};
+  [a || {}, b || {}].forEach(function(src){
+    Object.keys(src).forEach(function(k){
+      out[k] = out[k] || {};
+      Object.keys(src[k] || {}).forEach(function(cat){
+        var prev = out[k][cat] || [], cur = src[k][cat] || [];
+        out[k][cat] = prev.concat(cur).filter(function(v, i, arr){ return arr.indexOf(v) === i; }).sort();
+      });
+    });
+  });
+  return out;
+}
+function myName(){
+  var n = (DB.me && DB.me.name) ? String(DB.me.name).trim() : "";
+  if(n) return n.slice(0, 24);
+  if(AUTH && AUTH.email) return String(AUTH.email).split("@")[0].slice(0, 24);
+  return "";
+}
+function setMyName(v){
+  var n = String(v || "").trim().slice(0, 24);
+  DB.me = {name: n, upd: nowMs()};
+  saveDB(); renderAll(); scheduleSync();
 }
 function seedPlan(){
   var p = {};
@@ -2133,7 +2269,8 @@ function renderHome(){
         '<span class="dot" style="background:'+(isInc?"var(--in)":catColor(x.cat))+'"></span>'+
         '<div style="min-width:0;flex:1">'+
           '<div class="nm cat-en">'+esc(nm)+(isInc?' <span class="incomeTag">'+esc(t("home.incomeTag"))+'</span>':'')+'</div>'+
-          '<div class="dt">'+esc(fmtDate(x.date))+(x.note ? ' · '+esc(x.note) : '')+'</div>'+
+          '<div class="dt">'+esc(fmtDate(x.date))+(x.note ? ' · '+esc(x.note) : '')+
+            (x.by ? ' · '+esc(t("home.byWho", {name: x.by})) : '')+'</div>'+
         '</div>'+
         '<div style="display:flex;align-items:center;gap:8px">'+
           '<span class="amt '+(isInc?"pos":"neg")+'">'+(isInc?"+":"−")+fmt(x.amount)+'</span>'+
@@ -2162,8 +2299,11 @@ function renderAdd(){
   if(addType === "income"){
     $("catTitle").textContent = t("add.source");
     box.innerHTML = liveSources().map(function(s){
-      return chipHTML(s.id, s.name, "#16a34a", addCat === s.id);
+      return chipHTML(s.id, s.name, "var(--in)", addCat === s.id);
     }).join("") + '<button class="chip" data-newsrc="1">'+esc(t("add.newSource"))+'</button>';
+    var s1 = $("subChips"), s2 = $("subChips2");
+    if(s1){ s1.style.display = "none"; s1.innerHTML = ""; }
+    if(s2){ s2.style.display = "none"; s2.innerHTML = ""; }
   } else {
     $("catTitle").textContent = t("add.category");
     var tops = liveTopCats();
@@ -2227,7 +2367,8 @@ function renderBudget(){
       (hasKids ? '<span class="ptot">'+esc(t("budget.totalShort", {x: fmt(planTotal)}))+'</span>' : '');
     var cls = depth === 1 ? ' class="kid"' : (depth === 2 ? ' class="kid2"' : '');
     return '<tr'+cls+'>'+
-      '<td class="cat-en" style="font-weight:'+(depth?500:600)+'">'+esc(c.name)+'</td>'+
+      '<td class="cat-en" style="font-weight:'+(depth?500:700)+'">'+
+        '<span class="dot" style="background:'+esc(c.color || "#64748b")+'"></span>'+esc(c.name)+'</td>'+
       '<td class="p" data-rollup="'+planTotal+'">'+planCell+'</td>'+
       '<td class="a">'+fmt(act)+'</td>'+
       '<td class="v '+(diff<0?"neg":(diff>0?"pos":""))+'">'+(diff===0?"0":(diff>0?"+":"")+fmt(diff))+'</td>'+
@@ -2401,6 +2542,18 @@ function renderSettings(){
   if(oi && document.activeElement !== oi) oi.value = num((DB.opening || {}).value);
   var oii = $("openingInvestInput");
   if(oii && document.activeElement !== oii) oii.value = num((DB.openingInvest || {}).value);
+  var ab = $("alertBtn"), as = $("alertState"), rt = $("reportTimeInput");
+  if(rt && document.activeElement !== rt) rt.value = (DB.alerts && DB.alerts.time) ? DB.alerts.time : "21:00";
+  if(ab && as){
+    var blocked = (typeof Notification !== "undefined" && Notification.permission === "denied");
+    var on = !!(DB.alerts && DB.alerts.on) && notifReady();
+    as.textContent = blocked ? t("set.alertsBlocked") : (on ? t("set.alertsOn") : t("set.alertsOff"));
+    as.style.color = blocked ? "var(--out)" : (on ? "var(--in)" : "var(--muted)");
+    ab.textContent = on ? t("set.alertsOn") : t("set.alertsOff");
+    ab.disabled = blocked;
+  }
+  var mn = $("meNameInput");
+  if(mn && document.activeElement !== mn) mn.value = (DB.me && DB.me.name) ? DB.me.name : "";
   var rc = $("restoreFlatCard");
   if(rc) rc.style.display = (DB.proposal && DB.proposal.cats) ? "block" : "none";
   var thv = "auto";
@@ -2769,6 +2922,14 @@ function newEntryReset(){
   $("noteInput").value = "";
   var td = todayObj();
   $("dateInput").value = dateStr(td.y, td.m, td.d);
+  /* start on the last thing he used, so the next entry is two taps */
+  if(DB.last && DB.last.cat){
+    if(DB.last.type === "income" && liveSources().some(function(s){ return s.id === DB.last.cat; })){
+      addType = "income"; addCat = DB.last.cat;
+    } else if(DB.last.type !== "income" && catById(DB.last.cat) && !catById(DB.last.cat).del){
+      addType = "expense"; addCat = DB.last.cat;
+    }
+  }
   renderAdd();
 }
 function saveEntry(){
@@ -2801,9 +2962,11 @@ function saveEntry(){
       if(moved) target.tx.push(found);
     }
   } else {
-    target.tx.push({id:uid("t"), type:addType, cat:addCat, amount:amt, date:d, note:note, upd:now, del:0});
+    target.tx.push({id:uid("t"), type:addType, cat:addCat, amount:amt, date:d, note:note,
+                    by:myName(), upd:now, del:0});
   }
 
+  DB.last = {type:addType, cat:addCat, upd:now};
   saveDB();
   var label = addType === "income" ? srcName(addCat) : catName(addCat);
   toast(t(wasEditing ? "toast.updated" : "toast.saved", {label:label, amount:fmt(amt)}));
@@ -2811,6 +2974,7 @@ function saveEntry(){
   cur.y = y; cur.m = mo;
   newEntryReset();
   renderAll();
+  checkThresholds(y, mo);
   switchView("home");
   scheduleSync();
 }
@@ -3009,6 +3173,99 @@ function setSaving(v){
   renderStats();
   scheduleSync();
 }
+/* ---------------- alerts ---------------- */
+function notifReady(){
+  return typeof Notification !== "undefined" && Notification.permission === "granted";
+}
+function sendNote(title, body, tag){
+  try {
+    var opts = {body: body, tag: tag, icon: "icon-192.png", badge: "icon-192.png", lang: LANG};
+    if(navigator.serviceWorker && navigator.serviceWorker.ready){
+      navigator.serviceWorker.ready.then(function(reg){
+        if(reg && reg.showNotification) reg.showNotification(title, opts);
+        else new Notification(title, opts);
+      }).catch(function(){ try { new Notification(title, opts); } catch(e){} });
+    } else {
+      new Notification(title, opts);
+    }
+  } catch(e){}
+}
+function markFired(k, cat, t){
+  DB.fired[k] = DB.fired[k] || {};
+  var hit = DB.fired[k][cat] || [];
+  if(hit.indexOf(t) < 0) hit.push(t);
+  DB.fired[k][cat] = hit;
+}
+function checkThresholds(y, m){
+  if(!DB.alerts || !DB.alerts.on || !notifReady()) return false;
+  var mm = getMonth(y, m, false);
+  if(!mm) return false;
+  var k = keyOf(y, m), tot = monthTotals(y, m), changed = false;
+  liveCats().forEach(function(c){
+    var plan = rollupPlan(c.id, mm.plan);
+    if(!(plan > 0)) return;
+    var spent = rollupCat(c.id, tot.byCat);
+    var pct = Math.round(spent / plan * 100);
+    var hit = (DB.fired[k] || {})[c.id] || [];
+    [50, 90, 100].forEach(function(t){
+      if(pct >= t && hit.indexOf(t) < 0){
+        sendNote(t("notif.thTitle", {name: c.name, pct: t}),
+                 t("notif.thBody", {spent: fmt(spent), plan: fmt(plan), left: fmt(Math.max(0, plan - spent))}),
+                 "th-" + k + "-" + c.id + "-" + t);
+        markFired(k, c.id, t);
+        changed = true;
+      }
+    });
+  });
+  if(changed) saveDB();
+  return changed;
+}
+function checkDailyReport(){
+  if(!DB.alerts || !DB.alerts.on || !notifReady()) return false;
+  var td = todayObj(), today = dateStr(td.y, td.m, td.d);
+  if(DB.alerts.last === today) return false;
+  var parts = String(DB.alerts.time || "21:00").split(":");
+  var now = new Date();
+  if(now.getHours() * 60 + now.getMinutes() < num(parts[0]) * 60 + num(parts[1])) return false;
+  var mm = DB.months[keyOf(td.y, td.m)];
+  if(!mm) return false;
+  var spent = 0, inc = 0, n = 0;
+  mm.tx.forEach(function(x){
+    if(x.del || x.date !== today) return;
+    n++;
+    if(x.type === "income") inc += x.amount; else spent += x.amount;
+  });
+  sendNote(t("notif.reportTitle"), t("notif.reportBody", {n: n, spent: fmt(spent), income: fmt(inc)}), "daily-" + today);
+  DB.alerts.last = today;
+  DB.alerts.upd = nowMs();
+  saveDB();
+  return true;
+}
+function enableAlerts(){
+  if(typeof Notification === "undefined"){
+    toast(t("set.alertsBlocked"), true); return;
+  }
+  if(Notification.permission === "granted"){
+    DB.alerts.on = true; DB.alerts.upd = nowMs();
+    saveDB(); renderSettings(); scheduleSync();
+    sendNote(t("notif.reportTitle"), t("notif.test"), "test-" + nowMs());
+    toast(t("notif.test"));
+    return;
+  }
+  if(Notification.permission === "denied"){
+    toast(t("set.alertsBlocked"), true); return;
+  }
+  Notification.requestPermission().then(function(p){
+    if(p === "granted"){
+      DB.alerts.on = true; DB.alerts.upd = nowMs();
+      saveDB(); renderSettings(); scheduleSync();
+      sendNote(t("notif.reportTitle"), t("notif.test"), "test-" + nowMs());
+      toast(t("notif.test"));
+    } else {
+      toast(t("set.alertsBlocked"), true);
+    }
+  });
+}
 function setInvest(v){
   var mm = getMonth(cur.y, cur.m, true);
   mm.invest = Math.max(0, num(v));
@@ -3185,6 +3442,7 @@ function exportJSON(){
   var payload = {app:"family-budget", version:3, exportedAt:new Date().toISOString(),
                  cats:DB.cats, sources:DB.sources, months:DB.months, opening:DB.opening,
                  openingInvest:DB.openingInvest, planSeed:DB.planSeed, groupSeed:DB.groupSeed,
+                 me:DB.me, last:DB.last,
                  proposal:DB.proposal, plans:DB.plans};
   var blob = new Blob([JSON.stringify(payload, null, 1)], {type:"application/json"});
   var a = document.createElement("a");
@@ -3334,12 +3592,14 @@ function bind(){
       if(card) card.scrollIntoView({block:"center"});
     }, 150);
   };
-  if($("subChips")){
-    $("subChips").onclick = function(e){
+  ["subChips", "subChips2"].forEach(function(id){
+    var box = $(id);
+    if(!box) return;
+    box.onclick = function(e){
       var b = e.target.closest("[data-cat]");
       if(b) selectCat(b.getAttribute("data-cat"));
     };
-  }
+  });
   $("addSrcBtn").onclick = addSource;
   $("exportBtn").onclick = exportJSON;
   $("importBtn").onclick = function(){ $("importFile").click(); };
@@ -3376,6 +3636,21 @@ function bind(){
   $("openingInput").onchange = function(){ setOpening(this.value); };
   $("openingInvestInput").onchange = function(){ setOpeningInvest(this.value); };
   if($("restoreFlatBtn")) $("restoreFlatBtn").onclick = restoreFlatCats;
+  if($("meNameInput")) $("meNameInput").onchange = function(){ setMyName(this.value); };
+  if($("alertBtn")) $("alertBtn").onclick = enableAlerts;
+  if($("reportTimeInput")) $("reportTimeInput").onchange = function(){
+    DB.alerts = DB.alerts || {on:false, time:"21:00", last:"", upd:0};
+    DB.alerts.time = /^\d{2}:\d{2}$/.test(this.value) ? this.value : "21:00";
+    DB.alerts.upd = nowMs();
+    saveDB(); scheduleSync();
+  };
+  if($("quickAmts")) $("quickAmts").onclick = function(e){
+    var b = e.target.closest("button[data-quick]");
+    if(!b) return;
+    var el = $("amountInput");
+    el.value = String(Math.round(num(el.value) + num(b.getAttribute("data-quick"))));
+    el.focus();
+  };
   $("themeSeg").onclick = function(e){
     var b = e.target.closest("button[data-theme-set]");
     if(b) applyTheme(b.getAttribute("data-theme-set"));
@@ -3453,6 +3728,8 @@ function init(){
   document.documentElement.setAttribute("dir", LANG === "ar" ? "rtl" : "ltr");
 
   DB = loadDB();
+  setTimeout(function(){ try { checkThresholds(cur.y, cur.m); checkDailyReport(); } catch(e){} }, 2500);
+  setInterval(function(){ try { checkDailyReport(); } catch(e){} }, 300000);
   getMonth(cur.y, cur.m, true);
   saveDB();
   loadSession();
