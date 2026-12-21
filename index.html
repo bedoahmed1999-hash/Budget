@@ -449,6 +449,14 @@ button.link{background:transparent;border:0;color:var(--accent);font-size:12px;f
   border-radius:10px;display:inline-flex;align-items:center;justify-content:center;
   min-width:44px;min-height:44px;flex:0 0 auto}
 .ibtn:active{background:var(--card2)}
+/* a small text action, still a full-size tap target */
+.linkbtn{background:transparent;border:0;color:var(--accent);font:inherit;font-size:var(--fs-small);
+  padding:10px 8px;min-height:44px;min-width:44px;border-radius:10px;cursor:pointer}
+.linkbtn:active{background:var(--accent-soft)}
+.toastbtn{background:transparent;border:0;color:inherit;font:inherit;font-weight:800;
+  text-decoration:underline;padding:8px 10px;margin-inline-start:10px;min-height:40px;cursor:pointer}
+.fitbtn{display:block;margin-top:3px;background:transparent;border:0;padding:2px 0;color:var(--accent);
+  font:inherit;font-size:var(--fs-tiny);text-align:start;cursor:pointer;text-decoration:underline}
 .iconbtn{background:transparent;border:0;color:var(--muted);padding:5px;border-radius:9px;cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;line-height:0}
 .iconbtn:active{background:var(--card2)}
@@ -617,6 +625,14 @@ input[type="number"],.num{font-variant-numeric:tabular-nums}
         </div>
         <div class="bar" style="margin-top:13px;position:relative"><i id="hBudgetBar" style="width:0"></i></div>
         <div class="note" id="hCashNote">—</div>
+        <div id="hDeficitRow" role="button" tabindex="0" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);position:relative;cursor:pointer">
+          <span class="k" style="margin:0" data-i18n="budget.deficit">Deficit</span>
+          <span style="display:flex;align-items:center;gap:8px">
+            <span id="hDeficit" style="font-weight:800;font-size:18px;direction:ltr;font-variant-numeric:tabular-nums">—</span>
+            <span id="hCountBtn" class="linkbtn" style="font-size:.85em;min-height:0;padding:4px 6px" data-i18n="home.countCash">Count cash</span>
+          </span>
+        </div>
+        <div class="note" id="hDeficitNote" style="margin-top:4px" data-i18n="home.deficitHint">Tap to enter the cash you have in hand.</div>
       </div>
 
       <div class="card" id="planCard" style="padding:12px 14px">
@@ -639,6 +655,10 @@ input[type="number"],.num{font-variant-numeric:tabular-nums}
         <div class="line" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">
           <span class="k" style="" data-i18n="home.totalSaved">Total saved</span>
           <span class="pot potEdit" id="savingPot" role="button" tabindex="0">0</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px">
+          <span id="takenOutNote" style="color:var(--muted);font-size:.92em;display:none"></span>
+          <button type="button" id="takeOutBtn" class="linkbtn" data-i18n="home.takeOut">Take out</button>
         </div>
       </div>
 
@@ -897,7 +917,7 @@ input[type="number"],.num{font-variant-numeric:tabular-nums}
         <h2 data-i18n="set.savings">Savings</h2>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
           <span style="color:var(--muted)" data-i18n="set.opening">Opening balance</span>
-          <input id="openingInput" type="number" inputmode="numeric" step="1" min="0" value="0" readonly onclick="this.blur()"
+          <input id="openingInput" type="number" inputmode="numeric" step="1" value="0" readonly onclick="this.blur()"
             style="width:120px;text-align:left;direction:ltr;border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:8px 10px;font-variant-numeric:tabular-nums;outline:none">
         </div>
       </div>
@@ -906,7 +926,7 @@ input[type="number"],.num{font-variant-numeric:tabular-nums}
         <h2 data-i18n="set.investing">Investment</h2>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
           <span style="color:var(--muted)" data-i18n="set.opening">Opening balance</span>
-          <input id="openingInvestInput" type="number" inputmode="numeric" step="1" min="0" value="0" readonly onclick="this.blur()"
+          <input id="openingInvestInput" type="number" inputmode="numeric" step="1" value="0" readonly onclick="this.blur()"
             style="width:120px;text-align:left;direction:ltr;border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:8px 10px;font-variant-numeric:tabular-nums;outline:none">
         </div>
       </div>
@@ -933,7 +953,16 @@ input[type="number"],.num{font-variant-numeric:tabular-nums}
           <input id="reportTimeInput" type="time" value="21:00"
             style="width:155px;text-align:center;direction:ltr;border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:10px;">
         </div>
+        <label style="display:flex;align-items:center;gap:10px;margin-top:12px;min-height:44px">
+          <input type="checkbox" id="deficitAlert" style="width:22px;height:22px">
+          <span style="flex:1;min-width:0" data-i18n="set.deficitAlert">End-of-month deficit reminder</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:10px;min-height:44px">
+          <input type="checkbox" id="billsAlert" style="width:22px;height:22px">
+          <span style="flex:1;min-width:0" data-i18n="set.billsAlert">Household bills reminder</span>
+        </label>
         <div class="hint" style="text-align:start" data-i18n="set.alertsHint">Add the app to your Home Screen first.</div>
+        <div class="hint" style="text-align:start" data-i18n="set.alertsInApp">These reminders appear when the app is open.</div>
       </div>
 
       <div class="card">
@@ -1186,7 +1215,7 @@ var STR = {
     "toast.importConfirm":"The file will be merged with your data. Continue?","toast.imported":"Backup merged",
     "toast.readFail":"Could not read that file",
     "subs.note":"3,400 a year \u00f7 12 \u2248 283, plus 100 monthly = 383, taken from Leisure",
-    "home.editTotalSaved":"Total saved","home.editTotalInvested":"Total invested","toast.totalSet":"Total is now {amount}","toast.totalFloor":"The months already add up to {amount}, so the total cannot be lower.","budget.savings":"Savings","home.totalEditHint":"The opening balance adjusts to match.",
+    "home.editTotalSaved":"Total saved","home.editTotalInvested":"Total invested","toast.totalSet":"Total is now {amount}","budget.savings":"Savings","home.totalEditHint":"The opening balance adjusts to match.","home.takeOut":"Take out","home.takenOut":"Taken out","home.takeOutTitle":"Take out of savings","home.takeOutSub":"Lowers the total saved. Income and expenses stay as they are.","toast.tookOut":"Took {amount} out. Total saved is now {total}.","budget.deficit":"Deficit","home.deficitHint":"Tap to enter the cash you have in hand. The gap against what the app says is left is the deficit.","home.deficitNone":"Not counted yet","home.countCash":"Count cash","budget.rollupOwn":"+ {kids} = {total}","budget.fitTotal":"Keep {total}","act.undo":"Undo","toast.undone":"Taken back","toast.undoHint":"Tap Undo to take it back","toast.fitTotal":"{name} now totals {total}","home.countTitle":"How much do you actually have?","home.countSub":"The app says {left} is left this month. Enter the cash in your hand and the difference is the deficit.","home.deficitSet":"App said {left} · you counted {counted}","toast.counted":"Deficit this month: {amount}","set.deficitAlert":"End-of-month deficit reminder (25th to the last day)","set.billsAlert":"Household bills reminder (first 6 days)","set.alertsInApp":"These reminders appear when the app is open, through your phone's notification system. A closed app cannot be woken without push, which this build does not have.","notif.deficitTitle":"Where did the money go?","notif.deficitBody":"Deficit so far: {amount}. Record what you spent before the month closes.","notif.deficitNoCount":"Count the cash you have in hand and enter it, and the app will show where the money went.","notif.billsTitle":"Don't forget the household bills","notif.billsBody":"Bills planned {plan}, spent so far {spent}.",
     "users.more":"More actions","users.removeEmail":"Remove this email","users.removeTitle":"Remove {email}?","users.removeBody":"They will not be able to open the app. Removing one keeps their data.","act.remove":"Remove","toast.emailGone":"{email} can no longer open the app","set.planAmounts":"Planned amounts","set.planAmountsHint":"Tap any amount to change this month's plan. The totals below follow as you edit.","plan.totalLabel":"Plan total","cats.colour":"Change colour","cats.hide":"Hide (no entries)","cats.hideUsed":"This category has entries. Delete it to move them somewhere else.","cats.hidden":"Hidden: {name}","toast.colourSet":"Colour changed: {name}",
     "toast.xlsxDone":"Imported {months} months and {entries} new entries","toast.xlsxNone":"No monthly tables found in that file","toast.badExcel":"Could not read that Excel file. Open it in Excel or Google Sheets, save it as .xlsx (or CSV), then try again.","toast.cleared":"Month cleared","toast.alreadyEmpty":"This month is already empty",
     "toast.synced":"Synced","toast.signedOut":"Signed out","toast.saveFail":"Could not save on this device","toast.nameEmpty":"Type a name",
@@ -1300,7 +1329,7 @@ var STR = {
     "toast.importConfirm":"هيتم دمج الملف مع بياناتك. تكمل؟","toast.imported":"اتدمجت النسخة",
     "toast.readFail":"مش قادر أقرأ الملف",
     "subs.note":"٣٬٤٠٠ في السنة ÷ ١٢ ≈ ٢٨٣، زائد ١٠٠ شهري = ٣٨٣، مخصومة من Leisure",
-    "home.editTotalSaved":"إجمالي التوفير","home.editTotalInvested":"إجمالي الاستثمار","toast.totalSet":"الإجمالي بقى {amount}","toast.totalFloor":"الشهور نفسها مجموعها {amount}، فالإجمالي مش ينفع أقل من كده.","budget.savings":"التوفير","home.totalEditHint":"رصيد البداية هيتظبط على كده.",
+    "home.editTotalSaved":"إجمالي التوفير","home.editTotalInvested":"إجمالي الاستثمار","toast.totalSet":"الإجمالي بقى {amount}","budget.savings":"التوفير","home.totalEditHint":"رصيد البداية هيتظبط على كده.","home.takeOut":"اسحب","home.takenOut":"اتسحب","home.takeOutTitle":"اسحب من التوفير","home.takeOutSub":"بينقص من إجمالي التوفير بس. الدخل والمصروف زي ما هما.","toast.tookOut":"اتسحب {amount}. إجمالي التوفير بقى {total}.","budget.deficit":"العجز","home.deficitHint":"اضغط واكتب الكاش اللي معاك فعلاً. الفرق بينه وبين اللي التطبيق بيقول فاضل هو العجز.","home.deficitNone":"لسه متعدّش","home.countCash":"عدّ الكاش","budget.rollupOwn":"+ {kids} = {total}","budget.fitTotal":"خلي {total}","act.undo":"تراجع","toast.undone":"اتشالت","toast.undoHint":"دوس تراجع لو اتعملت بالغلط","toast.fitTotal":"{name} بقى إجماليه {total}","home.countTitle":"معاك كام فعلاً؟","home.countSub":"التطبيق بيقول فاضل {left} الشهر ده. اكتب الكاش اللي في إيدك والفرق هو العجز.","home.deficitSet":"التطبيق قال {left} · انت عدّيت {counted}","toast.counted":"العجز الشهر ده: {amount}","set.deficitAlert":"تنبيه العجز آخر الشهر (من ٢٥ لآخر الشهر)","set.billsAlert":"تنبيه فواتير البيت (أول ٦ أيام)","set.alertsInApp":"التنبيهات دي بتظهر والتطبيق مفتوح، عن طريق إشعارات الموبايل. التطبيق المقفول مش بينتبه من غير push، والنسخة دي مفيهاش push.","notif.deficitTitle":"فلوسك راحت فين؟","notif.deficitBody":"العجز لحد دلوقتي: {amount}. سجل اللي صرفته قبل الشهر ما يخلص.","notif.deficitNoCount":"عدّ الكاش اللي معاك واكتبه، والتطبيق هيوريك الفلوس راحت فين.","notif.billsTitle":"متنساش تدفع فواتير البيت","notif.billsBody":"فواتير البيت مخطط {plan}، اتصرف لحد دلوقتي {spent}.",
     "users.more":"خيارات","users.removeEmail":"شيل الإيميل ده","users.removeTitle":"أشيل {email}؟","users.removeBody":"مش هيقدر يفتح التطبيق خلاص. وبياناته بتفضل زي ما هي.","act.remove":"شيل","toast.emailGone":"{email} مش هيقدر يفتح التطبيق خلاص","set.planAmounts":"المبالغ المخططة","set.planAmountsHint":"اضغط أي مبلغ تغيّر مخطط الشهر. الإجماليات تحت هتتغير معاك.","plan.totalLabel":"إجمالي المخطط","cats.colour":"تغيير اللون","cats.hide":"إخفاء (من غير حركات)","cats.hideUsed":"البند ده فيه حركات. امسحه عشان تنقلها لبند تاني.","cats.hidden":"اتخفي: {name}","toast.colourSet":"اللون اتغير: {name}",
     "toast.xlsxDone":"اتضاف {months} شهر و{entries} حركة جديدة","toast.xlsxNone":"مفيش جداول شهرية في الملف ده","toast.badExcel":"مش قادر أقرأ ملف الإكسل ده. افتحه في إكسل أو Google Sheets واحفظه .xlsx (أو CSV) وجرب تاني.","toast.cleared":"اتمسح الشهر","toast.alreadyEmpty":"الشهر فاضي أصلاً",
     "toast.synced":"اتزامنت","toast.signedOut":"اتسجلت خروج","toast.saveFail":"تعذّر الحفظ على الجهاز","toast.nameEmpty":"اكتب اسم",
@@ -1445,16 +1474,33 @@ function isConfigured(){
          FIREBASE.projectId && FIREBASE.projectId.indexOf("PASTE") !== 0;
 }
 function emptyDB(){ return {v:3, cats:[], sources:[], months:{}, opening:{value:0, upd:0},
-                           openingInvest:{value:0, upd:0}, planSeed:"", groupSeed:"",
+                           openingInvest:{value:0, upd:0}, takenOut:{value:0, upd:0}, planSeed:"", groupSeed:"",
                            proposal:null, me:{name:"", upd:0}, last:null,
-                           alerts:{on:false, time:"21:00", last:"", upd:0}, fired:{}, plans:[]}; }
+                           alerts:{on:false, time:"21:00", last:"", deficitOn:true, billsOn:true, sent:{}, upd:0}, fired:{}, plans:[]}; }
 
 var toastTimer=null;
-function toast(msg, isErr){
+var toastAction = null;
+function toast(msg, isErr, action){
   var el = $("toast");
+  if(!el) return;
+  clearTimeout(toastTimer);
+  toastAction = action || null;
+  if(action){
+    /* a toast with an Undo on it, kept long enough to actually reach */
+    el.innerHTML = '<span>'+esc(msg)+'</span>'+
+      '<button type="button" id="toastAct" class="toastbtn">'+esc(action.label)+'</button>';
+    var b = document.getElementById("toastAct");
+    if(b) b.onclick = function(){
+      var f = toastAction; toastAction = null;
+      el.className = "toast"; el.textContent = "";
+      if(f && f.fn) f.fn();
+    };
+    el.className = "toast show" + (isErr ? " err" : "");
+    toastTimer = setTimeout(function(){ el.className = "toast"; el.textContent = ""; }, 8000);
+    return;
+  }
   el.textContent = msg;
   el.className = "toast show" + (isErr ? " err" : "");
-  clearTimeout(toastTimer);
   toastTimer = setTimeout(function(){ el.className = "toast"; }, 2300);
 }
 
@@ -1614,6 +1660,8 @@ function normalizeDB(obj){
       db.months[k] = {plan:plan, planIncome:planIncome, planUpd:num(m.planUpd)||0,
                       saving:saving, savingUpd:savingUpd,
                       invest:num(m.invest), investUpd:num(m.investUpd)||0,
+                      counted:(m.counted === null || m.counted === undefined || m.counted === "") ? null : num(m.counted),
+                      countedUpd:num(m.countedUpd)||0,
                       grp:(m.grp ? String(m.grp) : ""), tx:tx};
     }
   }
@@ -1658,11 +1706,17 @@ function normalizeDB(obj){
 
   /* opening savings balance */
   if(obj && obj.opening && typeof obj.opening === "object"){
-    db.opening = {value: Math.max(0, num(obj.opening.value)), upd: num(obj.opening.upd) || 0};
+    /* a negative opening is legitimate: it is how a total below the months' own
+       savings is stored, so it must survive a reload and a sync */
+    db.opening = {value: num(obj.opening.value), upd: num(obj.opening.upd) || 0};
   }
   /* opening investment balance */
   if(obj && obj.openingInvest && typeof obj.openingInvest === "object"){
-    db.openingInvest = {value: Math.max(0, num(obj.openingInvest.value)), upd: num(obj.openingInvest.upd) || 0};
+    db.openingInvest = {value: num(obj.openingInvest.value), upd: num(obj.openingInvest.upd) || 0};
+  }
+  /* money taken back out of the savings pot: it lowers the total and nothing else */
+  if(obj && obj.takenOut && typeof obj.takenOut === "object"){
+    db.takenOut = {value: Math.max(0, num(obj.takenOut.value)), upd: num(obj.takenOut.upd) || 0};
   }
   if(obj && obj.planSeed) db.planSeed = String(obj.planSeed);
   if(obj && obj.groupSeed) db.groupSeed = String(obj.groupSeed);
@@ -1674,7 +1728,11 @@ function normalizeDB(obj){
   if(obj && obj.alerts && typeof obj.alerts === "object"){
     db.alerts = {on: !!obj.alerts.on,
                  time: /^\d{2}:\d{2}$/.test(String(obj.alerts.time || "")) ? String(obj.alerts.time) : "21:00",
-                 last: String(obj.alerts.last || ""), upd: num(obj.alerts.upd) || 0};
+                 last: String(obj.alerts.last || ""),
+                 deficitOn: obj.alerts.deficitOn !== false,
+                 billsOn: obj.alerts.billsOn !== false,
+                 sent: (obj.alerts.sent && typeof obj.alerts.sent === "object") ? obj.alerts.sent : {},
+                 upd: num(obj.alerts.upd) || 0};
   }
   if(obj && obj.fired && typeof obj.fired === "object") db.fired = mergeFired({}, obj.fired);
   if(obj && obj.proposal && obj.proposal.cats) db.proposal = obj.proposal;
@@ -1708,6 +1766,9 @@ function mergeDB(a, b){
   var ivA = a.openingInvest || {value:0, upd:0}, ivB = b.openingInvest || {value:0, upd:0};
   out.openingInvest = (num(ivA.upd) >= num(ivB.upd)) ? {value:num(ivA.value), upd:num(ivA.upd)}
                                                      : {value:num(ivB.value), upd:num(ivB.upd)};
+  var toA = a.takenOut || {value:0, upd:0}, toB = b.takenOut || {value:0, upd:0};
+  out.takenOut = (num(toA.upd) >= num(toB.upd)) ? {value:num(toA.value), upd:num(toA.upd)}
+                                                : {value:num(toB.value), upd:num(toB.upd)};
   var meA = a.me || {}, meB = b.me || {};
   out.me = (num(meA.upd) >= num(meB.upd)) ? {name: meA.name || "", upd: num(meA.upd)}
                                           : {name: meB.name || "", upd: num(meB.upd)};
@@ -1748,6 +1809,7 @@ function mergeDB(a, b){
     Object.keys(txMap).forEach(function(id){ tx.push(txMap[id]); });
     var savingNewer = num(ma.savingUpd) >= num(mb.savingUpd) ? ma : mb;
     var investNewer = num(ma.investUpd) >= num(mb.investUpd) ? ma : mb;
+    var countedNewer = num(ma.countedUpd) >= num(mb.countedUpd) ? ma : mb;
     out.months[k] = {
       plan: plan, planIncome: planIncome,
       planUpd: Math.max(num(ma.planUpd), num(mb.planUpd)),
@@ -1755,6 +1817,8 @@ function mergeDB(a, b){
       savingUpd: Math.max(num(ma.savingUpd), num(mb.savingUpd)),
       invest: num(investNewer.invest),
       investUpd: Math.max(num(ma.investUpd), num(mb.investUpd)),
+      counted: (countedNewer.counted === null || countedNewer.counted === undefined) ? null : num(countedNewer.counted),
+      countedUpd: Math.max(num(ma.countedUpd), num(mb.countedUpd)),
       grp: (num(ma.planUpd) >= num(mb.planUpd) ? (ma.grp || "") : (mb.grp || "")),
       tx: tx
     };
@@ -2309,7 +2373,7 @@ function getMonth(y,m,create){
       saving: prev ? num(prev.saving) : (fresh ? fresh.saving : SEED_SAVING),
       savingUpd: 0,
       invest: prev ? num(prev.invest) : (fresh ? fresh.invest : SEED_INVEST),
-      investUpd: 0, grp: "", tx: []
+      investUpd: 0, counted: null, countedUpd: 0, grp: "", tx: []
     };
   }
   return DB.months[k] || null;
@@ -2380,6 +2444,26 @@ function planStatus(p, y, m){
   if(nowIdx >= endIdx) return "finished";
   return "active";
 }
+/* what the app believes is still in his hand this month */
+function leftToSpend(y, m){
+  var tot = monthTotals(y, m);
+  var inst = committedFor(y, m);
+  return num(tot.income) - num(tot.expense) - num(tot.saving) - num(tot.invest) - num(inst.monthly);
+}
+/* the cash he counted and typed in for that month, or null if he has not counted */
+function countedCash(y, m){
+  var mm = DB.months[keyOf(y, m)];
+  if(!mm) return null;
+  if(mm.counted === null || mm.counted === undefined) return null;
+  return num(mm.counted);
+}
+/* deficit = what the app says is left minus the cash he actually has: the money
+   that went somewhere he never recorded. null until he counts. */
+function monthDeficit(y, m){
+  var c = countedCash(y, m);
+  if(c === null) return null;
+  return leftToSpend(y, m) - c;
+}
 function committedFor(y, m){
   var total = 0, count = 0;
   (DB.plans || []).forEach(function(p){
@@ -2387,17 +2471,21 @@ function committedFor(y, m){
   });
   return {monthly: total, count: count};
 }
+/* only months that have actually arrived count: a future month carries the
+   planned saving, not money already put aside */
+function potCutoff(){ var t = todayObj(); return keyOf(t.y, t.m); }
 function savingsPot(){
-  var total = 0;
-  Object.keys(DB.months).forEach(function(k){ total += num(DB.months[k].saving); });
+  var total = 0, stop = potCutoff();
+  Object.keys(DB.months).forEach(function(k){ if(k <= stop) total += num(DB.months[k].saving); });
   return total;
 }
+function takenOutSaved(){ return num((DB.takenOut || {}).value); }
 function totalSaved(){
-  return num((DB.opening || {}).value) + savingsPot();
+  return num((DB.opening || {}).value) + savingsPot() - takenOutSaved();
 }
 function investPot(){
-  var total = 0;
-  Object.keys(DB.months).forEach(function(k){ total += num(DB.months[k].invest); });
+  var total = 0, stop = potCutoff();
+  Object.keys(DB.months).forEach(function(k){ if(k <= stop) total += num(DB.months[k].invest); });
   return total;
 }
 function totalInvested(){
@@ -2643,6 +2731,21 @@ function hasEntries(db){
   }
   return false;
 }
+/* has this device got numbers of its own worth protecting? entries, a total
+   taken out, an opening balance, or a plan/saving edited by hand */
+function hasOwnNumbers(db){
+  if(!db) return false;
+  if(hasEntries(db)) return true;
+  if(num((db.takenOut || {}).value) !== 0) return true;
+  if(num((db.opening || {}).value) !== 0) return true;
+  if(num((db.openingInvest || {}).value) !== 0) return true;
+  var ks = Object.keys(db.months || {});
+  for(var i=0;i<ks.length;i++){
+    var m = db.months[ks[i]];
+    if(m && (num(m.planUpd) > 0 || num(m.savingUpd) > 0 || num(m.investUpd) > 0)) return true;
+  }
+  return false;
+}
 /* the household document, or this account's old per-account document the first
    time so the manager's real numbers move across instead of starting empty */
 var FROM_LEGACY = false;
@@ -2706,9 +2809,9 @@ function syncNow(){
     .then(pullHousehold)
     .then(function(remote){
       var merged;
-      if(!remote) merged = DB;                    /* nothing stored yet */
-      else if(!hasEntries(DB)) merged = remote;   /* nothing local to protect: take the household as it is */
-      else if(!hasEntries(remote)) merged = DB;   /* household still empty: keep this device's numbers */
+      if(!remote) merged = DB;                        /* nothing stored yet */
+      else if(!hasOwnNumbers(DB)) merged = remote;    /* nothing of this device's own: take the household as it is */
+      else if(!hasEntries(remote)) merged = DB;       /* household still empty: keep this device's numbers */
       else merged = mergeDB(DB, remote);
       applySeeds(merged);
       DB = merged;
@@ -2833,6 +2936,26 @@ function renderHome(){
   var si = $("savingInput");
   if(document.activeElement !== si) si.value = num(mm.saving);
   $("savingPot").textContent = fmt(totalSaved());
+  var dfcEl = $("hDeficit"), dfcNote = $("hDeficitNote");
+  if(dfcEl){
+    var dfc = monthDeficit(cur.y, cur.m);
+    var counted = countedCash(cur.y, cur.m);
+    if(dfc === null){
+      dfcEl.textContent = "—";
+      dfcEl.style.color = "var(--muted)";
+      if(dfcNote) dfcNote.textContent = t("home.deficitHint");
+    } else {
+      dfcEl.textContent = fmt(dfc);
+      dfcEl.style.color = dfc > 0 ? "var(--out)" : "var(--pos)";
+      if(dfcNote) dfcNote.textContent = t("home.deficitSet", {left: fmt(leftToSpend(cur.y, cur.m)), counted: fmt(counted)});
+    }
+  }
+  var ton = $("takenOutNote");
+  if(ton){
+    var tov = takenOutSaved();
+    if(tov > 0){ ton.style.display = ""; ton.textContent = t("home.takenOut") + ": " + fmt(tov); }
+    else { ton.style.display = "none"; ton.textContent = ""; }
+  }
   var ii = $("investInput");
   if(document.activeElement !== ii) ii.value = num(mm.invest);
   $("investPot").textContent = fmt(totalInvested());
@@ -2987,9 +3110,21 @@ function renderBudget(){
   function row(c, planOwn, planTotal, act, depth, hasKids){
     var diff = planTotal - act;
     var pct = planTotal > 0 ? Math.min(100, act/planTotal*100) : (act>0 ? 100 : 0);
+    /* a group row that carries its own amount AND has children with amounts of
+       their own: say what the total is made of, and offer to fold the parent's
+       share down so the group totals exactly the number he typed */
+    var kidSum = planTotal - planOwn;
+    var planSub = '';
+    if(hasKids){
+      if(planOwn > 0 && kidSum > 0){
+        planSub = '<span class="ptot">'+esc(t("budget.rollupOwn", {own: fmt(planOwn), kids: fmt(kidSum), total: fmt(planTotal)}))+'</span>'+
+                  '<button type="button" class="fitbtn" data-fit-plan="'+esc(c.id)+'">'+esc(t("budget.fitTotal", {total: fmt(planOwn)}))+'</button>';
+      } else {
+        planSub = '<span class="ptot">'+esc(t("budget.totalShort", {x: fmt(planTotal)}))+'</span>';
+      }
+    }
     var planCell = '<button type="button" class="planBtn" data-edit-plan="'+esc(c.id)+'">'+
-        '<span class="pv">'+fmt(planOwn)+'</span><span class="pen">&#9998;</span></button>'+
-      (hasKids ? '<span class="ptot">'+esc(t("budget.totalShort", {x: fmt(planTotal)}))+'</span>' : '');
+        '<span class="pv">'+fmt(planOwn)+'</span><span class="pen">&#9998;</span></button>'+planSub;
     var cls = depth === 1 ? ' class="kid"' : (depth === 2 ? ' class="kid2"' : '');
     return '<tr'+cls+'>'+
       '<td class="cat-en" style="font-weight:'+(depth?500:600)+'">'+
@@ -3020,7 +3155,14 @@ function renderBudget(){
     '<td class="p" data-l="'+esc(t("budget.plan"))+'"><button type="button" class="planBtn" data-edit-saving="1">'+
       '<span class="pv">'+fmt(tot.saving)+'</span><span class="pen">&#9998;</span></button></td>'+
     '<td class="a" data-l="'+esc(t("budget.actual"))+'">'+fmt(tot.saving)+'</td>'+
-    '<td class="v" data-l="'+esc(t("budget.diff"))+'"><span class="diffpill">0</span></td></tr>';
+    '<td class="v" data-l="'+esc(t("budget.diff"))+'"><span class="diffpill">0</span></td></tr>'+
+    /* deficit: what came in and was never recorded. Presentation only, it is
+       not part of the expense plan and it is not added to any total */
+    '<tr class="savrow" style="background:transparent">'+
+    '<td class="cat-en">'+catIcon("deficit", "#f59e0b", 24, "tbl")+esc(t("budget.deficit"))+'</td>'+
+    '<td class="p" data-l="'+esc(t("budget.plan"))+'">—</td>'+
+    '<td class="a" data-l="'+esc(t("budget.actual"))+'">'+(function(){ var d = monthDeficit(cur.y, cur.m); return d === null ? "—" : fmt(d); })()+'</td>'+
+    '<td class="v" data-l="'+esc(t("budget.diff"))+'"></td></tr>';
 
   var ih = "";
   liveSources().forEach(function(s){
@@ -3232,6 +3374,9 @@ function renderSettings(){
   if(oii && document.activeElement !== oii) oii.value = num((DB.openingInvest || {}).value);
   var ab = $("alertBtn"), as = $("alertState"), rt = $("reportTimeInput");
   if(rt && document.activeElement !== rt) rt.value = (DB.alerts && DB.alerts.time) ? DB.alerts.time : "21:00";
+  var da = $("deficitAlert"), ba = $("billsAlert");
+  if(da) da.checked = !(DB.alerts && DB.alerts.deficitOn === false);
+  if(ba) ba.checked = !(DB.alerts && DB.alerts.billsOn === false);
   if(ab && as){
     var blocked = (typeof Notification !== "undefined" && Notification.permission === "denied");
     var on = !!(DB.alerts && DB.alerts.on) && notifReady();
@@ -3634,6 +3779,7 @@ function saveEntry(){
   var now = nowMs();
   var wasEditing = !!editingId;
   var moved = false;
+  var newId = null;
 
   if(editingId){
     var found = null, foundKey = null;
@@ -3650,15 +3796,22 @@ function saveEntry(){
       if(moved) target.tx.push(found);
     }
   } else {
-    target.tx.push({id:uid("t"), type:addType, cat:addCat, amount:amt, date:d, note:note,
+    newId = uid("t");
+    target.tx.push({id:newId, type:addType, cat:addCat, amount:amt, date:d, note:note,
                     by:myName(), upd:now, del:0});
   }
 
   DB.last = {type:addType, cat:addCat, upd:now};
   saveDB();
   var label = addType === "income" ? srcName(addCat) : catName(addCat);
-  toast(t(wasEditing ? "toast.updated" : "toast.saved", {label:label, amount:fmt(amt)}));
   if(ky !== keyOf(cur.y, cur.m)) toast(t("toast.savedMonth", {month: fmtMonth(mo, y)}));
+  if(newId){
+    /* just added: the toast carries an Undo for this entry */
+    toast(t("toast.saved", {label:label, amount:fmt(amt)}), false,
+      {label: t("act.undo"), fn: function(){ undoEntry(newId); }});
+  } else {
+    toast(t(wasEditing ? "toast.updated" : "toast.saved", {label:label, amount:fmt(amt)}));
+  }
   cur.y = y; cur.m = mo;
   newEntryReset();
   renderAll();
@@ -3682,6 +3835,17 @@ function startEdit(id){
   cur.y = parseInt(kp[0],10); cur.m = parseInt(kp[1],10) - 1;
   renderAll();
   switchView("add");
+}
+/* the undo behind the toast: takes back the entry that was just added, without
+   asking anything, because it was one tap away from the mistake */
+function undoEntry(id){
+  var hit = false, now = nowMs();
+  Object.keys(DB.months).forEach(function(k){
+    DB.months[k].tx.forEach(function(x){ if(x.id === id && !x.del){ x.del = 1; x.upd = now; hit = true; } });
+  });
+  if(!hit) return;
+  saveDB(); renderAll(); scheduleSync();
+  toast(t("toast.undone"));
 }
 function deleteTx(id){
   var found = null;
@@ -3932,12 +4096,14 @@ function checkThresholds(y, m){
     var spent = rollupCat(c.id, tot.byCat);
     var pct = Math.round(spent / plan * 100);
     var hit = (DB.fired[k] || {})[c.id] || [];
-    [50, 90, 100].forEach(function(t){
-      if(pct >= t && hit.indexOf(t) < 0){
-        sendNote(t("notif.thTitle", {name: c.name, pct: t}),
+    /* th, not t: the translate function is called t, and shadowing it here made
+       every category threshold throw, which also silenced everything after it */
+    [50, 90, 100].forEach(function(th){
+      if(pct >= th && hit.indexOf(th) < 0){
+        sendNote(t("notif.thTitle", {name: c.name, pct: th}),
                  t("notif.thBody", {spent: fmt(spent), plan: fmt(plan), left: fmt(Math.max(0, plan - spent))}),
-                 "th-" + k + "-" + c.id + "-" + t);
-        markFired(k, c.id, t);
+                 "th-" + k + "-" + c.id + "-" + th);
+        markFired(k, c.id, th);
         changed = true;
       }
     });
@@ -3965,6 +4131,53 @@ function checkDailyReport(){
   DB.alerts.upd = nowMs();
   saveDB();
   return true;
+}
+/* the cash he counted for this month: it stays until he counts again */
+function askCounted(){
+  var left = leftToSpend(cur.y, cur.m);
+  var have = countedCash(cur.y, cur.m);
+  askAmount({title: t("home.countTitle"), sub: t("home.countSub", {left: fmt(left)}), value: (have === null ? Math.max(0, left) : have)},
+    function(v){ setCounted(v); });
+}
+function setCounted(v){
+  var mm = getMonth(cur.y, cur.m, true);
+  mm.counted = Math.max(0, num(v));
+  mm.countedUpd = nowMs();
+  saveDB(); renderAll(); scheduleSync();
+  var d = monthDeficit(cur.y, cur.m);
+  toast(t("toast.counted", {amount: fmt(d === null ? 0 : d)}));
+}
+/* two daily reminders: the last days of the month ask where the money went, the
+   first six days nudge about the household bills. One of each per day. */
+function checkDailyReminders(){
+  if(!DB.alerts || !DB.alerts.on || !notifReady()) return false;
+  var td = todayObj(), today = dateStr(td.y, td.m, td.d);
+  DB.alerts.sent = DB.alerts.sent || {};
+  var changed = false;
+  if(DB.alerts.deficitOn !== false && td.d >= 25 && DB.alerts.sent.deficit !== today){
+    var dfc = monthDeficit(td.y, td.m);
+    if(dfc === null){
+      sendNote(t("notif.deficitTitle"), t("notif.deficitNoCount"), "def-" + today);
+      DB.alerts.sent.deficit = today;
+      changed = true;
+    } else if(dfc > 0){
+      sendNote(t("notif.deficitTitle"), t("notif.deficitBody", {amount: fmt(dfc)}), "def-" + today);
+      DB.alerts.sent.deficit = today;
+      changed = true;
+    }
+  }
+  if(DB.alerts.billsOn !== false && td.d <= 6 && DB.alerts.sent.bills !== today){
+    var tot = monthTotals(td.y, td.m);
+    var bills = null;
+    DB.cats.forEach(function(c){ if(!bills && !c.parent && !c.del && /home|bill/i.test(c.name)) bills = c; });
+    var plan = bills ? rollupPlan(bills.id, (getMonth(td.y, td.m, false) || {}).plan || {}) : tot.planExpense;
+    var spent = bills ? rollupCat(bills.id, tot.byCat) : tot.expense;
+    sendNote(t("notif.billsTitle"), t("notif.billsBody", {plan: fmt(plan), spent: fmt(spent)}), "bills-" + today);
+    DB.alerts.sent.bills = today;
+    changed = true;
+  }
+  if(changed){ DB.alerts.upd = nowMs(); saveDB(); }
+  return changed;
 }
 function enableAlerts(){
   if(typeof Notification === "undefined"){
@@ -4088,7 +4301,9 @@ function askAmount(opts, cb){
   box.innerHTML =
     '<div style="margin-bottom:4px">'+esc(opts.title || "")+'</div>'+
     (opts.sub ? '<div style="color:var(--muted);margin-bottom:12px">'+esc(opts.sub)+'</div>' : '')+
-    '<input id="askAmt" type="number" inputmode="numeric" step="1" min="0" value="'+num(opts.value)+'" '+
+    /* the pad opens empty: what he types is the whole number, and the figure it
+       started from is only a grey placeholder so it cannot be appended to */
+    '<input id="askAmt" type="number" inputmode="numeric" step="1" autocomplete="off" min="'+(opts.min === undefined ? 0 : opts.min)+'" value="" placeholder="'+esc(fmt(num(opts.value)))+'" '+
       'style="width:100%;text-align:center;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-variant-numeric:tabular-nums">'+
     '<div style="display:flex;gap:10px;margin-top:14px">'+
       '<button type="button" class="btn ghost" id="askAmtCancel" style="margin-top:0">'+esc(t("act.cancel"))+'</button>'+
@@ -4099,11 +4314,32 @@ function askAmount(opts, cb){
   var inp = box.querySelector("#askAmt");
   setTimeout(function(){ try { inp.focus(); inp.select(); } catch(e){} }, 60);
   function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
-  function ok(){ var v = num(inp.value); close(); cb(v); }
+  function ok(){
+    var raw = String(inp.value || "").trim();
+    /* left empty: keep what it was rather than wiping the field to zero */
+    var v = (raw === "") ? num(opts.value) : num(raw);
+    close(); cb(v);
+  }
   box.querySelector("#askAmtCancel").onclick = close;
   box.querySelector("#askAmtOk").onclick = ok;
   ov.onclick = function(e){ if(e.target === ov) close(); };
   inp.onkeydown = function(e){ if(e.key === "Enter") ok(); if(e.key === "Escape") close(); };
+}
+/* he typed a group's total into the group row while its sub-categories already
+   carry their own amounts, so the group counts the same money twice. This folds
+   the parent's share down to whatever the sub-categories do not cover, which
+   makes the group total exactly the number he typed. */
+function fitGroupTotal(catId){
+  var mm = getMonth(cur.y, cur.m, true);
+  var own = num(mm.plan[catId]);
+  var kidSum = 0;
+  childrenOf(catId).forEach(function(k){ kidSum += num(mm.plan[k.id]); });
+  if(!(own > 0) || !(kidSum > 0)) return;
+  mm.plan[catId] = Math.max(0, own - kidSum);
+  mm.planUpd = nowMs();
+  saveDB(); renderAll(); scheduleSync();
+  var c = catById(catId);
+  toast(t("toast.fitTotal", {name: c ? c.name : "", total: fmt(own)}));
 }
 function openPlanEditor(catId){
   var mm = getMonth(cur.y, cur.m, true);
@@ -4263,7 +4499,7 @@ function togglePlan(id){
 }
 
 function setOpening(v){
-  DB.opening = {value: Math.max(0, num(v)), upd: nowMs()};
+  DB.opening = {value: num(v), upd: nowMs()};
   saveDB();
   renderHome();
   renderStats();
@@ -4274,21 +4510,30 @@ function setOpening(v){
 function setTotalSaved(v){
   var pot = savingsPot();
   var want = Math.max(0, num(v));
-  if(want < pot){ toast(t("toast.totalFloor", {amount: fmt(pot)}), true); return; }
-  DB.opening = {value: want - pot, upd: nowMs()};
+  /* a total below what the months add up to is allowed: the opening balance goes
+     negative to make the arithmetic hold, which is what the number he typed means */
+  DB.opening = {value: want - pot + takenOutSaved(), upd: nowMs()};
   saveDB(); renderAll(); scheduleSync();
   toast(t("toast.totalSet", {amount: fmt(want)}));
+}
+/* taking money back out of the pot: it lowers the total saved by exactly this
+   amount, and touches no income, no expense and no month's own saving */
+function takeOutSaved(v){
+  var amt = Math.max(0, num(v));
+  if(!amt){ return; }
+  DB.takenOut = {value: takenOutSaved() + amt, upd: nowMs()};
+  saveDB(); renderAll(); scheduleSync();
+  toast(t("toast.tookOut", {amount: fmt(amt), total: fmt(totalSaved())}));
 }
 function setTotalInvested(v){
   var pot = investPot();
   var want = Math.max(0, num(v));
-  if(want < pot){ toast(t("toast.totalFloor", {amount: fmt(pot)}), true); return; }
   DB.openingInvest = {value: want - pot, upd: nowMs()};
   saveDB(); renderAll(); scheduleSync();
   toast(t("toast.totalSet", {amount: fmt(want)}));
 }
 function setOpeningInvest(v){
-  DB.openingInvest = {value: Math.max(0, num(v)), upd: nowMs()};
+  DB.openingInvest = {value: num(v), upd: nowMs()};
   saveDB();
   renderHome();
   renderStats();
@@ -4522,15 +4767,28 @@ function bind(){
     askAmount({title: t("home.editTotalInvested"), sub: t("home.totalEditHint"), value: totalInvested()},
       function(v){ setTotalInvested(v); });
   };
+  if($("hDeficitRow")) $("hDeficitRow").onclick = function(){ askCounted(); };
+  if($("takeOutBtn")) $("takeOutBtn").onclick = function(){
+    askAmount({title: t("home.takeOutTitle"), sub: t("home.takeOutSub"), value: 0},
+      function(v){ takeOutSaved(v); });
+  };
   $("openingInput").onchange = function(){ setOpening(this.value); };
   $("openingInput").onclick = function(){
-    askAmount({title: t("set.editOpening"), sub: t("set.savings"), value: num((DB.opening || {}).value)},
+    askAmount({title: t("set.editOpening"), sub: t("set.savings"), value: num((DB.opening || {}).value), min: -999999999},
       function(v){ setOpening(v); });
   };
   $("openingInvestInput").onchange = function(){ setOpeningInvest(this.value); };
   $("openingInvestInput").onclick = function(){
-    askAmount({title: t("set.editOpening"), sub: t("set.investing"), value: num((DB.openingInvest || {}).value)},
+    askAmount({title: t("set.editOpening"), sub: t("set.investing"), value: num((DB.openingInvest || {}).value), min: -999999999},
       function(v){ setOpeningInvest(v); });
+  };
+  if($("deficitAlert")) $("deficitAlert").onchange = function(){
+    DB.alerts = DB.alerts || {}; DB.alerts.deficitOn = !!this.checked; DB.alerts.upd = nowMs();
+    saveDB(); scheduleSync();
+  };
+  if($("billsAlert")) $("billsAlert").onchange = function(){
+    DB.alerts = DB.alerts || {}; DB.alerts.billsOn = !!this.checked; DB.alerts.upd = nowMs();
+    saveDB(); scheduleSync();
   };
   if($("restoreFlatBtn")) $("restoreFlatBtn").onclick = restoreFlatCats;
   if($("blockedSignOut")) $("blockedSignOut").onclick = function(){ showBlocked(false); signOut(); };
@@ -4576,6 +4834,8 @@ function bind(){
     if(el){ deleteTx(el.getAttribute("data-del")); return; }
     el = e.target.closest ? e.target.closest("[data-add-child]") : null;
     if(el){ addSubCategory(el.getAttribute("data-add-child")); return; }
+    el = e.target.closest ? e.target.closest("[data-fit-plan]") : null;
+    if(el){ fitGroupTotal(el.getAttribute("data-fit-plan")); return; }
     el = e.target.closest ? e.target.closest("[data-edit-plan]") : null;
     if(el){ openPlanEditor(el.getAttribute("data-edit-plan")); return; }
     el = e.target.closest ? e.target.closest("[data-edit-planinc]") : null;
@@ -4654,8 +4914,8 @@ function init(){
   document.documentElement.setAttribute("dir", LANG === "ar" ? "rtl" : "ltr");
 
   DB = loadDB();
-  setTimeout(function(){ try { checkThresholds(cur.y, cur.m); checkDailyReport(); } catch(e){} }, 2500);
-  setInterval(function(){ try { checkDailyReport(); } catch(e){} }, 300000);
+  setTimeout(function(){ try { checkThresholds(cur.y, cur.m); checkDailyReport(); checkDailyReminders(); } catch(e){} }, 2500);
+  setInterval(function(){ try { checkDailyReport(); checkDailyReminders(); } catch(e){} }, 300000);
   getMonth(cur.y, cur.m, true);
   saveDB();
   loadSession();
