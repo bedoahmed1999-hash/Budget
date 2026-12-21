@@ -8,13 +8,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Family Budget">
+<meta name="apple-mobile-web-app-title" content="Budget">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="preload" href="./cairo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<title>Family Budget</title>
+<title>Budget</title>
 <script src="firebase-config.js"></script>
 <script>
 try {
@@ -568,7 +568,7 @@ input[type="number"],.num{font-variant-numeric:tabular-nums}
     <div class="brand">
       <div class="logo">FB</div>
       <div>
-        <h1 data-i18n="app.title">Family Budget</h1>
+        <h1 data-i18n="app.title">Budget</h1>
         <div class="sub">Dr/Abdelrahman Anter · EGP</div>
       </div>
       <div class="spacer"></div>
@@ -622,7 +622,6 @@ input[type="number"],.num{font-variant-numeric:tabular-nums}
           <span class="k" style="" data-i18n="home.totalSaved">Total saved</span>
           <span class="pot" id="savingPot">0</span>
         </div>
-        <div class="note" data-i18n="home.saveHint">Taken out of this month's budget. This is the app's own pot, not your bank balance.</div>
       </div>
 
       <div class="saveCard investCard">
@@ -634,7 +633,6 @@ input[type="number"],.num{font-variant-numeric:tabular-nums}
           <span class="k" style="" data-i18n="home.investTotal">Total invested</span>
           <span class="pot" id="investPot">0</span>
         </div>
-        <div class="note" data-i18n="home.investHint">Taken out of this month's budget too, like savings.</div>
       </div>
 
       <div class="saveCard instCard">
@@ -742,7 +740,6 @@ input[type="number"],.num{font-variant-numeric:tabular-nums}
           <tfoot id="budgetFoot"></tfoot>
         </table>
         <div class="hint" data-i18n="subs.note">3,400 a year / 12 = 283, plus 100 monthly = 383, taken from Leisure</div>
-        <div class="hint" data-i18n="budget.expHint">Edit the plan any time.</div>
         <button class="btn ghost" id="copyBudget" data-i18n="budget.copy">Copy last month's plan</button>
       </div>
 
@@ -768,7 +765,6 @@ input[type="number"],.num{font-variant-numeric:tabular-nums}
         <h2 data-i18n="budget.sources">Income sources</h2>
         <div id="srcManager"></div>
         <button class="btn ghost" id="addSrcBtn" data-i18n="budget.addSource">+ New source</button>
-        <div class="hint" data-i18n="budget.sourcesHint">Rename or delete any source.</div>
       </div>
 
       <div class="card" id="plansCard">
@@ -868,7 +864,6 @@ input[type="number"],.num{font-variant-numeric:tabular-nums}
         <div class="kv"><span data-i18n="set.conn">Connection</span><b id="acctOnline">—</b></div>
         <button class="btn ghost" id="syncNowBtn" style="margin-top:12px" data-i18n="set.syncNow">Sync now</button>
         <button class="btn ghost" id="signOutBtn" data-i18n="set.signOut">Sign out</button>
-        <div class="hint" data-i18n="set.accountHint">Sign in with the same email on any other device.</div>
       </div>
 
       <div class="card">
@@ -887,7 +882,6 @@ input[type="number"],.num{font-variant-numeric:tabular-nums}
           <input id="openingInput" type="number" inputmode="numeric" step="1" min="0" value="0" readonly onclick="this.blur()"
             style="width:120px;text-align:left;direction:ltr;border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:8px 10px;font-variant-numeric:tabular-nums;outline:none">
         </div>
-        <div class="hint" style="text-align:start" data-i18n="set.openingHint">What you had already put aside before using the app.</div>
       </div>
 
       <div class="card">
@@ -897,7 +891,6 @@ input[type="number"],.num{font-variant-numeric:tabular-nums}
           <input id="openingInvestInput" type="number" inputmode="numeric" step="1" min="0" value="0" readonly onclick="this.blur()"
             style="width:120px;text-align:left;direction:ltr;border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:8px 10px;font-variant-numeric:tabular-nums;outline:none">
         </div>
-        <div class="hint" style="text-align:start" data-i18n="set.openingInvestHint">What you had already invested before using the app.</div>
       </div>
 
       <div class="card" id="usersCard" style="display:none">
@@ -921,7 +914,6 @@ input[type="number"],.num{font-variant-numeric:tabular-nums}
           <input id="reportTimeInput" type="time" value="21:00"
             style="width:155px;text-align:center;direction:ltr;border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:10px;">
         </div>
-        <div class="hint" style="text-align:start" data-i18n="set.reportHint">A short summary of the day's entries.</div>
         <div class="hint" style="text-align:start" data-i18n="set.alertsHint">Add the app to your Home Screen first.</div>
       </div>
 
@@ -948,12 +940,10 @@ input[type="number"],.num{font-variant-numeric:tabular-nums}
         <h2 data-i18n="budget.cats">Expense categories</h2>
         <div id="catManager"></div>
         <button class="btn ghost" id="addCatBtn" data-i18n="budget.addCat">+ New category</button>
-        <div class="hint" data-i18n="budget.mergeHint">Rename, merge or delete. History is never lost.</div>
 
       <div class="card" id="restoreFlatCard" style="display:none">
         <h2 data-i18n="set.categories">Categories</h2>
         <button class="btn ghost" id="restoreFlatBtn" data-i18n="set.restoreFlat">Restore the flat categories</button>
-        <div class="hint" style="text-align:start" data-i18n="set.restoreFlatHint">The grouped categories are a proposal.</div>
       </div>
 
       <div class="card">
@@ -976,7 +966,6 @@ input[type="number"],.num{font-variant-numeric:tabular-nums}
           <button data-lang-set="en">English</button>
           <button data-lang-set="ar">العربية</button>
         </div>
-        <div class="hint" data-i18n="set.langHint">Switch the whole app between English and Arabic.</div>
       </div>
 
       <div class="card">
@@ -993,7 +982,7 @@ input[type="number"],.num{font-variant-numeric:tabular-nums}
 <div id="authGate">
   <div class="authbox">
     <div class="logo">FB</div>
-    <h2 data-i18n="app.title">Family Budget</h2>
+    <h2 data-i18n="app.title">Budget</h2>
     <p class="sub" data-i18n="auth.sub">Sign in so your numbers follow you</p>
     <div class="card">
       <div class="field">
@@ -1080,7 +1069,7 @@ var API = {
 /* ================= i18n ================= */
 var STR = {
   en: {
-    "app.title":"Family Budget",
+    "app.title":"Budget",
     "nav.home":"Home","nav.budget":"Budget","nav.add":"Add entry","nav.year":"Year","nav.settings":"Settings",
     "month.prev":"Previous month","month.next":"Next month",
     "sync.aria":"Sync status","sync.ok":"Synced","sync.busy":"Syncing…","sync.off":"Offline",
@@ -1149,7 +1138,7 @@ var STR = {
     "notif.thTitle":"{name} at {pct}% of the plan","notif.thBody":"{spent} of {plan} spent. {left} left this month.",
     "notif.reportTitle":"Today in your budget","notif.reportBody":"{n} entries: spent {spent}, income {income}.",
     "notif.test":"Alerts are on. You will hear from me at 50%, 90% and 100% of each category.",
-    "set.who":"Who is entering","set.meName":"Your name","set.meHint":"Added to every entry you make, so the family can see who entered what. Leave it empty to use your account name.",
+    "set.who":"Who is entering","set.meName":"Your name","set.meHint":"Shown next to the entries you add.",
     "home.byWho":"by {name}","add.quick":"Quick amounts","add.lastUsed":"Last used: {name}",
     "set.categories":"Categories","set.restoreFlat":"Restore the flat categories",
     "set.restoreFlatHint":"The grouped categories are a proposal. This puts the 16 flat categories and their plan back exactly as they were.",
@@ -1174,7 +1163,7 @@ var STR = {
     "toast.deleted":"Deleted","toast.askDelete":"Delete this entry?","toast.added":"Added: {name}",
     "toast.catDeleted":"Deleted. Entries moved to {name}","toast.catDeletedEmpty":"Deleted",
     "toast.needOne":"Keep at least one item","toast.noPrev":"No previous month to copy","toast.planCopied":"Plan copied",
-    "toast.exported":"Backup exported","toast.badFile":"That file is not a Family Budget backup",
+    "toast.exported":"Backup exported","toast.badFile":"That file is not a Budget backup",
     "toast.importConfirm":"The file will be merged with your data. Continue?","toast.imported":"Backup merged",
     "toast.readFail":"Could not read that file",
     "subs.note":"3,400 a year \u00f7 12 \u2248 283, plus 100 monthly = 383, taken from Leisure",
@@ -1193,7 +1182,7 @@ var STR = {
     "unit.egp":"EGP"
   },
   ar: {
-    "app.title":"ميزانية البيت",
+    "app.title":"الميزانية",
     "nav.home":"الرئيسية","nav.budget":"الميزانية","nav.add":"إضافة حركة","nav.year":"السنة","nav.settings":"الإعدادات",
     "month.prev":"الشهر السابق","month.next":"الشهر التالي",
     "sync.aria":"حالة المزامنة","sync.ok":"متزامن","sync.busy":"بيزامن…","sync.off":"أوفلاين",
@@ -1262,7 +1251,7 @@ var STR = {
     "notif.thTitle":"{name} وصل {pct}% من المخطط","notif.thBody":"اتصرف {spent} من {plan}. فاضل {left} الشهر ده.",
     "notif.reportTitle":"يومك في الميزانية","notif.reportBody":"{n} حركة: مصروف {spent}، دخل {income}.",
     "notif.test":"التنبيهات شغالة. هبلغك عند 50% و90% و100% من كل بند.",
-    "set.who":"مين بيسجل","set.meName":"اسمك","set.meHint":"بيتكتب على كل حركة بتسجلها عشان تعرف مين سجل إيه. سيبه فاضي وهنستخدم اسم حسابك.",
+    "set.who":"مين بيسجل","set.meName":"اسمك","set.meHint":"بيتكتب على الحركات اللي بتسجلها.",
     "home.byWho":"بواسطة {name}","add.quick":"مبالغ سريعة","add.lastUsed":"آخر بند: {name}",
     "set.categories":"البنود","set.restoreFlat":"رجّع البنود المسطحة",
     "set.restoreFlatHint":"تقسيمة المجموعات دي اقتراح. الزرار ده بيرجّع الـ16 بند القديمة ومخططها زي ما كانوا بالظبط.",

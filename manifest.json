@@ -1,6 +1,6 @@
 {
-  "name": "ميزانية البيت — Family Budget",
-  "short_name": "ميزانية البيت",
+  "name": "Budget",
+  "short_name": "Budget",
   "description": "مصاريف ودخل البيت شهريًا، ومتابعة الفرق بين المخطط والفعلي.",
   "lang": "ar",
   "dir": "rtl",
