@@ -1,5 +1,5 @@
 /* ميزانية البيت — service worker */
-var CACHE = "family-budget-v17";
+var CACHE = "family-budget-v21";
 var ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png",
               "./cairo-latin.woff2", "./cairo-arabic.woff2", "./cairo-latin-ext.woff2"];
 
@@ -22,6 +22,19 @@ self.addEventListener("fetch", function(e){
   if(req.method !== "GET") return;
   var url = new URL(req.url);
   if(url.origin !== self.location.origin) return;   /* Firebase calls go straight to the network */
+
+  /* the launcher reads manifest.json when an icon is installed: never serve it
+     from cache, or an old name / old artwork sticks to the home screen */
+  if(/\/manifest\.json$/.test(url.pathname)){
+    e.respondWith(
+      fetch(req).then(function(res){
+        var copy = res.clone();
+        caches.open(CACHE).then(function(c){ c.put("./manifest.json", copy); });
+        return res;
+      }).catch(function(){ return caches.match("./manifest.json"); })
+    );
+    return;
+  }
 
   if(req.mode === "navigate"){
     e.respondWith(

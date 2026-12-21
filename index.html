@@ -2264,6 +2264,13 @@ function getMonth(y,m,create){
   if(!DB.months[k] && create !== false){
     var fresh = (k >= PLAN_FROM) ? planSeedValues() : null;
     var prev = lastPlanBefore(y,m, fresh ? PLAN_FROM : null);
+    /* a previous month with no plan of its own (an imported history month) is not
+       a plan to carry forward: fall back to the running plan instead */
+    if(prev){
+      var prevHasPlan = false;
+      DB.cats.forEach(function(c){ if(num(prev.plan[c.id]) > 0) prevHasPlan = true; });
+      if(!prevHasPlan) prev = null;
+    }
     var plan = prev ? clone(prev.plan) : (fresh ? clone(fresh.plan) : seedPlan());
     /* a brand-new month with nothing before it starts from the grouped split,
        so the sub-categories carry their amounts straight away */
@@ -4196,7 +4203,10 @@ function unusedSeedSource(db){
   if(s.id !== "salary") return null;
   var used = false;
   Object.keys(db.months).forEach(function(k){
-    (db.months[k].tx || []).forEach(function(x){ if(!x.del && x.type === "income") used = true; });
+    var mm = db.months[k] || {};
+    (mm.tx || []).forEach(function(x){ if(!x.del && x.type === "income") used = true; });
+    /* a source that carries the planned income is in use even with no entries yet */
+    if(num((mm.planIncome || {})[s.id]) > 0) used = true;
   });
   return used ? null : s.id;
 }
@@ -4209,6 +4219,19 @@ function importJSON(file){
     if(!obj || (!obj.months && !obj.cats)){ toast(t("toast.badFile"), true); return; }
     if(!confirm(t("toast.importConfirm"))) return;
     var inc = normalizeDB(obj);
+    /* A history import brings ENTRIES ONLY. Plan amounts, planned income and the
+       monthly saving / investment are never taken from the file: the plan he set
+       in the app is the running plan and is the only source of plan values. */
+    Object.keys(inc.months).forEach(function(k){
+      var m = inc.months[k];
+      m.plan = {};
+      m.planIncome = {};
+      m.planUpd = 0;
+      m.saving = 0;
+      m.savingUpd = 0;
+      m.invest = 0;
+      m.investUpd = 0;
+    });
     var drop = (inc.sources.length) ? unusedSeedSource(DB) : null;
     DB = mergeDB(DB, inc);
     if(drop){
