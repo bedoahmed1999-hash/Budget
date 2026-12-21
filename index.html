@@ -254,6 +254,35 @@ table.budget td.p input.pr:focus{border-color:var(--accent);background:var(--car
   background:var(--card2);color:var(--text);font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer}
 .quickAmts button:active{border-color:var(--accent);background:var(--accent-soft)}
 
+
+/* ---- larger type, bigger taps ---- */
+body{font-size:16px}
+.card h2{font-size:15.5px}
+table.budget{font-size:13.5px}
+table.budget th{font-size:11.5px}
+table.budget td{padding:8px 3px}
+.rowline .nm{font-size:14.5px}
+.rowline .dt{font-size:12.5px}
+.stat .k,.hero .k,.saveCard .k{font-size:12.5px}
+.stat .note,.hint,.saveCard .note{font-size:12px}
+.seg button{font-size:14px;padding:11px}
+.btn{font-size:15px;padding:14px}
+.chip{font-size:14px;padding:11px 13px}
+.quickAmts button{font-size:14px;padding:11px 6px}
+.brand h1{font-size:17px}
+.monthbar .lbl{font-size:16px}
+table.budget td.p{min-width:70px}
+table.budget td .dot{display:inline-block;width:8px;height:8px;border-radius:99px;margin-inline-end:7px;vertical-align:middle}
+table.budget th{padding:6px 3px;white-space:nowrap}
+table.budget td.p{padding:6px 2px}
+.planBtn{display:flex;align-items:center;justify-content:flex-start;gap:5px;width:100%;min-height:40px;
+  padding:8px 9px;border-radius:11px;border:1px solid var(--line);background:var(--card2);color:var(--text);
+  font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer;text-align:start}
+.planBtn .pen{font-size:11px;color:var(--accent);opacity:.9}
+.planBtn:active{border-color:var(--accent);background:var(--accent-soft)}
+.tapHint{font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft);
+  border-radius:9px;padding:7px 10px;margin:-4px 0 10px}
+
 /* ---- v2 additions ---- */
 .saveCard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px;box-shadow:var(--shadow);margin:10px 0;
   border-inline-start:3px solid var(--accent)}
@@ -352,7 +381,7 @@ button.link{background:transparent;border:0;color:var(--accent);font-size:12px;f
       <div class="saveCard">
         <div class="line">
           <span class="k" data-i18n="home.saveMonth">This month savings</span>
-          <input id="savingInput" type="number" inputmode="numeric" step="1" min="0" value="0">
+          <input id="savingInput" type="number" inputmode="numeric" step="1" min="0" value="0" readonly onclick="this.blur()">
         </div>
         <div class="line" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">
           <span class="k" style="font-size:11.5px" data-i18n="home.totalSaved">Total saved</span>
@@ -364,7 +393,7 @@ button.link{background:transparent;border:0;color:var(--accent);font-size:12px;f
       <div class="saveCard investCard">
         <div class="line">
           <span class="k" data-i18n="home.investMonth">This month investment</span>
-          <input id="investInput" type="number" inputmode="numeric" step="1" min="0" value="0">
+          <input id="investInput" type="number" inputmode="numeric" step="1" min="0" value="0" readonly onclick="this.blur()">
         </div>
         <div class="line" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">
           <span class="k" style="font-size:11.5px" data-i18n="home.investTotal">Total invested</span>
@@ -464,6 +493,7 @@ button.link{background:transparent;border:0;color:var(--accent);font-size:12px;f
     <section class="view" id="view-budget">
       <div class="card">
         <h2 data-i18n="budget.expTitle">Expenses: plan, actual and difference</h2>
+        <div class="tapHint" data-i18n="budget.tapHint">Tap a planned amount to change it.</div>
         <table class="budget">
           <thead>
             <tr>
@@ -471,7 +501,6 @@ button.link{background:transparent;border:0;color:var(--accent);font-size:12px;f
               <th data-i18n="budget.plan">Plan</th>
               <th data-i18n="budget.actual">Actual</th>
               <th data-i18n="budget.diff">Diff</th>
-              <th></th>
             </tr>
           </thead>
           <tbody id="budgetBody"></tbody>
@@ -626,7 +655,7 @@ button.link{background:transparent;border:0;color:var(--accent);font-size:12px;f
         <h2 data-i18n="set.savings">Savings</h2>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
           <span style="font-size:12px;font-weight:600;color:var(--muted)" data-i18n="set.opening">Opening balance</span>
-          <input id="openingInput" type="number" inputmode="numeric" step="1" min="0" value="0"
+          <input id="openingInput" type="number" inputmode="numeric" step="1" min="0" value="0" readonly onclick="this.blur()"
             style="width:120px;text-align:left;direction:ltr;border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:8px 10px;font-weight:700;font-variant-numeric:tabular-nums;outline:none">
         </div>
         <div class="hint" style="text-align:start" data-i18n="set.openingHint">What you had already put aside before using the app.</div>
@@ -636,7 +665,7 @@ button.link{background:transparent;border:0;color:var(--accent);font-size:12px;f
         <h2 data-i18n="set.investing">Investment</h2>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
           <span style="font-size:12px;font-weight:600;color:var(--muted)" data-i18n="set.opening">Opening balance</span>
-          <input id="openingInvestInput" type="number" inputmode="numeric" step="1" min="0" value="0"
+          <input id="openingInvestInput" type="number" inputmode="numeric" step="1" min="0" value="0" readonly onclick="this.blur()"
             style="width:120px;text-align:left;direction:ltr;border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:8px 10px;font-weight:700;font-variant-numeric:tabular-nums;outline:none">
         </div>
         <div class="hint" style="text-align:start" data-i18n="set.openingInvestHint">What you had already invested before using the app.</div>
@@ -649,7 +678,7 @@ button.link{background:transparent;border:0;color:var(--accent);font-size:12px;f
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px">
           <span style="font-size:12.5px;font-weight:600;color:var(--muted)" data-i18n="set.reportTime">Daily report time</span>
           <input id="reportTimeInput" type="time" value="21:00"
-            style="width:120px;text-align:center;border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:8px 10px;font-weight:700">
+            style="width:155px;text-align:center;direction:ltr;border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:10px;font-weight:700;font-size:15px">
         </div>
         <div class="hint" style="text-align:start" data-i18n="set.reportHint">A short summary of the day's entries.</div>
         <div class="hint" style="text-align:start" data-i18n="set.alertsHint">Add the app to your Home Screen first.</div>
@@ -814,7 +843,10 @@ var STR = {
     "budget.catsHint":"Rename any item, or delete it. Its entries move to Other.","prompt.mergeInto":"Move everything from {name} into…","merge.aria":"Merge into another category","toast.merged":"Moved {n} entries into {target}","budget.mergeHint":"Rename, merge into another category, or delete. Entries follow the category, so history is never lost.",
     "budget.sourcesHint":"Rename any source, or delete it. Its entries move to the first source left.",
     "budget.total":"Total",
-    "home.installments":"Installments this month","home.instCount":"{n} active","home.instNone":"No active plans","home.managePlans":"Manage plans","plans.title":"Big purchases & installments","plans.add":"+ New plan","plans.hint":"The monthly installment of an active plan counts as committed money on Home.","plans.empty":"No plans yet. Add a car, a fridge, anything you are paying in installments.","plans.status.planning":"Planning","plans.status.upcoming":"Starts {month}","plans.status.active":"Active","plans.status.finished":"Finished","plans.monthly":"Monthly","plans.of":"of {total}","plans.new":"New plan","plans.edit":"Edit plan","plans.name":"Item","plans.namePh":"e.g. Car","plans.price":"Total price","plans.down":"Down payment","plans.months":"Months","plans.rate":"Annual interest %","plans.start":"First month","plans.state":"Status","plans.statePlanning":"Still planning","plans.stateRunning":"Started","plans.preview":"Monthly installment","plans.totalInterest":"Total interest","plans.totalPaid":"Total paid","act.edit":"Edit","act.delete":"Delete","act.start":"Start","act.pause":"Pause","plans.schedule":"Payment schedule","plans.colInterest":"Interest","plans.colPrincipal":"Principal","plans.colBalance":"Balance","plans.save":"Save plan","plans.deleteAsk":"Delete this plan?","plans.started":"Marked as started","plans.planningSet":"Moved back to planning","plans.needName":"Give the plan a name","plans.needPrice":"Enter the price","plans.summary":"{monthly} × {months} months","plans.left":"{n} payments left","cats.addChild":"Add sub-category","cats.subOf":"Under {name}","cats.topLevel":"Top level","cats.chooseParent":"Where does it go?","cats.childTag":"sub","confirm.delParent":"\"{name}\" has {n} entries and {c} sub-items. Its own entries move to Other and the sub-items become top level. Continue?","toast.childAdded":"Added {name} under {parent}","toast.planSaved":"Plan saved","toast.planDeleted":"Plan deleted","stats.all":"All time","stats.net":"Net for the period (income − expense − saving − investment)","stats.invested":"Invested","stats.income":"Income","stats.expense":"Expense","stats.saved":"Saved","stats.avgSpend":"Average spend per month","stats.overMonths":"over {n} months","stats.monthsWithEntries":"{n} months with entries","stats.note":"Averages count only the {n} months that have entries, so empty months do not drag them down.","stats.noteZero":"No months with entries in this period.","stats.change":"Change vs {period}","stats.changeIncome":"Income per month","stats.changeExpense":"Spend per month","stats.changeNote":"Compared per month, so a different number of months does not skew it.","stats.trend":"Income vs expense by month","stats.share":"Biggest categories","stats.catTable":"Average spend per category per month","stats.colCat":"Category","stats.colAvg":"Avg / month","stats.colTotal":"Total","stats.colShare":"Share","stats.bestWorst":"Best and worst months","stats.best":"Lowest spend","stats.worst":"Highest spend","stats.savingGrowth":"Savings total over the period","stats.savingNote":"From {start} to {end}","stats.monthList":"Month by month","stats.netShort":"Net","year.summary":"Year summary","year.net":"Net for the year (income − expense − saving)",
+    "home.installments":"Installments this month","home.instCount":"{n} active","home.instNone":"No active plans","home.managePlans":"Manage plans","plans.title":"Big purchases & installments","plans.add":"+ New plan","plans.hint":"The monthly installment of an active plan counts as committed money on Home.","plans.empty":"No plans yet. Add a car, a fridge, anything you are paying in installments.","plans.status.planning":"Planning","plans.status.upcoming":"Starts {month}","plans.status.active":"Active","plans.status.finished":"Finished","plans.monthly":"Monthly","plans.of":"of {total}","plans.new":"New plan","plans.edit":"Edit plan","plans.name":"Item","plans.namePh":"e.g. Car","plans.price":"Total price","plans.down":"Down payment","plans.months":"Months","plans.rate":"Annual interest %","plans.start":"First month","plans.state":"Status","plans.statePlanning":"Still planning","plans.stateRunning":"Started","plans.preview":"Monthly installment","plans.totalInterest":"Total interest","plans.totalPaid":"Total paid","act.edit":"Edit","act.delete":"Delete","act.ok":"Save","act.cancel":"Cancel","act.start":"Start",
+    "budget.editPlan":"Plan for {name}","budget.editIncome":"Planned income from {name}",
+    "budget.tapHint":"Tap a planned amount to change it.",
+    "home.editSaving":"This month savings","home.editInvest":"This month investment","set.editOpening":"Opening balance","act.pause":"Pause","plans.schedule":"Payment schedule","plans.colInterest":"Interest","plans.colPrincipal":"Principal","plans.colBalance":"Balance","plans.save":"Save plan","plans.deleteAsk":"Delete this plan?","plans.started":"Marked as started","plans.planningSet":"Moved back to planning","plans.needName":"Give the plan a name","plans.needPrice":"Enter the price","plans.summary":"{monthly} × {months} months","plans.left":"{n} payments left","cats.addChild":"Add sub-category","cats.subOf":"Under {name}","cats.topLevel":"Top level","cats.chooseParent":"Where does it go?","cats.childTag":"sub","confirm.delParent":"\"{name}\" has {n} entries and {c} sub-items. Its own entries move to Other and the sub-items become top level. Continue?","toast.childAdded":"Added {name} under {parent}","toast.planSaved":"Plan saved","toast.planUpdated":"{name}: plan is now {amount}","toast.planDeleted":"Plan deleted","stats.all":"All time","stats.net":"Net for the period (income − expense − saving − investment)","stats.invested":"Invested","stats.income":"Income","stats.expense":"Expense","stats.saved":"Saved","stats.avgSpend":"Average spend per month","stats.overMonths":"over {n} months","stats.monthsWithEntries":"{n} months with entries","stats.note":"Averages count only the {n} months that have entries, so empty months do not drag them down.","stats.noteZero":"No months with entries in this period.","stats.change":"Change vs {period}","stats.changeIncome":"Income per month","stats.changeExpense":"Spend per month","stats.changeNote":"Compared per month, so a different number of months does not skew it.","stats.trend":"Income vs expense by month","stats.share":"Biggest categories","stats.catTable":"Average spend per category per month","stats.colCat":"Category","stats.colAvg":"Avg / month","stats.colTotal":"Total","stats.colShare":"Share","stats.bestWorst":"Best and worst months","stats.best":"Lowest spend","stats.worst":"Highest spend","stats.savingGrowth":"Savings total over the period","stats.savingNote":"From {start} to {end}","stats.monthList":"Month by month","stats.netShort":"Net","year.summary":"Year summary","year.net":"Net for the year (income − expense − saving)",
     "year.income":"Total income","year.expense":"Total expense","year.saved":"Saved this year","year.totalSaved":"Total saved",
     "year.overYear":"across the year","year.avgMonth":"average per month",
     "year.chart":"Income and expense by month","year.legendIncome":"Income","year.legendExpense":"Expense",
@@ -833,7 +865,7 @@ var STR = {
     "set.lang":"Language","set.langHint":"Switch the whole app between English and Arabic.",
     "set.savings":"Savings","set.opening":"Opening balance","set.openingHint":"What you had already put aside before using the app. Total saved = this plus every monthly saving.",
     "set.alerts":"Alerts","set.alertState":"Notifications","set.alertsOn":"Alerts are on",
-    "set.alertsOff":"Turn on alerts","set.alertsBlocked":"Notifications are blocked",
+    "set.alertsOff":"Turn on alerts","set.alertsTest":"Send a test notification","set.alertsBlocked":"Notifications are blocked",
     "set.alertsHint":"Add the app to your Home Screen first, then tap Turn on alerts and allow notifications. iPhone: alerts only work from the Home Screen app on iOS 16.4 or later.",
     "set.reportTime":"Daily report time","set.reportHint":"A short summary of the day's entries, sent as a notification at this time.",
     "notif.thTitle":"{name} at {pct}% of the plan","notif.thBody":"{spent} of {plan} spent. {left} left this month.",
@@ -915,7 +947,10 @@ var STR = {
     "budget.catsHint":"غيّر اسم أي بند أو امسحه. حركاته بتتنقل على Other.","prompt.mergeInto":"انقل كل حاجة من {name} إلى…","merge.aria":"دمج في بند تاني","toast.merged":"اتنقلت {n} حركة على {target}","budget.mergeHint":"غيّر الاسم، أو ادمج البند في بند تاني، أو امسحه. الحركات بتمشي مع البند، فمفيش حاجة بتضيع.",
     "budget.sourcesHint":"غيّر اسم أي مصدر أو امسحه. حركاته بتتنقل على أول مصدر فاضل.",
     "budget.total":"الإجمالي",
-    "home.installments":"الأقساط الشهرية","home.instCount":"{n} شغال","home.instNone":"مفيش أقساط شغالة","home.managePlans":"إدارة الأقساط","plans.title":"المشتريات الكبيرة والأقساط","plans.add":"＋ خطة جديدة","plans.hint":"قسط الخطة الشغالة بيتحسب فلوس محجوزة في الرئيسية.","plans.empty":"مفيش خطط لسه. ضيف عربية أو تلاجة أو أي حاجة بتتقسط.","plans.status.planning":"تحت الدراسة","plans.status.upcoming":"يبدأ {month}","plans.status.active":"شغال","plans.status.finished":"خلص","plans.monthly":"القسط","plans.of":"من {total}","plans.new":"خطة جديدة","plans.edit":"تعديل الخطة","plans.name":"الحاجة","plans.namePh":"مثال: عربية","plans.price":"السعر الكلي","plans.down":"المقدم","plans.months":"عدد الشهور","plans.rate":"الفايدة السنوية %","plans.start":"أول شهر","plans.state":"الحالة","plans.statePlanning":"لسه بفكر","plans.stateRunning":"بدأت","plans.preview":"القسط الشهري","plans.totalInterest":"إجمالي الفوايد","plans.totalPaid":"إجمالي المدفوع","act.edit":"تعديل","act.delete":"مسح","act.start":"تشغيل","act.pause":"إيقاف","plans.schedule":"جدول الأقساط","plans.colInterest":"فايدة","plans.colPrincipal":"أصل","plans.colBalance":"المتبقي","plans.save":"حفظ الخطة","plans.deleteAsk":"تمسح الخطة دي؟","plans.started":"اتعلمت إنها بدأت","plans.planningSet":"رجعت تحت الدراسة","plans.needName":"اكتب اسم الحاجة","plans.needPrice":"اكتب السعر","plans.summary":"{monthly} × {months} شهر","plans.left":"فاضل {n} قسط","cats.addChild":"إضافة بند فرعي","cats.subOf":"تحت {name}","cats.topLevel":"بدون بند أب","cats.chooseParent":"يتحط تحت إيه؟","cats.childTag":"فرعي","confirm.delParent":"\"{name}\" فيه {n} حركة و{c} بند فرعي. حركاته هتتنقل على Other والبنود الفرعية هتبقى رئيسية. تكمل؟","toast.childAdded":"اتضاف {name} تحت {parent}","toast.planSaved":"اتحفظت الخطة","toast.planDeleted":"اتمسحت الخطة","stats.all":"كل الفترة","stats.net":"صافي الفترة (دخل − مصروف − توفير − استثمار)","stats.invested":"الاستثمار","stats.income":"الدخل","stats.expense":"المصروف","stats.saved":"التوفير","stats.avgSpend":"متوسط المصروف الشهري","stats.overMonths":"على {n} شهر","stats.monthsWithEntries":"{n} شهر فيه حركات","stats.note":"المتوسطات على {n} شهر بس اللي فيهم حركات، عشان الشهور الفاضية ما تنزّلش المتوسط.","stats.noteZero":"مفيش شهور فيها حركات في الفترة دي.","stats.change":"التغير عن {period}","stats.changeIncome":"الدخل في الشهر","stats.changeExpense":"المصروف في الشهر","stats.changeNote":"المقارنة بالشهر، عشان عدد الشهور المختلف ما يلخبطش النتيجة.","stats.trend":"الدخل والمصروف شهر بشهر","stats.share":"أكبر البنود","stats.catTable":"متوسط المصروف لكل بند في الشهر","stats.colCat":"البند","stats.colAvg":"متوسط الشهر","stats.colTotal":"الإجمالي","stats.colShare":"النسبة","stats.bestWorst":"أفضل وأسوأ شهر","stats.best":"أقل مصروف","stats.worst":"أعلى مصروف","stats.savingGrowth":"رصيد التوفير خلال الفترة","stats.savingNote":"من {start} لـ {end}","stats.monthList":"شهر بشهر","stats.netShort":"الصافي","year.summary":"ملخص السنة","year.net":"صافي السنة (دخل − مصروف − توفير)",
+    "home.installments":"الأقساط الشهرية","home.instCount":"{n} شغال","home.instNone":"مفيش أقساط شغالة","home.managePlans":"إدارة الأقساط","plans.title":"المشتريات الكبيرة والأقساط","plans.add":"＋ خطة جديدة","plans.hint":"قسط الخطة الشغالة بيتحسب فلوس محجوزة في الرئيسية.","plans.empty":"مفيش خطط لسه. ضيف عربية أو تلاجة أو أي حاجة بتتقسط.","plans.status.planning":"تحت الدراسة","plans.status.upcoming":"يبدأ {month}","plans.status.active":"شغال","plans.status.finished":"خلص","plans.monthly":"القسط","plans.of":"من {total}","plans.new":"خطة جديدة","plans.edit":"تعديل الخطة","plans.name":"الحاجة","plans.namePh":"مثال: عربية","plans.price":"السعر الكلي","plans.down":"المقدم","plans.months":"عدد الشهور","plans.rate":"الفايدة السنوية %","plans.start":"أول شهر","plans.state":"الحالة","plans.statePlanning":"لسه بفكر","plans.stateRunning":"بدأت","plans.preview":"القسط الشهري","plans.totalInterest":"إجمالي الفوايد","plans.totalPaid":"إجمالي المدفوع","act.edit":"تعديل","act.delete":"مسح","act.ok":"حفظ","act.cancel":"إلغاء","act.start":"تشغيل",
+    "budget.editPlan":"مخطط {name}","budget.editIncome":"الدخل المخطط من {name}",
+    "budget.tapHint":"اضغط أي مبلغ مخطط عشان تغيّره.",
+    "home.editSaving":"توفير الشهر ده","home.editInvest":"استثمار الشهر ده","set.editOpening":"رصيد البداية","act.pause":"إيقاف","plans.schedule":"جدول الأقساط","plans.colInterest":"فايدة","plans.colPrincipal":"أصل","plans.colBalance":"المتبقي","plans.save":"حفظ الخطة","plans.deleteAsk":"تمسح الخطة دي؟","plans.started":"اتعلمت إنها بدأت","plans.planningSet":"رجعت تحت الدراسة","plans.needName":"اكتب اسم الحاجة","plans.needPrice":"اكتب السعر","plans.summary":"{monthly} × {months} شهر","plans.left":"فاضل {n} قسط","cats.addChild":"إضافة بند فرعي","cats.subOf":"تحت {name}","cats.topLevel":"بدون بند أب","cats.chooseParent":"يتحط تحت إيه؟","cats.childTag":"فرعي","confirm.delParent":"\"{name}\" فيه {n} حركة و{c} بند فرعي. حركاته هتتنقل على Other والبنود الفرعية هتبقى رئيسية. تكمل؟","toast.childAdded":"اتضاف {name} تحت {parent}","toast.planSaved":"اتحفظت الخطة","toast.planUpdated":"{name}: المخطط بقى {amount}","toast.planDeleted":"اتمسحت الخطة","stats.all":"كل الفترة","stats.net":"صافي الفترة (دخل − مصروف − توفير − استثمار)","stats.invested":"الاستثمار","stats.income":"الدخل","stats.expense":"المصروف","stats.saved":"التوفير","stats.avgSpend":"متوسط المصروف الشهري","stats.overMonths":"على {n} شهر","stats.monthsWithEntries":"{n} شهر فيه حركات","stats.note":"المتوسطات على {n} شهر بس اللي فيهم حركات، عشان الشهور الفاضية ما تنزّلش المتوسط.","stats.noteZero":"مفيش شهور فيها حركات في الفترة دي.","stats.change":"التغير عن {period}","stats.changeIncome":"الدخل في الشهر","stats.changeExpense":"المصروف في الشهر","stats.changeNote":"المقارنة بالشهر، عشان عدد الشهور المختلف ما يلخبطش النتيجة.","stats.trend":"الدخل والمصروف شهر بشهر","stats.share":"أكبر البنود","stats.catTable":"متوسط المصروف لكل بند في الشهر","stats.colCat":"البند","stats.colAvg":"متوسط الشهر","stats.colTotal":"الإجمالي","stats.colShare":"النسبة","stats.bestWorst":"أفضل وأسوأ شهر","stats.best":"أقل مصروف","stats.worst":"أعلى مصروف","stats.savingGrowth":"رصيد التوفير خلال الفترة","stats.savingNote":"من {start} لـ {end}","stats.monthList":"شهر بشهر","stats.netShort":"الصافي","year.summary":"ملخص السنة","year.net":"صافي السنة (دخل − مصروف − توفير)",
     "year.income":"إجمالي الدخل","year.expense":"إجمالي المصروف","year.saved":"توفير السنة","year.totalSaved":"إجمالي التوفير",
     "year.overYear":"على مدار السنة","year.avgMonth":"متوسط الشهر",
     "year.chart":"الدخل والمصروف شهريًا","year.legendIncome":"دخل","year.legendExpense":"مصروف",
@@ -934,7 +969,7 @@ var STR = {
     "set.lang":"اللغة","set.langHint":"بدّل التطبيق كله بين الإنجليزي والعربي.",
     "set.savings":"التوفير","set.opening":"رصيد البداية","set.openingHint":"اللي كنت مجمّعه قبل ما تستخدم التطبيق. إجمالي التوفير = ده + كل توفير شهري.",
     "set.alerts":"التنبيهات","set.alertState":"الإشعارات","set.alertsOn":"التنبيهات شغالة",
-    "set.alertsOff":"شغّل التنبيهات","set.alertsBlocked":"الإشعارات مقفولة",
+    "set.alertsOff":"شغّل التنبيهات","set.alertsTest":"ابعت إشعار تجريبي","set.alertsBlocked":"الإشعارات مقفولة",
     "set.alertsHint":"ضيف التطبيق على الشاشة الرئيسية الأول، بعد كده دوس شغّل التنبيهات ووافق على الإشعارات. على الآيفون التنبيهات بتشتغل من التطبيق اللي على الشاشة الرئيسية بس، iOS 16.4 أو أحدث.",
     "set.reportTime":"ميعاد التقرير اليومي","set.reportHint":"ملخص قصير لحركات اليوم يوصلك إشعار في الميعاد ده.",
     "notif.thTitle":"{name} وصل {pct}% من المخطط","notif.thBody":"اتصرف {spent} من {plan}. فاضل {left} الشهر ده.",
@@ -2363,7 +2398,8 @@ function renderBudget(){
   function row(c, planOwn, planTotal, act, depth, hasKids){
     var diff = planTotal - act;
     var pct = planTotal > 0 ? Math.min(100, act/planTotal*100) : (act>0 ? 100 : 0);
-    var planCell = '<input class="pr" type="number" inputmode="numeric" step="1" min="0" data-plan="'+esc(c.id)+'" value="'+planOwn+'">'+
+    var planCell = '<button type="button" class="planBtn" data-edit-plan="'+esc(c.id)+'">'+
+        '<span class="pv">'+fmt(planOwn)+'</span><span class="pen">&#9998;</span></button>'+
       (hasKids ? '<span class="ptot">'+esc(t("budget.totalShort", {x: fmt(planTotal)}))+'</span>' : '');
     var cls = depth === 1 ? ' class="kid"' : (depth === 2 ? ' class="kid2"' : '');
     return '<tr'+cls+'>'+
@@ -2372,7 +2408,6 @@ function renderBudget(){
       '<td class="p" data-rollup="'+planTotal+'">'+planCell+'</td>'+
       '<td class="a">'+fmt(act)+'</td>'+
       '<td class="v '+(diff<0?"neg":(diff>0?"pos":""))+'">'+(diff===0?"0":(diff>0?"+":"")+fmt(diff))+'</td>'+
-      '<td><div class="tinybar"><i class="'+(act>planTotal&&planTotal>0?"over":"")+'" style="width:'+pct+'%"></i></div></td>'+
     '</tr>';
   }
   function walk(c, depth){
@@ -2387,8 +2422,7 @@ function renderBudget(){
     '<td>'+esc(t("budget.total"))+'</td>'+
     '<td class="p num">'+fmt(tot.planExpense)+'</td>'+
     '<td class="a">'+fmt(tot.expense)+'</td>'+
-    '<td class="v '+(dTot<0?"neg":"pos")+'">'+(dTot>0?"+":"")+fmt(dTot)+'</td>'+
-    '<td></td></tr>';
+    '<td class="v '+(dTot<0?"neg":"pos")+'">'+(dTot>0?"+":"")+fmt(dTot)+'</td></tr>';
 
   var ih = "";
   liveSources().forEach(function(s){
@@ -2397,7 +2431,8 @@ function renderBudget(){
     var diff = plan - act;
     ih += '<tr>'+
       '<td class="cat-en" style="font-weight:600">'+esc(s.name)+'</td>'+
-      '<td class="p"><input class="pr" type="number" inputmode="numeric" step="1" min="0" data-planinc="'+esc(s.id)+'" value="'+plan+'"></td>'+
+      '<td class="p"><button type="button" class="planBtn" data-edit-planinc="'+esc(s.id)+'">'+
+        '<span class="pv">'+fmt(plan)+'</span><span class="pen">&#9998;</span></button></td>'+
       '<td class="a">'+fmt(act)+'</td>'+
       '<td class="v '+(diff<0?"neg":(diff>0?"pos":""))+'">'+(diff===0?"0":(diff>0?"+":"")+fmt(diff))+'</td>'+
       '<td></td></tr>';
@@ -2549,7 +2584,7 @@ function renderSettings(){
     var on = !!(DB.alerts && DB.alerts.on) && notifReady();
     as.textContent = blocked ? t("set.alertsBlocked") : (on ? t("set.alertsOn") : t("set.alertsOff"));
     as.style.color = blocked ? "var(--out)" : (on ? "var(--in)" : "var(--muted)");
-    ab.textContent = on ? t("set.alertsOn") : t("set.alertsOff");
+    ab.textContent = on ? t("set.alertsTest") : t("set.alertsOff");
     ab.disabled = blocked;
   }
   var mn = $("meNameInput");
@@ -3293,6 +3328,59 @@ function addSubCategory(parentId){
   });
 }
 
+/* one small editor for every planned amount */
+function askAmount(opts, cb){
+  var ov = document.createElement("div");
+  ov.style.cssText = "position:fixed;inset:0;background:rgba(2,6,23,.6);z-index:90;display:flex;align-items:flex-end;justify-content:center;padding:14px";
+  var box = document.createElement("div");
+  box.style.cssText = "background:var(--card);color:var(--text);border-radius:18px;padding:16px;width:100%;max-width:480px;box-shadow:var(--shadow)";
+  box.innerHTML =
+    '<div style="font-size:16px;font-weight:800;margin-bottom:4px">'+esc(opts.title || "")+'</div>'+
+    (opts.sub ? '<div style="font-size:12.5px;color:var(--muted);margin-bottom:12px">'+esc(opts.sub)+'</div>' : '')+
+    '<input id="askAmt" type="number" inputmode="numeric" step="1" min="0" value="'+num(opts.value)+'" '+
+      'style="width:100%;font-size:28px;font-weight:800;text-align:center;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-variant-numeric:tabular-nums">'+
+    '<div style="display:flex;gap:10px;margin-top:14px">'+
+      '<button type="button" class="btn ghost" id="askAmtCancel" style="margin-top:0">'+esc(t("act.cancel"))+'</button>'+
+      '<button type="button" class="btn" id="askAmtOk" style="margin-top:0">'+esc(t("act.ok"))+'</button>'+
+    '</div>';
+  ov.appendChild(box);
+  document.body.appendChild(ov);
+  var inp = box.querySelector("#askAmt");
+  setTimeout(function(){ try { inp.focus(); inp.select(); } catch(e){} }, 60);
+  function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
+  function ok(){ var v = num(inp.value); close(); cb(v); }
+  box.querySelector("#askAmtCancel").onclick = close;
+  box.querySelector("#askAmtOk").onclick = ok;
+  ov.onclick = function(e){ if(e.target === ov) close(); };
+  inp.onkeydown = function(e){ if(e.key === "Enter") ok(); if(e.key === "Escape") close(); };
+}
+function openPlanEditor(catId){
+  var mm = getMonth(cur.y, cur.m, true);
+  var c = catById(catId);
+  if(!c) return;
+  askAmount({title: t("budget.editPlan", {name: c.name}), sub: fmtMonth(cur.m, cur.y),
+             value: num(mm.plan[catId])}, function(v){
+    var m2 = getMonth(cur.y, cur.m, true);
+    m2.plan[catId] = Math.max(0, v);
+    m2.planUpd = nowMs();
+    saveDB(); renderAll(); scheduleSync();
+    checkThresholds(cur.y, cur.m);
+    toast(t("toast.planUpdated", {name: c.name, amount: fmt(Math.max(0, v))}));
+  });
+}
+function openIncomePlanEditor(srcId){
+  var mm = getMonth(cur.y, cur.m, true);
+  var s = srcById(srcId);
+  if(!s) return;
+  askAmount({title: t("budget.editIncome", {name: s.name}), sub: fmtMonth(cur.m, cur.y),
+             value: num(mm.planIncome[srcId])}, function(v){
+    var m2 = getMonth(cur.y, cur.m, true);
+    m2.planIncome[srcId] = Math.max(0, v);
+    m2.planUpd = nowMs();
+    saveDB(); renderAll(); scheduleSync();
+    toast(t("toast.planUpdated", {name: s.name, amount: fmt(Math.max(0, v))}));
+  });
+}
 function openPlanSheet(planId){
   var existing = null;
   (DB.plans || []).forEach(function(p){ if(p.id === planId) existing = p; });
@@ -3632,9 +3720,25 @@ function bind(){
     renderDateHint();
   };
   $("savingInput").onchange = function(){ setSaving(this.value); };
+  $("savingInput").onclick = function(){
+    askAmount({title: t("home.editSaving"), sub: fmtMonth(cur.m, cur.y), value: num(getMonth(cur.y, cur.m, true).saving)},
+      function(v){ setSaving(v); });
+  };
   $("investInput").onchange = function(){ setInvest(this.value); };
+  $("investInput").onclick = function(){
+    askAmount({title: t("home.editInvest"), sub: fmtMonth(cur.m, cur.y), value: num(getMonth(cur.y, cur.m, true).invest)},
+      function(v){ setInvest(v); });
+  };
   $("openingInput").onchange = function(){ setOpening(this.value); };
+  $("openingInput").onclick = function(){
+    askAmount({title: t("set.editOpening"), sub: t("set.savings"), value: num((DB.opening || {}).value)},
+      function(v){ setOpening(v); });
+  };
   $("openingInvestInput").onchange = function(){ setOpeningInvest(this.value); };
+  $("openingInvestInput").onclick = function(){
+    askAmount({title: t("set.editOpening"), sub: t("set.investing"), value: num((DB.openingInvest || {}).value)},
+      function(v){ setOpeningInvest(v); });
+  };
   if($("restoreFlatBtn")) $("restoreFlatBtn").onclick = restoreFlatCats;
   if($("meNameInput")) $("meNameInput").onchange = function(){ setMyName(this.value); };
   if($("alertBtn")) $("alertBtn").onclick = enableAlerts;
@@ -3668,6 +3772,10 @@ function bind(){
     if(el){ deleteTx(el.getAttribute("data-del")); return; }
     el = e.target.closest ? e.target.closest("[data-add-child]") : null;
     if(el){ addSubCategory(el.getAttribute("data-add-child")); return; }
+    el = e.target.closest ? e.target.closest("[data-edit-plan]") : null;
+    if(el){ openPlanEditor(el.getAttribute("data-edit-plan")); return; }
+    el = e.target.closest ? e.target.closest("[data-edit-planinc]") : null;
+    if(el){ openIncomePlanEditor(el.getAttribute("data-edit-planinc")); return; }
     el = e.target.closest ? e.target.closest("[data-plan-edit]") : null;
     if(el){ openPlanSheet(el.getAttribute("data-plan-edit")); return; }
     el = e.target.closest ? e.target.closest("[data-plan-toggle]") : null;

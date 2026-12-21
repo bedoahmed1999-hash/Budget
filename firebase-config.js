@@ -1,16 +1,15 @@
 /* ============================================================
-   Firebase config
+   Firebase config  -  family-budget-f0e6d
    ============================================================
-   1. Firebase console -> Project settings -> Your apps -> Web app
-   2. Copy the firebaseConfig object and paste the four values below.
-   3. Save this file. Never edit index.html for this.
-
-   Leave the PASTE_ values as they are and the app keeps working
-   entirely on the device, with no account and no sync.
+   This file is already filled in for your project.
+   Upload it to the root of the GitHub repo, replacing the old one.
+   Never edit index.html for this.
    ============================================================ */
 window.FIREBASE_CONFIG = {
-  apiKey:     "PASTE_API_KEY",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId:  "PASTE_PROJECT_ID",
-  appId:      "PASTE_APP_ID"
+  apiKey:            "AIzaSyC7-qkLQx5M--VXiH0G5N9mPo0zBiabiPE",
+  authDomain:        "family-budget-f0e6d.firebaseapp.com",
+  projectId:         "family-budget-f0e6d",
+  storageBucket:     "family-budget-f0e6d.firebasestorage.app",
+  messagingSenderId: "249777233573",
+  appId:             "1:249777233573:web:3e5c7ccb14447d8346374c"
 };
