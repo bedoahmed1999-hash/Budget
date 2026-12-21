@@ -405,6 +405,19 @@ table.budget td.cat-en{font-weight:500}
   padding:8px 10px;font-weight:700;font-variant-numeric:tabular-nums;outline:none}
 .saveCard input:focus{border-color:var(--accent)}
 .saveCard .pot{font-size:20px;font-weight:800;letter-spacing:-.6px;direction:ltr;font-variant-numeric:tabular-nums;color:var(--accent)}
+.saveCard .pot.potEdit{cursor:pointer;border-bottom:2px dashed var(--accent-soft);padding-bottom:1px}
+.saveCard .pot.potEdit:active{opacity:.7}
+/* the savings row keeps its label: it is a row of the list, not a total line */
+table.budget tfoot tr:not(.savrow) td:first-child{display:flex;align-items:center;grid-area:item;
+  font-weight:600;padding-bottom:2px;color:var(--muted)}
+table.budget tfoot tr:not(.savrow){grid-template-areas:"item item item" "plan act diff"}
+table.budget tfoot tr.savrow{grid-template-areas:"item item item" "plan act diff";
+  background:var(--card2);border-radius:14px;padding-inline:9px;margin-top:8px;
+  border-top:2px solid var(--line)}
+table.budget tfoot tr.savrow td:first-child{display:flex;align-items:center;grid-area:item;
+  font-weight:600;padding-bottom:2px}
+table.budget tfoot tr.savrow .planBtn{background:transparent}
+table.budget tfoot tr.savrow td.v .diffpill{background:transparent;color:var(--muted)}
 .instCard{border-inline-start-color:var(--warn)}
 .investCard{border-inline-start-color:var(--in)}
 .saveCard .note{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.45}
@@ -432,6 +445,10 @@ table.budget tr.kid td:first-child{padding-inline-start:16px;font-weight:500;opa
 .sched th,.sched td{padding:4px 3px;border-bottom:1px solid var(--line);text-align:end;font-variant-numeric:tabular-nums;direction:ltr}
 .sched th{color:var(--muted);font-weight:600;font-size:10px}
 button.link{background:transparent;border:0;color:var(--accent);font-size:12px;font-weight:700;cursor:pointer}
+.ibtn{background:transparent;border:0;padding:6px;color:var(--muted);cursor:pointer;
+  border-radius:10px;display:inline-flex;align-items:center;justify-content:center;
+  min-width:44px;min-height:44px;flex:0 0 auto}
+.ibtn:active{background:var(--card2)}
 .iconbtn{background:transparent;border:0;color:var(--muted);padding:5px;border-radius:9px;cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;line-height:0}
 .iconbtn:active{background:var(--card2)}
@@ -621,7 +638,7 @@ input[type="number"],.num{font-variant-numeric:tabular-nums}
         </div>
         <div class="line" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">
           <span class="k" style="" data-i18n="home.totalSaved">Total saved</span>
-          <span class="pot" id="savingPot">0</span>
+          <span class="pot potEdit" id="savingPot" role="button" tabindex="0">0</span>
         </div>
       </div>
 
@@ -632,7 +649,7 @@ input[type="number"],.num{font-variant-numeric:tabular-nums}
         </div>
         <div class="line" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">
           <span class="k" style="" data-i18n="home.investTotal">Total invested</span>
-          <span class="pot" id="investPot">0</span>
+          <span class="pot potEdit" id="investPot" role="button" tabindex="0">0</span>
         </div>
       </div>
 
@@ -897,13 +914,14 @@ input[type="number"],.num{font-variant-numeric:tabular-nums}
       <div class="card" id="usersCard" style="display:none">
         <h2 data-i18n="set.users">Users</h2>
         <div id="usersList"></div>
-        <div style="display:flex;gap:8px;margin-top:10px">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
           <input id="newEmailInput" type="email" inputmode="email" dir="ltr" placeholder="name@example.com"
             data-i18n-ph="set.emailPh"
-            style="flex:1;min-width:0;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:11px 12px;">
-          <button type="button" class="btn" id="addEmailBtn" style="width:auto;margin-top:0;padding:11px 16px" data-i18n="set.addEmail">Add an email</button>
+            style="flex:1 1 100%;min-width:0;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:11px 12px;">
+          <button type="button" class="btn" id="addEmailBtn" style="flex:1 1 100%;width:auto;margin-top:0;padding:11px 16px" data-i18n="set.addEmail">Add an email</button>
         </div>
         <div class="hint" style="text-align:start" data-i18n="set.usersHint">Only these emails can use the app.</div>
+        <div class="hint" style="text-align:start" data-i18n="set.usersShared">Everyone on this list opens the same budget: one shared set of numbers.</div>
       </div>
 
       <div class="card">
@@ -1127,7 +1145,7 @@ var STR = {
     "set.lang":"Language","set.langHint":"Switch the whole app between English and Arabic.",
     "set.savings":"Savings","set.opening":"Opening balance","set.openingHint":"What you had already put aside before using the app. Total saved = this plus every monthly saving.",
     "set.users":"Users","set.usersHint":"Only these emails can use the app. Removing one keeps their data.",
-    "set.addEmail":"Add an email","set.emailPh":"name@example.com","set.noUsers":"No emails yet.",
+    "set.addEmail":"Add an email","set.emailPh":"name@example.com","set.noUsers":"No emails yet.","set.usersShared":"Everyone on this list opens the same budget: one shared set of numbers.",
     "set.usersOnly":"Only the manager can change this list.","set.managerTag":"manager",
     "blocked.title":"This account is not allowed","blocked.body":"Ask the manager to add your email, then sign in again.",
     "blocked.signOut":"Sign out","blocked.manager":"You are the manager. Add your email to the list to continue.",
@@ -1168,7 +1186,8 @@ var STR = {
     "toast.importConfirm":"The file will be merged with your data. Continue?","toast.imported":"Backup merged",
     "toast.readFail":"Could not read that file",
     "subs.note":"3,400 a year \u00f7 12 \u2248 283, plus 100 monthly = 383, taken from Leisure",
-    "set.planAmounts":"Planned amounts","set.planAmountsHint":"Tap any amount to change this month's plan. The totals below follow as you edit.","plan.totalLabel":"Plan total","cats.colour":"Change colour","cats.hide":"Hide (no entries)","cats.hideUsed":"This category has entries. Delete it to move them somewhere else.","cats.hidden":"Hidden: {name}","toast.colourSet":"Colour changed: {name}",
+    "home.editTotalSaved":"Total saved","home.editTotalInvested":"Total invested","toast.totalSet":"Total is now {amount}","toast.totalFloor":"The months already add up to {amount}, so the total cannot be lower.","budget.savings":"Savings","home.totalEditHint":"The opening balance adjusts to match.",
+    "users.more":"More actions","users.removeEmail":"Remove this email","users.removeTitle":"Remove {email}?","users.removeBody":"They will not be able to open the app. Removing one keeps their data.","act.remove":"Remove","toast.emailGone":"{email} can no longer open the app","set.planAmounts":"Planned amounts","set.planAmountsHint":"Tap any amount to change this month's plan. The totals below follow as you edit.","plan.totalLabel":"Plan total","cats.colour":"Change colour","cats.hide":"Hide (no entries)","cats.hideUsed":"This category has entries. Delete it to move them somewhere else.","cats.hidden":"Hidden: {name}","toast.colourSet":"Colour changed: {name}",
     "toast.xlsxDone":"Imported {months} months and {entries} new entries","toast.xlsxNone":"No monthly tables found in that file","toast.badExcel":"Could not read that Excel file. Open it in Excel or Google Sheets, save it as .xlsx (or CSV), then try again.","toast.cleared":"Month cleared","toast.alreadyEmpty":"This month is already empty",
     "toast.synced":"Synced","toast.signedOut":"Signed out","toast.saveFail":"Could not save on this device","toast.nameEmpty":"Type a name",
     "confirm.copy":"Replace this month's plan with {month}'s plan?","confirm.clear":"Delete {n} entries in {month}? The plan stays.",
@@ -1240,7 +1259,7 @@ var STR = {
     "set.lang":"اللغة","set.langHint":"بدّل التطبيق كله بين الإنجليزي والعربي.",
     "set.savings":"التوفير","set.opening":"رصيد البداية","set.openingHint":"اللي كنت مجمّعه قبل ما تستخدم التطبيق. إجمالي التوفير = ده + كل توفير شهري.",
     "set.users":"المستخدمون","set.usersHint":"الإيميلات دي بس هي اللي تقدر تستخدم التطبيق. لو شلت واحد بياناته بتفضل زي ما هي.",
-    "set.addEmail":"ضيف إيميل","set.emailPh":"name@example.com","set.noUsers":"مفيش إيميلات لسه.",
+    "set.addEmail":"ضيف إيميل","set.emailPh":"name@example.com","set.noUsers":"مفيش إيميلات لسه.","set.usersShared":"كل الإيميلات اللي هنا بتفتح نفس الميزانية: أرقام واحدة مشتركة.",
     "set.usersOnly":"المدير بس اللي يعدّل القايمة دي.","set.managerTag":"مدير",
     "blocked.title":"الحساب ده مش مسموح له","blocked.body":"اطلب من المدير يضيف إيميلك، وبعدين سجّل دخول تاني.",
     "blocked.signOut":"تسجيل الخروج","blocked.manager":"إنت المدير. ضيف إيميلك للقايمة عشان تكمل.",
@@ -1281,7 +1300,8 @@ var STR = {
     "toast.importConfirm":"هيتم دمج الملف مع بياناتك. تكمل؟","toast.imported":"اتدمجت النسخة",
     "toast.readFail":"مش قادر أقرأ الملف",
     "subs.note":"٣٬٤٠٠ في السنة ÷ ١٢ ≈ ٢٨٣، زائد ١٠٠ شهري = ٣٨٣، مخصومة من Leisure",
-    "set.planAmounts":"المبالغ المخططة","set.planAmountsHint":"اضغط أي مبلغ تغيّر مخطط الشهر. الإجماليات تحت هتتغير معاك.","plan.totalLabel":"إجمالي المخطط","cats.colour":"تغيير اللون","cats.hide":"إخفاء (من غير حركات)","cats.hideUsed":"البند ده فيه حركات. امسحه عشان تنقلها لبند تاني.","cats.hidden":"اتخفي: {name}","toast.colourSet":"اللون اتغير: {name}",
+    "home.editTotalSaved":"إجمالي التوفير","home.editTotalInvested":"إجمالي الاستثمار","toast.totalSet":"الإجمالي بقى {amount}","toast.totalFloor":"الشهور نفسها مجموعها {amount}، فالإجمالي مش ينفع أقل من كده.","budget.savings":"التوفير","home.totalEditHint":"رصيد البداية هيتظبط على كده.",
+    "users.more":"خيارات","users.removeEmail":"شيل الإيميل ده","users.removeTitle":"أشيل {email}؟","users.removeBody":"مش هيقدر يفتح التطبيق خلاص. وبياناته بتفضل زي ما هي.","act.remove":"شيل","toast.emailGone":"{email} مش هيقدر يفتح التطبيق خلاص","set.planAmounts":"المبالغ المخططة","set.planAmountsHint":"اضغط أي مبلغ تغيّر مخطط الشهر. الإجماليات تحت هتتغير معاك.","plan.totalLabel":"إجمالي المخطط","cats.colour":"تغيير اللون","cats.hide":"إخفاء (من غير حركات)","cats.hideUsed":"البند ده فيه حركات. امسحه عشان تنقلها لبند تاني.","cats.hidden":"اتخفي: {name}","toast.colourSet":"اللون اتغير: {name}",
     "toast.xlsxDone":"اتضاف {months} شهر و{entries} حركة جديدة","toast.xlsxNone":"مفيش جداول شهرية في الملف ده","toast.badExcel":"مش قادر أقرأ ملف الإكسل ده. افتحه في إكسل أو Google Sheets واحفظه .xlsx (أو CSV) وجرب تاني.","toast.cleared":"اتمسح الشهر","toast.alreadyEmpty":"الشهر فاضي أصلاً",
     "toast.synced":"اتزامنت","toast.signedOut":"اتسجلت خروج","toast.saveFail":"تعذّر الحفظ على الجهاز","toast.nameEmpty":"اكتب اسم",
     "confirm.copy":"هيتم استبدال مخطط الشهر ده بمخطط {month}. تكمل؟","confirm.clear":"هتمسح {n} حركة في {month}. المخطط بيفضل. تكمل؟",
@@ -1797,6 +1817,7 @@ function liveSources(){ return DB.sources.filter(function(s){ return !s.del; });
 
 /* ================= category icons (inline SVG, offline) ================= */
 var ICONS = {
+  savings: '<path d="M12 3v18"/><path d="M17 7H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
   food:        '<path d="M6 8h12l-1.2 12.5H7.2L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
   groceries:   '<path d="M4 9h16l-1.6 10.5H5.6L4 9z"/><path d="M8.5 9 12 3.5 15.5 9"/>',
   eatingout:   '<path d="M8 3v7a2 2 0 0 0 4 0V3"/><path d="M10 10v11"/><path d="M16.5 3c2 2.2 2 5.3 0 7.5V21"/>',
@@ -2606,11 +2627,39 @@ function ensureAllowed(){
     })
     .catch(function(){ return true; });
 }
-function docPath(){
-  return "projects/" + FIREBASE.projectId + "/databases/(default)/documents/" + COLLECTION + "/" + AUTH.uid;
+/* one shared document for the whole household: every allowed email opens the
+   same numbers, so a second account is never staring at an empty budget */
+var HOUSEHOLD_ID = "household";
+function docPath(id){
+  return "projects/" + FIREBASE.projectId + "/databases/(default)/documents/" + COLLECTION + "/" + (id || HOUSEHOLD_ID);
 }
-function fbPull(){
-  return fetch(API.firestore + docPath(), {
+function legacyPath(){ return docPath(AUTH.uid); }   /* pre-share: one document per account */
+function hasEntries(db){
+  if(!db || !db.months) return false;
+  var ks = Object.keys(db.months);
+  for(var i=0;i<ks.length;i++){
+    var m = db.months[ks[i]];
+    if(m && m.tx && m.tx.length) return true;
+  }
+  return false;
+}
+/* the household document, or this account's old per-account document the first
+   time so the manager's real numbers move across instead of starting empty */
+var FROM_LEGACY = false;
+function pullHousehold(){
+  FROM_LEGACY = false;
+  return fbPull().then(function(shared){
+    if(shared && hasEntries(shared)) return shared;
+    /* the shared document is missing or still empty: an old per-account document
+       may hold real numbers, so look before treating the household as empty */
+    return fbPull(legacyPath()).then(function(old){
+      if(old && hasEntries(old)){ FROM_LEGACY = true; return old; }
+      return shared || old;
+    });
+  });
+}
+function fbPull(path){
+  return fetch(API.firestore + (path || docPath()), {
     headers:{ "Authorization":"Bearer " + AUTH.idToken }
   }).then(function(res){
     if(res.status === 404) return null;
@@ -2654,13 +2703,17 @@ function syncNow(){
   setSyncStatus("busy");
   return ensureToken()
     .then(function(tok){ return ensureAllowed().then(function(ok){ if(!ok) throw new Error("NOT_ALLOWED"); return tok; }); })
-    .then(fbPull)
+    .then(pullHousehold)
     .then(function(remote){
-      var merged = remote ? mergeDB(DB, remote) : DB;
+      var merged;
+      if(!remote) merged = DB;                    /* nothing stored yet */
+      else if(!hasEntries(DB)) merged = remote;   /* nothing local to protect: take the household as it is */
+      else if(!hasEntries(remote)) merged = DB;   /* household still empty: keep this device's numbers */
+      else merged = mergeDB(DB, remote);
       applySeeds(merged);
       DB = merged;
       saveDB();
-      if(!remote || !sameDB(merged, remote)) return fbPush(merged);
+      if(!remote || FROM_LEGACY || !sameDB(merged, remote)){ FROM_LEGACY = false; return fbPush(merged); }
       return true;
     })
     .then(function(){
@@ -2959,7 +3012,15 @@ function renderBudget(){
     '<td>'+esc(t("budget.total"))+'</td>'+
     '<td class="p num" data-l="'+esc(t("budget.plan"))+'">'+fmt(tot.planExpense)+'</td>'+
     '<td class="a" data-l="'+esc(t("budget.actual"))+'">'+fmt(tot.expense)+'</td>'+
-    '<td class="v '+(dTot<0?"neg":"pos")+'" data-l="'+esc(t("budget.diff"))+'">'+(dTot>0?"+":"")+fmt(dTot)+'</td></tr>';
+    '<td class="v '+(dTot<0?"neg":"pos")+'" data-l="'+esc(t("budget.diff"))+'">'+(dTot>0?"+":"")+fmt(dTot)+'</td></tr>'+
+    /* savings reads as part of the same list, but it is not an expense: it sits
+       under the expense total and is added to the month's plan separately */
+    '<tr class="savrow">'+
+    '<td class="cat-en">'+catIcon("savings", "#0ea5e9", 24, "tbl")+esc(t("budget.savings"))+'</td>'+
+    '<td class="p" data-l="'+esc(t("budget.plan"))+'"><button type="button" class="planBtn" data-edit-saving="1">'+
+      '<span class="pv">'+fmt(tot.saving)+'</span><span class="pen">&#9998;</span></button></td>'+
+    '<td class="a" data-l="'+esc(t("budget.actual"))+'">'+fmt(tot.saving)+'</td>'+
+    '<td class="v" data-l="'+esc(t("budget.diff"))+'"><span class="diffpill">0</span></td></tr>';
 
   var ih = "";
   liveSources().forEach(function(s){
@@ -3947,12 +4008,49 @@ function renderUsers(){
         '<div class="nm" style="direction:ltr;flex:1;min-width:0">'+esc(em)+
           (isBoss ? ' <span class="incomeTag">'+esc(t("set.managerTag"))+'</span>' : '')+'</div>'+
         (isBoss ? '' :
-        '<button type="button" class="ibtn danger" data-del-email="'+esc(em)+'" aria-label="'+esc(t("act.delete"))+'">'+
-          '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+
-          '<path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/></svg></button>')+
+        '<button type="button" class="ibtn more" data-user-menu="'+esc(em)+'" aria-label="'+esc(t("users.more"))+'" title="'+esc(t("users.more"))+'">'+
+          '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" stroke="none">'+
+          '<circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button>')+
       '</div>';
     }).join("");
   }).catch(function(){ if(box) box.innerHTML = '<div class="empty">—</div>'; });
+}
+/* a user row has no one-tap delete: the dots open a sheet, and removal needs a
+   second, explicit confirmation that names the email */
+function sheetBase(){
+  var ov = document.createElement("div");
+  ov.style.cssText = "position:fixed;inset:0;background:rgba(2,6,23,.6);z-index:92;display:flex;align-items:flex-end;justify-content:center;padding:14px";
+  var box = document.createElement("div");
+  box.style.cssText = "background:var(--card);color:var(--text);border-radius:18px;padding:16px;width:100%;max-width:480px;box-shadow:var(--shadow)";
+  ov.appendChild(box);
+  document.body.appendChild(ov);
+  function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
+  ov.onclick = function(e){ if(e.target === ov) close(); };
+  return {ov:ov, box:box, close:close};
+}
+function openUserMenu(em){
+  var sh = sheetBase(), box = sh.box;
+  box.innerHTML =
+    '<div style="font-weight:600;margin-bottom:2px;direction:ltr;text-align:start">'+esc(em)+'</div>'+
+    '<div style="color:var(--muted);margin-bottom:14px">'+esc(t("set.usersHint"))+'</div>'+
+    '<button type="button" class="btn ghost" id="uRemove" style="margin-top:0;color:var(--out)">'+esc(t("users.removeEmail"))+'</button>'+
+    '<button type="button" class="btn ghost" id="uCancel" style="margin-top:10px">'+esc(t("act.cancel"))+'</button>';
+  box.querySelector("#uCancel").onclick = sh.close;
+  box.querySelector("#uRemove").onclick = function(){ sh.close(); confirmUserRemove(em); };
+}
+function confirmUserRemove(em){
+  var sh = sheetBase(), box = sh.box;
+  box.innerHTML =
+    '<div style="font-weight:600;margin-bottom:6px">'+esc(t("users.removeTitle", {email: em}))+'</div>'+
+    '<div style="color:var(--muted);margin-bottom:14px">'+esc(t("users.removeBody"))+'</div>'+
+    '<button type="button" class="btn" id="uYes" style="margin-top:0;background:var(--out);border-color:var(--out)">'+esc(t("act.remove"))+'</button>'+
+    '<button type="button" class="btn ghost" id="uNo" style="margin-top:10px">'+esc(t("act.cancel"))+'</button>';
+  box.querySelector("#uNo").onclick = sh.close;
+  box.querySelector("#uYes").onclick = function(){
+    sh.close();
+    removeAllowed(em).then(function(e){ toast(t("toast.emailGone", {email: e})); renderUsers(); })
+      .catch(function(){ toast(t("toast.badEmail"), true); });
+  };
 }
 function setInvest(v){
   var mm = getMonth(cur.y, cur.m, true);
@@ -4170,6 +4268,24 @@ function setOpening(v){
   renderHome();
   renderStats();
   scheduleSync();
+}
+/* the total he types is the figure that shows: the opening balance is back-solved
+   so that opening + every month's amount equals exactly what he entered */
+function setTotalSaved(v){
+  var pot = savingsPot();
+  var want = Math.max(0, num(v));
+  if(want < pot){ toast(t("toast.totalFloor", {amount: fmt(pot)}), true); return; }
+  DB.opening = {value: want - pot, upd: nowMs()};
+  saveDB(); renderAll(); scheduleSync();
+  toast(t("toast.totalSet", {amount: fmt(want)}));
+}
+function setTotalInvested(v){
+  var pot = investPot();
+  var want = Math.max(0, num(v));
+  if(want < pot){ toast(t("toast.totalFloor", {amount: fmt(pot)}), true); return; }
+  DB.openingInvest = {value: want - pot, upd: nowMs()};
+  saveDB(); renderAll(); scheduleSync();
+  toast(t("toast.totalSet", {amount: fmt(want)}));
 }
 function setOpeningInvest(v){
   DB.openingInvest = {value: Math.max(0, num(v)), upd: nowMs()};
@@ -4398,6 +4514,14 @@ function bind(){
     askAmount({title: t("home.editInvest"), sub: fmtMonth(cur.m, cur.y), value: num(getMonth(cur.y, cur.m, true).invest)},
       function(v){ setInvest(v); });
   };
+  $("savingPot").onclick = function(){
+    askAmount({title: t("home.editTotalSaved"), sub: t("home.totalEditHint"), value: totalSaved()},
+      function(v){ setTotalSaved(v); });
+  };
+  $("investPot").onclick = function(){
+    askAmount({title: t("home.editTotalInvested"), sub: t("home.totalEditHint"), value: totalInvested()},
+      function(v){ setTotalInvested(v); });
+  };
   $("openingInput").onchange = function(){ setOpening(this.value); };
   $("openingInput").onclick = function(){
     askAmount({title: t("set.editOpening"), sub: t("set.savings"), value: num((DB.opening || {}).value)},
@@ -4464,6 +4588,12 @@ function bind(){
     if(el){ deletePlan(el.getAttribute("data-plan-del")); return; }
     el = e.target.closest ? e.target.closest("[data-merge-cat]") : null;
     if(el){ mergeCategory(el.getAttribute("data-merge-cat")); return; }
+    el = e.target.closest ? e.target.closest("[data-edit-saving]") : null;
+    if(el){
+      askAmount({title: t("home.editSaving"), sub: fmtMonth(cur.m, cur.y), value: num(getMonth(cur.y, cur.m, true).saving)},
+        function(v){ setSaving(v); });
+      return;
+    }
     el = e.target.closest ? e.target.closest("[data-colour-cat]") : null;
     if(el){ toggleSwatches(el.getAttribute("data-colour-cat")); return; }
     el = e.target.closest ? e.target.closest("[data-set-colour]") : null;
@@ -4472,13 +4602,8 @@ function bind(){
     if(el){ hideCategory(el.getAttribute("data-hide-cat")); return; }
     el = e.target.closest ? e.target.closest("[data-del-cat]") : null;
     if(el){ deleteCategory(el.getAttribute("data-del-cat")); return; }
-    el = e.target.closest ? e.target.closest("[data-del-email]") : null;
-    if(el){
-      var em = el.getAttribute("data-del-email");
-      removeAllowed(em).then(function(e){ toast(t("toast.emailRemoved", {email: e})); renderUsers(); })
-        .catch(function(){ toast(t("toast.badEmail"), true); });
-      return;
-    }
+    el = e.target.closest ? e.target.closest("[data-user-menu]") : null;
+    if(el){ openUserMenu(el.getAttribute("data-user-menu")); return; }
     el = e.target.closest ? e.target.closest("[data-del-src]") : null;
     if(el){ deleteSource(el.getAttribute("data-del-src")); return; }
     el = e.target.closest ? e.target.closest("[data-gomonth-key]") : null;

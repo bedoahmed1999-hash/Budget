@@ -41,10 +41,14 @@ service cloud.firestore {
       allow delete: if signedIn() && myEmail() == managerEmail().lower() && email.lower() != managerEmail().lower();
     }
 
-    // the app's own document: one per account, id = their uid.
-    // An account that is not on the allowlist can neither read nor write it.
-    match /budgets/{uid} {
-      allow read, create, update: if signedIn() && request.auth.uid == uid && isAllowed();
+    // the household's numbers: ONE document, id = 'household', shared by every
+    // allowed account, so each person who signs in sees the same budget.
+    // Each account may still read its own old per-account document (id = its uid)
+    // so the app can move those numbers into the shared one on first run.
+    // An account that is not on the allowlist can neither read nor write.
+    match /budgets/{docId} {
+      allow read, create, update: if signedIn() && isAllowed() &&
+        (docId == 'household' || docId == request.auth.uid);
       allow delete: if false;
     }
 
