@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Budget">
 <link rel="manifest" href="./manifest.json">
-<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="preload" href="./cairo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -83,6 +83,7 @@ header.top{
   width:34px;height:34px;border-radius:10px;background:var(--accent);color:var(--on-accent);
   display:grid;place-items:center;font-weight:700;font-size:15px;flex:0 0 auto
 }
+.brand .logo.applogo,.authbox .logo.applogo{background:transparent;padding:0;overflow:hidden}
 .brand h1{font-size:16px;margin:0;font-weight:700}
 .brand .sub{font-size:11px;color:var(--muted);margin-top:-2px}
 .monthbar{
@@ -566,7 +567,7 @@ input[type="number"],.num{font-variant-numeric:tabular-nums}
 <div class="app">
   <header class="top">
     <div class="brand">
-      <div class="logo">FB</div>
+      <div class="logo applogo"><svg viewBox="0 0 512 512" aria-hidden="true" style="width:100%;height:100%;display:block"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><rect width="512" height="512" rx="118" fill="url(#lgA)"/><rect x="102" y="143" width="308" height="226" rx="49" fill="#ffffff"/><rect x="102" y="226" width="308" height="17" rx="8" fill="#6d5ce8"/><circle cx="348" cy="292" r="17" fill="#6d5ce8"/></svg></div>
       <div>
         <h1 data-i18n="app.title">Budget</h1>
         <div class="sub">Dr/Abdelrahman Anter · EGP</div>
@@ -981,7 +982,7 @@ input[type="number"],.num{font-variant-numeric:tabular-nums}
 
 <div id="authGate">
   <div class="authbox">
-    <div class="logo">FB</div>
+    <div class="logo applogo"><svg viewBox="0 0 512 512" aria-hidden="true" style="width:100%;height:100%;display:block"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><rect width="512" height="512" rx="118" fill="url(#lgA)"/><rect x="102" y="143" width="308" height="226" rx="49" fill="#ffffff"/><rect x="102" y="226" width="308" height="17" rx="8" fill="#6d5ce8"/><circle cx="348" cy="292" r="17" fill="#6d5ce8"/></svg></div>
     <h2 data-i18n="app.title">Budget</h2>
     <p class="sub" data-i18n="auth.sub">Sign in so your numbers follow you</p>
     <div class="card">
