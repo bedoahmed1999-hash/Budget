@@ -147,7 +147,7 @@ main{padding-top:6px}
   font-size:44px;font-weight:800;letter-spacing:-1px;color:var(--text);
   direction:ltr;font-variant-numeric:tabular-nums;padding:2px 0;outline:none
 }
-#amountInput::placeholder{color:var(--line)}
+#amountInput::placeholder{color:var(--muted);opacity:.5}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
 .chip{
   border:1px solid var(--line);background:var(--card2);border-radius:999px;
@@ -330,10 +330,10 @@ body{font-size:17px}
 table.budget{font-size:15px;table-layout:fixed;width:100%}
 table.budget th{font-size:11.5px;padding:7px 2px;color:var(--muted);letter-spacing:.3px}
 table.budget td{padding:9px 2px;border-bottom:1px solid var(--line)}
-table.budget th:nth-child(1){width:41%}
-table.budget th:nth-child(2){width:21%}
-table.budget th:nth-child(3){width:20%}
-table.budget th:nth-child(4){width:18%}
+table.budget th:nth-child(1){width:38%}
+table.budget th:nth-child(2){width:20%}
+table.budget th:nth-child(3){width:21%}
+table.budget th:nth-child(4){width:21%}
 table.budget td.cat-en{padding-inline-end:4px}
 table.budget td.p{min-width:0;padding:6px 2px}
 table.budget td.a,table.budget td.v{font-size:15px}
@@ -355,6 +355,21 @@ nav.tabs button{font-size:11.5px}
 .kv{font-size:14px}
 .kv b{color:var(--text)}
 
+
+/* ---- filled category tiles ---- */
+.cico{box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.topcat{display:flex;align-items:center;gap:11px;padding:12px 13px;border-radius:16px;color:#fff;
+  margin-bottom:9px;box-shadow:0 1px 2px rgba(10,16,32,.12)}
+.topcat-ic{width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.20);
+  display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.topcat-body{flex:1 1 auto;min-width:0}
+.topcat-nm{font-size:15.5px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.topcat-track{height:5px;border-radius:3px;background:rgba(255,255,255,.30);margin-top:6px;overflow:hidden}
+.topcat-track i{display:block;height:100%;border-radius:3px;background:#fff}
+.topcat-val{text-align:end;flex:0 0 auto;line-height:1.15}
+.topcat-val b{display:block;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.topcat-val span{font-size:12.5px;font-weight:500;opacity:.92}
+.catpill{display:inline-block;color:#fff;border-radius:9px;padding:3px 9px;font-size:13.5px;font-weight:600}
 
 /* ---- category icon tiles ---- */
 .cico{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:10px;
@@ -422,8 +437,131 @@ button.link{background:transparent;border:0;color:var(--accent);font-size:12px;f
 .iconbtn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
 .iconbtn.accent{color:var(--accent)}
 .iconbtn.danger{color:var(--out)}
+.subnote{display:block;font-size:var(--fs-tiny);font-weight:400;color:var(--muted);margin-top:2px;line-height:1.35}
+/* the one deliberately large input: the amount you are typing */
+#amountInput{font-size:40px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums;
+  letter-spacing:-.5px;text-align:center;width:100%}
+#askAmt{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums;text-align:center}
+/* the difference column gets its own space and a tinted pill so it never reads as part of Actual */
+table.budget td.v{padding-inline-start:10px}
+.diffpill{display:inline-block;border-radius:9px;padding:2px 8px;font-variant-numeric:tabular-nums}
+td.v.pos .diffpill{background:var(--in-soft);color:var(--in)}
+td.v.neg .diffpill{background:var(--out-soft);color:var(--out)}
+td.v .diffpill{background:var(--card2);color:var(--muted)}
+#catChips,#subChips,#subChips2{padding-bottom:2px}
+/* the budget row reflows instead of shrinking: name on the first line,
+   plan / actual / difference on the second, so 19px text always fits */
+table.budget{table-layout:fixed;width:100%}
+table.budget thead{display:none}
+table.budget tr{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-areas:"item item item" "plan act diff";
+  align-items:center;padding:12px 0;border-bottom:1px solid var(--line);gap:6px 8px}
+table.budget td{border:0;padding:0;text-align:start}
+table.budget td.cat-en{grid-area:item;display:flex;align-items:center;flex-wrap:wrap;padding-bottom:2px}
+table.budget td:last-child:empty{display:none}
+table.budget td.cat-en .subnote{flex:0 0 100%}
+table.budget td.cat-en .cico{margin-inline-end:10px}
+table.budget td.p{grid-area:plan}
+table.budget td.a{grid-area:act;text-align:center}
+table.budget td.v{grid-area:diff;text-align:end;padding-inline-start:0}
+table.budget td.p:before,table.budget td.a:before,table.budget td.v:before{
+  content:attr(data-l);display:block;font-size:17px;font-weight:500;color:var(--muted);
+  margin-bottom:3px;letter-spacing:.2px}
+table.budget td.a:before{text-align:center}
+table.budget td.v:before{text-align:end}
+table.budget td.v .diffpill{font-size:var(--fs-num);font-weight:600}
+table.budget tfoot tr{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-areas:"plan act diff";
+  border-bottom:0;padding-top:14px}
+table.budget tfoot td:first-child{display:none}
+table.budget tfoot td.p{grid-area:plan}
+table.budget tfoot td.a{grid-area:act;text-align:center}
+table.budget tfoot td.v{grid-area:diff;text-align:end}
+table.budget td.p .ptot{display:block;font-size:16px;font-weight:500;color:var(--muted);margin-top:3px;white-space:normal;direction:ltr;text-align:start}
+.planBtn{min-height:46px;font-size:var(--fs-body);padding:6px 8px}
+/* grid rows: the tint follows the whole row, not each cell */
+table.budget tr:not(.kid):not(.kid2) td{background:transparent}
+table.budget tr:not(.kid):not(.kid2){background:rgba(29,78,216,.05);border-radius:14px;padding-inline:9px}
+html[data-theme="dark"] table.budget tr:not(.kid):not(.kid2){background:rgba(96,165,250,.09)}
+table.budget tr.kid,table.budget tr.kid2{background:transparent}
+table.budget tfoot td{font-weight:600;background:transparent}
+table.budget .v{font-weight:600}
+table.budget tr{padding-top:9px;padding-bottom:9px;gap:0 8px}
+table.budget td.p:before,table.budget td.a:before,table.budget td.v:before{margin-bottom:1px}
+table.budget td.cat-en{font-size:var(--fs-body)}
+.hero .note{line-height:1.55;max-width:34ch;margin-inline:auto}
+.monthbar .sub{line-height:1.45}
+.hint{line-height:1.55}
+.subnote{line-height:1.5}
+nav.tabs button{letter-spacing:0}
+/* settings: colour swatches + plan editor */
+.cbtn{background:transparent;border:0;padding:0;margin-inline-end:4px}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;padding:8px 2px 12px}
+.swatches .sw{width:34px;height:34px;border-radius:10px;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line)}
+.rowline{gap:4px}
+.rowline .iconbtn{padding:3px;flex:0 0 auto}
+.rowline .iconbtn svg{width:16px;height:16px}
+.rowline input[data-rename-cat],.rowline input[data-rename-src]{font-size:16.5px;padding:6px 4px}
+.rowline .cbtn{padding:3px}
+.perow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;
+  gap:9px;padding:7px 0;border-bottom:1px solid var(--line)}
+.perow .penm{min-width:0;font-size:var(--fs-body);font-weight:500;
+  white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+.perow .planBtn.pe{width:auto;min-width:92px;max-width:132px;min-height:46px;padding:6px 8px}
+.pesum{display:flex;justify-content:space-between;gap:8px;padding:6px 0 10px;font-size:var(--fs-small);
+  color:var(--muted);font-weight:500}
+.pesum b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+/* ============ ONE TYPE SCALE (declared last: it wins everywhere) ============ */
+:root{
+  --fs-hero:44px;      /* the one big figure on Home */
+  --fs-h1:23px;        /* app name */
+  --fs-h2:21px;      /* card titles, month label */
+  --fs-num:20px;       /* every amount, everywhere */
+  --fs-body:19px;    /* rows, inputs, chips, buttons */
+  --fs-label:17.5px;     /* small labels above values */
+  --fs-small:16px;   /* notes, dates, hints */
+  --fs-tiny:16px;    /* table headers, tab bar, tags */
+}
+body{font-size:var(--fs-body);font-weight:400;line-height:1.6;letter-spacing:0;
+  font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,.brand h1{font-size:var(--fs-h1);font-weight:600;line-height:1.3}
+h2,.card h2{font-size:var(--fs-h2);font-weight:600;line-height:1.35;letter-spacing:0}
+h3{font-size:var(--fs-body);font-weight:600}
+.hero .v{font-size:var(--fs-hero);font-weight:600;letter-spacing:-.6px;line-height:1.15;
+  font-variant-numeric:tabular-nums}
+.stat .v,.saveCard .pot{font-size:29px;font-weight:600;letter-spacing:-.3px;
+  font-variant-numeric:tabular-nums}
+.hero .k,.stat .k,.saveCard .k,.kv span,.lbl,.field label{font-size:var(--fs-label);font-weight:500}
+.hero .note,.stat .note,.saveCard .note,.hint,.dt,.note,.monthbar .sub{font-size:var(--fs-small);font-weight:400}
+.rowline{padding-top:14px;padding-bottom:14px}
+.rowline .nm,.rowline .nm b{font-size:var(--fs-body);font-weight:500}
+.amt{font-size:var(--fs-num);font-weight:600;font-variant-numeric:tabular-nums}
+table.budget{font-size:var(--fs-body)}
+table.budget th{font-size:var(--fs-tiny);font-weight:500;letter-spacing:.3px}
+table.budget td{font-size:var(--fs-body);font-weight:400;padding-top:16px;padding-bottom:16px}
+table.budget td.a,table.budget td.v{font-size:var(--fs-num);font-variant-numeric:tabular-nums}
+.planBtn{font-size:var(--fs-body);font-weight:500}
+.planBtn .pv{font-size:var(--fs-num);font-weight:600;font-variant-numeric:tabular-nums}
+.btn{font-size:var(--fs-body);font-weight:600;min-height:58px}
+.chip{padding:15px 17px}
+nav.tabs button{padding-top:9px;padding-bottom:9px}
+.chip{font-size:var(--fs-body);font-weight:500}
+.seg button{font-size:var(--fs-body);font-weight:500}
+nav.tabs button{font-size:var(--fs-tiny);font-weight:500}
+.monthbar .lbl{font-size:var(--fs-h2);font-weight:600}
+.topcat-nm{font-size:var(--fs-body);font-weight:600}
+.topcat-val b{font-size:var(--fs-num);font-weight:600;font-variant-numeric:tabular-nums}
+.topcat-val span{font-size:var(--fs-tiny);font-weight:500}
+.catpill{font-size:var(--fs-label);font-weight:600}
+.quickAmts button{font-size:var(--fs-body);font-weight:500}
+.kv{font-size:var(--fs-small);font-weight:400}
+.kv b{font-size:var(--fs-body);font-weight:600;font-variant-numeric:tabular-nums}
+.incomeTag,.tag,.badge,.pill{font-size:var(--fs-tiny);font-weight:500}
+.tapHint{font-size:var(--fs-small);font-weight:500}
+input,select,textarea,button{font-family:inherit}
+input,select,textarea{font-size:var(--fs-body);font-weight:400}
+input[type="number"],.num{font-variant-numeric:tabular-nums}
 </style>
 </head>
+
 <body>
 <div class="app">
   <header class="top">
@@ -465,14 +603,14 @@ button.link{background:transparent;border:0;color:var(--accent);font-size:12px;f
 
       <div class="card" id="planCard" style="padding:12px 14px">
         <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
-          <div class="k" style="font-size:12px;font-weight:600;color:var(--muted)" data-i18n="home.planTitle">Plan for this month</div>
-          <div class="amt" id="planTotal" style="font-weight:800">0</div>
+          <div class="k" style="color:var(--muted)" data-i18n="home.planTitle">Plan for this month</div>
+          <div class="amt" id="planTotal" style="">0</div>
         </div>
         <div class="kv"><span data-i18n="home.planExpenses">Expenses</span><b id="planExp">0</b></div>
         <div class="kv"><span data-i18n="home.planSaving">Savings</span><b id="planSave">0</b></div>
         <div class="kv"><span data-i18n="home.planInvest">Investment</span><b id="planInv">0</b></div>
         <div class="kv"><span data-i18n="home.planIncome">Planned income</span><b id="planInc">0</b></div>
-        <div class="note" id="planNote" style="font-size:11px;color:var(--muted);margin-top:6px">—</div>
+        <div class="note" id="planNote" style="color:var(--muted);margin-top:6px">—</div>
       </div>
 
       <div class="saveCard">
@@ -481,7 +619,7 @@ button.link{background:transparent;border:0;color:var(--accent);font-size:12px;f
           <input id="savingInput" type="number" inputmode="numeric" step="1" min="0" value="0" readonly onclick="this.blur()">
         </div>
         <div class="line" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">
-          <span class="k" style="font-size:11.5px" data-i18n="home.totalSaved">Total saved</span>
+          <span class="k" style="" data-i18n="home.totalSaved">Total saved</span>
           <span class="pot" id="savingPot">0</span>
         </div>
         <div class="note" data-i18n="home.saveHint">Taken out of this month's budget. This is the app's own pot, not your bank balance.</div>
@@ -493,7 +631,7 @@ button.link{background:transparent;border:0;color:var(--accent);font-size:12px;f
           <input id="investInput" type="number" inputmode="numeric" step="1" min="0" value="0" readonly onclick="this.blur()">
         </div>
         <div class="line" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">
-          <span class="k" style="font-size:11.5px" data-i18n="home.investTotal">Total invested</span>
+          <span class="k" style="" data-i18n="home.investTotal">Total invested</span>
           <span class="pot" id="investPot">0</span>
         </div>
         <div class="note" data-i18n="home.investHint">Taken out of this month's budget too, like savings.</div>
@@ -505,7 +643,7 @@ button.link{background:transparent;border:0;color:var(--accent);font-size:12px;f
           <span class="pot" id="instMonthly">0</span>
         </div>
         <div class="line" style="margin-top:8px">
-          <span class="k" style="font-size:11.5px" id="instCount">—</span>
+          <span class="k" style="" id="instCount">—</span>
           <button class="link" id="instManage" style="width:auto;padding:2px 0" data-i18n="home.managePlans">Manage plans</button>
         </div>
       </div>
@@ -520,10 +658,10 @@ button.link{background:transparent;border:0;color:var(--accent);font-size:12px;f
 
       <div class="card" style="padding:13px 14px">
         <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
-          <div style="font-size:12.5px;font-weight:600"><span data-i18n="home.vsPlan">Spent vs plan</span>: <span class="num" id="hBudget">0</span></div>
-          <div class="amt" id="hBudgetPct" style="font-weight:800">0%</div>
+          <div style=""><span data-i18n="home.vsPlan">Spent vs plan</span>: <span class="num" id="hBudget">0</span></div>
+          <div class="amt" id="hBudgetPct" style="">0%</div>
         </div>
-        <div class="note" id="hBudgetNote" style="font-size:11.5px;color:var(--muted);margin-top:5px">—</div>
+        <div class="note" id="hBudgetNote" style="color:var(--muted);margin-top:5px">—</div>
       </div>
 
       <div class="card">
@@ -603,6 +741,7 @@ button.link{background:transparent;border:0;color:var(--accent);font-size:12px;f
           <tbody id="budgetBody"></tbody>
           <tfoot id="budgetFoot"></tfoot>
         </table>
+        <div class="hint" data-i18n="subs.note">3,400 a year / 12 = 283, plus 100 monthly = 383, taken from Leisure</div>
         <div class="hint" data-i18n="budget.expHint">Edit the plan any time.</div>
         <button class="btn ghost" id="copyBudget" data-i18n="budget.copy">Copy last month's plan</button>
       </div>
@@ -623,13 +762,6 @@ button.link{background:transparent;border:0;color:var(--accent);font-size:12px;f
           <tfoot id="incomeFoot"></tfoot>
         </table>
         <div class="hint" data-i18n="budget.incHint">Tap any planned amount to change it for this month.</div>
-      </div>
-
-      <div class="card">
-        <h2 data-i18n="budget.cats">Expense categories</h2>
-        <div id="catManager"></div>
-        <button class="btn ghost" id="addCatBtn" data-i18n="budget.addCat">+ New category</button>
-        <div class="hint" data-i18n="budget.mergeHint">Rename, merge or delete. History is never lost.</div>
       </div>
 
       <div class="card">
@@ -672,7 +804,7 @@ button.link{background:transparent;border:0;color:var(--accent);font-size:12px;f
         <h2 id="changeTitle">Change</h2>
         <div class="kv"><span data-i18n="stats.changeIncome">Income per month</span><b id="chgIncome">—</b></div>
         <div class="kv"><span data-i18n="stats.changeExpense">Spend per month</span><b id="chgExpense">—</b></div>
-        <div class="note" id="chgNote" style="font-size:11px;color:var(--muted);margin-top:6px">—</div>
+        <div class="note" id="chgNote" style="color:var(--muted);margin-top:6px">—</div>
       </div>
 
       <div class="card">
@@ -687,7 +819,7 @@ button.link{background:transparent;border:0;color:var(--accent);font-size:12px;f
       <div class="card">
         <h2 data-i18n="stats.share">Biggest categories</h2>
         <canvas id="catChart"></canvas>
-        <div id="catChartNote" class="note" style="font-size:11px;color:var(--muted);text-align:center;margin-top:6px">—</div>
+        <div id="catChartNote" class="note" style="color:var(--muted);text-align:center;margin-top:6px">—</div>
       </div>
 
       <div class="card">
@@ -714,12 +846,12 @@ button.link{background:transparent;border:0;color:var(--accent);font-size:12px;f
       <div class="card">
         <h2 data-i18n="stats.savingGrowth">Savings total over the period</h2>
         <canvas id="savingChart"></canvas>
-        <div class="note" id="savingNote" style="font-size:11px;color:var(--muted);text-align:center;margin-top:6px">—</div>
+        <div class="note" id="savingNote" style="color:var(--muted);text-align:center;margin-top:6px">—</div>
       </div>
 
       <div class="card">
         <h2 data-i18n="stats.monthList">Month by month</h2>
-        <div style="display:flex;justify-content:flex-end;gap:10px;font-size:10px;color:var(--muted);padding:0 2px 4px">
+        <div style="display:flex;justify-content:flex-end;gap:10px;color:var(--muted);padding:0 2px 4px">
           <span style="min-width:42px;text-align:end" data-i18n="stats.income">Income</span>
           <span style="min-width:42px;text-align:end" data-i18n="stats.expense">Expense</span>
           <span style="min-width:52px;text-align:end" data-i18n="stats.netShort">Net</span>
@@ -741,19 +873,19 @@ button.link{background:transparent;border:0;color:var(--accent);font-size:12px;f
 
       <div class="card">
         <h2 data-i18n="set.backup">Backup</h2>
-        <p style="font-size:12.5px;color:var(--muted);margin:0 0 10px" data-i18n="set.backupText">Everything is saved on the device and in your account.</p>
+        <p style="color:var(--muted);margin:0 0 10px" data-i18n="set.backupText">Everything is saved on the device and in your account.</p>
         <button class="btn" id="exportBtn" data-i18n="set.export">Export backup (JSON)</button>
         <button class="btn ghost" id="importBtn" data-i18n="set.import">Import from file</button>
-        <input type="file" id="importFile" accept="application/json,.json" style="display:none">
+        <input type="file" id="importFile" accept="application/json,.json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.xlsx,text/csv,.csv,application/vnd.ms-excel,.xls" style="display:none">
         <div class="hint" id="backupNote">—</div>
       </div>
 
       <div class="card">
         <h2 data-i18n="set.savings">Savings</h2>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-          <span style="font-size:12px;font-weight:600;color:var(--muted)" data-i18n="set.opening">Opening balance</span>
+          <span style="color:var(--muted)" data-i18n="set.opening">Opening balance</span>
           <input id="openingInput" type="number" inputmode="numeric" step="1" min="0" value="0" readonly onclick="this.blur()"
-            style="width:120px;text-align:left;direction:ltr;border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:8px 10px;font-weight:700;font-variant-numeric:tabular-nums;outline:none">
+            style="width:120px;text-align:left;direction:ltr;border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:8px 10px;font-variant-numeric:tabular-nums;outline:none">
         </div>
         <div class="hint" style="text-align:start" data-i18n="set.openingHint">What you had already put aside before using the app.</div>
       </div>
@@ -761,9 +893,9 @@ button.link{background:transparent;border:0;color:var(--accent);font-size:12px;f
       <div class="card">
         <h2 data-i18n="set.investing">Investment</h2>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-          <span style="font-size:12px;font-weight:600;color:var(--muted)" data-i18n="set.opening">Opening balance</span>
+          <span style="color:var(--muted)" data-i18n="set.opening">Opening balance</span>
           <input id="openingInvestInput" type="number" inputmode="numeric" step="1" min="0" value="0" readonly onclick="this.blur()"
-            style="width:120px;text-align:left;direction:ltr;border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:8px 10px;font-weight:700;font-variant-numeric:tabular-nums;outline:none">
+            style="width:120px;text-align:left;direction:ltr;border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:8px 10px;font-variant-numeric:tabular-nums;outline:none">
         </div>
         <div class="hint" style="text-align:start" data-i18n="set.openingInvestHint">What you had already invested before using the app.</div>
       </div>
@@ -774,7 +906,7 @@ button.link{background:transparent;border:0;color:var(--accent);font-size:12px;f
         <div style="display:flex;gap:8px;margin-top:10px">
           <input id="newEmailInput" type="email" inputmode="email" dir="ltr" placeholder="name@example.com"
             data-i18n-ph="set.emailPh"
-            style="flex:1;min-width:0;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:11px 12px;font-weight:500">
+            style="flex:1;min-width:0;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:11px 12px;">
           <button type="button" class="btn" id="addEmailBtn" style="width:auto;margin-top:0;padding:11px 16px" data-i18n="set.addEmail">Add an email</button>
         </div>
         <div class="hint" style="text-align:start" data-i18n="set.usersHint">Only these emails can use the app.</div>
@@ -785,9 +917,9 @@ button.link{background:transparent;border:0;color:var(--accent);font-size:12px;f
         <div class="kv"><span data-i18n="set.alertState">Notifications</span><b id="alertState">—</b></div>
         <button class="btn ghost" id="alertBtn" data-i18n="set.alertsOff">Turn on alerts</button>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px">
-          <span style="font-size:12.5px;font-weight:600;color:var(--muted)" data-i18n="set.reportTime">Daily report time</span>
+          <span style="color:var(--muted)" data-i18n="set.reportTime">Daily report time</span>
           <input id="reportTimeInput" type="time" value="21:00"
-            style="width:155px;text-align:center;direction:ltr;border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:10px;font-weight:700;font-size:15px">
+            style="width:155px;text-align:center;direction:ltr;border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:10px;">
         </div>
         <div class="hint" style="text-align:start" data-i18n="set.reportHint">A short summary of the day's entries.</div>
         <div class="hint" style="text-align:start" data-i18n="set.alertsHint">Add the app to your Home Screen first.</div>
@@ -796,12 +928,27 @@ button.link{background:transparent;border:0;color:var(--accent);font-size:12px;f
       <div class="card">
         <h2 data-i18n="set.who">Who is entering</h2>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-          <span style="font-size:12.5px;font-weight:600;color:var(--muted)" data-i18n="set.meName">Your name</span>
+          <span style="color:var(--muted)" data-i18n="set.meName">Your name</span>
           <input id="meNameInput" type="text" maxlength="24" dir="auto"
-            style="width:150px;text-align:start;border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:8px 10px;font-weight:600">
+            style="width:150px;text-align:start;border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:8px 10px;">
         </div>
         <div class="hint" style="text-align:start" data-i18n="set.meHint">Added to every entry you make.</div>
       </div>
+
+            <div class="card" id="planAmountsCard">
+        <h2 data-i18n="set.planAmounts">Planned amounts</h2>
+        <div class="hint" data-i18n="set.planAmountsHint">Tap any amount to change this month's plan. The totals below follow as you edit.</div>
+        <div id="planEditor"></div>
+        <div class="kv"><span data-i18n="plan.totalLabel">Plan total</span><b id="peTotal">—</b></div>
+        <div class="kv"><span data-i18n="home.planIncome">Planned income</span><b id="peIncome">—</b></div>
+        <div class="hint" id="peNote">—</div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="budget.cats">Expense categories</h2>
+        <div id="catManager"></div>
+        <button class="btn ghost" id="addCatBtn" data-i18n="budget.addCat">+ New category</button>
+        <div class="hint" data-i18n="budget.mergeHint">Rename, merge or delete. History is never lost.</div>
 
       <div class="card" id="restoreFlatCard" style="display:none">
         <h2 data-i18n="set.categories">Categories</h2>
@@ -900,8 +1047,8 @@ button.link{background:transparent;border:0;color:var(--accent);font-size:12px;f
       <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9"
         stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 21.5 20H2.5L12 3z"/><path d="M12 9v5"/><path d="M12 17.2h.01"/></svg>
     </div>
-    <h2 id="blockedTitle" style="font-size:19px;font-weight:600;margin:0 0 8px">This account is not allowed</h2>
-    <p id="blockedBody" style="font-size:14px;color:var(--muted);margin:0 0 18px">Ask the manager to add your email, then sign in again.</p>
+    <h2 id="blockedTitle" style="margin:0 0 8px">This account is not allowed</h2>
+    <p id="blockedBody" style="color:var(--muted);margin:0 0 18px">Ask the manager to add your email, then sign in again.</p>
     <button type="button" class="btn ghost" id="blockedSignOut" style="margin-top:0">Sign out</button>
   </div>
 </div>
@@ -1029,7 +1176,10 @@ var STR = {
     "toast.needOne":"Keep at least one item","toast.noPrev":"No previous month to copy","toast.planCopied":"Plan copied",
     "toast.exported":"Backup exported","toast.badFile":"That file is not a Family Budget backup",
     "toast.importConfirm":"The file will be merged with your data. Continue?","toast.imported":"Backup merged",
-    "toast.readFail":"Could not read that file","toast.cleared":"Month cleared","toast.alreadyEmpty":"This month is already empty",
+    "toast.readFail":"Could not read that file",
+    "subs.note":"3,400 a year \u00f7 12 \u2248 283, plus 100 monthly = 383, taken from Leisure",
+    "set.planAmounts":"Planned amounts","set.planAmountsHint":"Tap any amount to change this month's plan. The totals below follow as you edit.","plan.totalLabel":"Plan total","cats.colour":"Change colour","cats.hide":"Hide (no entries)","cats.hideUsed":"This category has entries. Delete it to move them somewhere else.","cats.hidden":"Hidden: {name}","toast.colourSet":"Colour changed: {name}",
+    "toast.xlsxDone":"Imported {months} months and {entries} new entries","toast.xlsxNone":"No monthly tables found in that file","toast.badExcel":"Could not read that Excel file. Open it in Excel or Google Sheets, save it as .xlsx (or CSV), then try again.","toast.cleared":"Month cleared","toast.alreadyEmpty":"This month is already empty",
     "toast.synced":"Synced","toast.signedOut":"Signed out","toast.saveFail":"Could not save on this device","toast.nameEmpty":"Type a name",
     "confirm.copy":"Replace this month's plan with {month}'s plan?","confirm.clear":"Delete {n} entries in {month}? The plan stays.",
     "confirm.signOut":"Sign out? The data on this device stays.",
@@ -1139,7 +1289,10 @@ var STR = {
     "toast.needOne":"لازم يفضل بند واحد على الأقل","toast.noPrev":"مفيش شهر سابق أنسخ منه","toast.planCopied":"اتنسخ المخطط",
     "toast.exported":"اتصدّرت النسخة","toast.badFile":"الملف مش نسخة من التطبيق",
     "toast.importConfirm":"هيتم دمج الملف مع بياناتك. تكمل؟","toast.imported":"اتدمجت النسخة",
-    "toast.readFail":"مش قادر أقرأ الملف","toast.cleared":"اتمسح الشهر","toast.alreadyEmpty":"الشهر فاضي أصلاً",
+    "toast.readFail":"مش قادر أقرأ الملف",
+    "subs.note":"٣٬٤٠٠ في السنة ÷ ١٢ ≈ ٢٨٣، زائد ١٠٠ شهري = ٣٨٣، مخصومة من Leisure",
+    "set.planAmounts":"المبالغ المخططة","set.planAmountsHint":"اضغط أي مبلغ تغيّر مخطط الشهر. الإجماليات تحت هتتغير معاك.","plan.totalLabel":"إجمالي المخطط","cats.colour":"تغيير اللون","cats.hide":"إخفاء (من غير حركات)","cats.hideUsed":"البند ده فيه حركات. امسحه عشان تنقلها لبند تاني.","cats.hidden":"اتخفي: {name}","toast.colourSet":"اللون اتغير: {name}",
+    "toast.xlsxDone":"اتضاف {months} شهر و{entries} حركة جديدة","toast.xlsxNone":"مفيش جداول شهرية في الملف ده","toast.badExcel":"مش قادر أقرأ ملف الإكسل ده. افتحه في إكسل أو Google Sheets واحفظه .xlsx (أو CSV) وجرب تاني.","toast.cleared":"اتمسح الشهر","toast.alreadyEmpty":"الشهر فاضي أصلاً",
     "toast.synced":"اتزامنت","toast.signedOut":"اتسجلت خروج","toast.saveFail":"تعذّر الحفظ على الجهاز","toast.nameEmpty":"اكتب اسم",
     "confirm.copy":"هيتم استبدال مخطط الشهر ده بمخطط {month}. تكمل؟","confirm.clear":"هتمسح {n} حركة في {month}. المخطط بيفضل. تكمل؟",
     "confirm.signOut":"تسجيل الخروج؟ البيانات اللي على الجهاز بتفضل.",
@@ -1178,8 +1331,12 @@ function monthName(m){ return (MONTHS[LANG] || MONTHS.en)[m]; }
 function monthShort(m){ return (MONTHS_SHORT[LANG] || MONTHS_SHORT.en)[m]; }
 
 /* ================= data constants ================= */
-var PALETTE = ["#dc2626","#c2410c","#854d0e","#3f6212","#15803d","#0f766e","#0e7490",
-  "#1d4ed8","#4338ca","#6d28d9","#7e22ce","#be185d","#be123c","#0369a1","#a21caf","#475569"];
+/* 30 distinct colours, every one at 4.9:1 or better against white, so the same
+   colour works as a filled tile with white text, an icon and a chart slice */
+var PALETTE = ["#b91c1c","#c2410c","#a16207","#854d0e","#4d7c0f","#3f6212","#15803d","#047857",
+  "#0f766e","#0e7490","#0369a1","#1d4ed8","#4338ca","#6d28d9","#7e22ce","#a21caf",
+  "#be185d","#be123c","#475569","#7c2d12","#115e59","#312e81","#4c1d95","#831843",
+  "#365314","#134e4a","#1e3a8a","#7f1d1d","#78350f","#164e63"];
 /* his categories, minus Savings which is now its own line */
 var SEED_CATS = [
   {id:"food",        name:"Food"},
@@ -1209,10 +1366,23 @@ var SEED_INVEST = 0;
 /* from December 2026 he budgets against a 14,500 salary:
    13,100 in expenses + 700 saving + 700 investment */
 var PLAN_FROM = "2026-12";
+/* Subscriptions: the four annual ones come to 3,400 a year (283 a month),
+   plus about 100 a month of monthly subscriptions = 383. He chose to take it
+   out of Leisure, so Leisure drops 750 -> 367 and the plan total stays put. */
+var SUBS_PLAN = 383;
+var SUBS_TAKEN_FROM = 367;
 var PLAN_DEFAULT = {
-  home:2500, food:2200, transport:1700, medical:950, baby:900, bills:800,
-  leisure:750, other:700, telephone:650, gifts:500, tuition:400,
-  maintenance:300, personal:250, g:200, i:240, charity:60
+  /* the grouped plan, matching GROUP_PLAN below: the group rows hold the total,
+     the sub-categories hold the amounts */
+  hb:0, home:2500, maintenance:300, bills:800, g:200, i:240, telephone:650,
+  elec:0, water:0, landline:0,
+  food:0, groceries:1500, eatingout:700,
+  transport:0, fuel:300, publictransport:1400,
+  family:0, baby:900, tuition:400,
+  health:0, medical:950,
+  pleasure:0, personal:250, leisure:SUBS_TAKEN_FROM,
+  giving:0, gifts:500, charity:60,
+  other:700, subs:SUBS_PLAN
 };
 var PLAN_DEFAULT_INCOME = 14500;
 var PLAN_DEFAULT_SAVING = 700;
@@ -1284,7 +1454,7 @@ function askName(opts, cb){
   ov.style.cssText = "position:fixed;inset:0;background:rgba(2,6,23,.55);z-index:80;display:flex;align-items:flex-end;justify-content:center;padding:14px";
   var box = document.createElement("div");
   box.style.cssText = "background:var(--card);color:var(--text);border-radius:18px;padding:16px;width:100%;max-width:480px;box-shadow:var(--shadow)";
-  box.innerHTML = '<div style="font-weight:700;font-size:14px;margin-bottom:10px">'+esc(opts.title)+'</div>'+
+  box.innerHTML = '<div style="margin-bottom:10px">'+esc(opts.title)+'</div>'+
     '<input id="askInput" type="text" maxlength="28" placeholder="'+esc(opts.placeholder||"")+'" '+
     'style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);outline:none;margin-bottom:12px">'+
     '<div style="display:flex;gap:8px"><button id="askOk" class="btn" style="margin:0">'+esc(t("prompt.save"))+'</button>'+
@@ -1311,10 +1481,10 @@ function askChoice(opts, cb){
   ov.style.cssText = "position:fixed;inset:0;background:rgba(2,6,23,.55);z-index:80;display:flex;align-items:flex-end;justify-content:center;padding:14px";
   var box = document.createElement("div");
   box.style.cssText = "background:var(--card);color:var(--text);border-radius:18px;padding:14px;width:100%;max-width:480px;box-shadow:var(--shadow);max-height:80vh;overflow:auto";
-  var html = '<div style="font-weight:700;font-size:14px;margin-bottom:10px">'+esc(opts.title)+'</div>';
+  var html = '<div style="margin-bottom:10px">'+esc(opts.title)+'</div>';
   opts.options.forEach(function(o, i){
     html += '<button data-choice="'+i+'" style="width:100%;text-align:start;border:1px solid var(--line);background:var(--card2);'+
-      'border-radius:12px;padding:12px;margin-bottom:8px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px">'+
+      'border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer;display:flex;align-items:center;gap:8px">'+
       (o.color ? '<span style="width:9px;height:9px;border-radius:99px;background:'+esc(o.color)+';display:inline-block"></span>' : '')+
       '<span class="cat-en">'+esc(o.label)+'</span></button>';
   });
@@ -1677,7 +1847,7 @@ function tint(hex){
 }
 function catIcon(id, color, size, cls){
   var s = size || 20;
-  return '<span class="cico'+(cls ? " " + cls : "")+'" style="background:'+tint(color)+';color:'+esc(color)+'">'+
+  return '<span class="cico'+(cls ? " " + cls : "")+'" style="background:'+esc(color)+';color:#fff">'+
     '<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" stroke-width="1.9" '+
     'stroke-linecap="round" stroke-linejoin="round">'+iconFor(id)+'</svg></span>';
 }
@@ -1717,6 +1887,11 @@ function applyPlanSeed(db){
     if(k < PLAN_FROM) return;
     var mm = db.months[k];
     if(!mm || num(mm.planUpd) > 0) return;
+    /* only a month with no plan of its own gets the default: an imported or
+       already-filled month keeps exactly what it came with */
+    var hasPlan = false;
+    db.cats.forEach(function(c){ if(num(mm.plan[c.id]) > 0) hasPlan = true; });
+    if(hasPlan) return;
     var plan = {}, planIncome = {};
     db.cats.forEach(function(c){
       plan[c.id] = (num(PLAN_DEFAULT[c.id]) > 0) ? num(PLAN_DEFAULT[c.id]) : num(mm.plan[c.id]);
@@ -1770,9 +1945,9 @@ var GROUP_PLAN = {
   transport:0, fuel:300, publictransport:1400,
   family:0, baby:900, tuition:400,
   health:0, medical:950,
-  pleasure:0, personal:250, leisure:750,
+  pleasure:0, personal:250, leisure:367,
   giving:0, gifts:500, charity:60,
-  other:700, subs:0
+  other:700, subs:383
 };
 function cloneDeep(o){ return JSON.parse(JSON.stringify(o)); }
 function isFlatDefault(plan){
@@ -1968,13 +2143,101 @@ function restoreFlatCats(){
   saveDB(); renderAll(); scheduleSync();
   toast(t("toast.restoredFlat"));
 }
+/* two categories should never end up the same colour: give every top-level
+   category its own hue, in the order they appear. Sub-categories keep their
+   parent's colour on purpose, so a group reads as one thing. */
+function hueOf(hex){
+  var h = String(hex || "").replace("#", "");
+  if(h.length !== 6) return null;
+  var r = parseInt(h.substr(0, 2), 16) / 255, g = parseInt(h.substr(2, 2), 16) / 255,
+      b = parseInt(h.substr(4, 2), 16) / 255;
+  var mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  if(!d) return null;
+  var hh;
+  if(mx === r) hh = ((g - b) / d) % 6;
+  else if(mx === g) hh = (b - r) / d + 2;
+  else hh = (r - g) / d + 4;
+  hh *= 60;
+  if(hh < 0) hh += 360;
+  return hh;
+}
+function hueBucket(hex){
+  var h = hueOf(hex);
+  return h === null ? "grey" : Math.floor(h / 24);
+}
+function spreadColours(db){
+  var used = {}, changed = false;
+  db.cats.filter(function(c){ return !c.del && !c.parent; }).forEach(function(c){
+    if(c.colourSet){ used[hueBucket(c.color)] = 1; return; }   /* his pick stays */
+    var b = hueBucket(c.color);
+    if(used[b]){
+      for(var i = 0; i < PALETTE.length; i++){
+        var pb = hueBucket(PALETTE[i]);
+        if(!used[pb]){ c.color = PALETTE[i]; b = pb; changed = true; break; }
+      }
+    }
+    used[b] = 1;
+  });
+  /* a sub-category wears its group's colour, so a group reads as one thing */
+  var byId = {};
+  db.cats.forEach(function(c){ byId[c.id] = c; });
+  db.cats.forEach(function(c){
+    if(!c.parent || c.del) return;
+    var top = c, guard = 0;
+    while(top.parent && guard++ < 4) top = byId[top.parent] || top;
+    if(top && top.color && c.color !== top.color){ c.color = top.color; changed = true; }
+  });
+  return changed;
+}
+/* one-time: the Subscriptions line is new, so every planned month gets it */
+function applySubsPlan(db){
+  if(num(db.subsSeed) >= 3) return false;
+  var changed = false;
+  Object.keys(db.months).forEach(function(k){
+    if(k < PLAN_FROM) return;
+    var m = db.months[k];
+    if(!m || !m.plan) return;
+    if(!num(m.plan.subs) || num(m.plan.subs) === 633){ m.plan.subs = SUBS_PLAN; changed = true; }
+    /* the 383 comes out of Leisure, but only while Leisure is still untouched */
+    if(num(m.plan.leisure) === 750){ m.plan.leisure = SUBS_TAKEN_FROM; changed = true; }
+  });
+  db.subsSeed = 3;
+  return changed;
+}
+/* a flat plan and a grouped plan can land on the same month (an old import
+   merged into a grouped month). When a group's own amount equals the sum of its
+   sub-categories, the money is already in the children, so the parent goes to 0. */
+function dedupeGroupPlans(db){
+  var changed = false;
+  var tops = db.cats.filter(function(c){ return !c.del && !c.parent; });
+  Object.keys(db.months || {}).forEach(function(k){
+    var mm = db.months[k];
+    if(!mm || !mm.plan) return;
+    tops.forEach(function(c){
+      var kids = db.cats.filter(function(x){ return !x.del && x.parent === c.id; });
+      if(!kids.length) return;
+      var own = num(mm.plan[c.id]);
+      if(!(own > 0)) return;
+      var kidSum = 0;
+      kids.forEach(function(x){ kidSum += num(mm.plan[x.id]); });
+      if(kidSum > 0 && Math.abs(kidSum - own) < 1){
+        mm.plan[c.id] = 0;
+        changed = true;
+      }
+    });
+  });
+  return changed;
+}
 function applySeeds(db){
   db = db || DB;
   var v = upgradeGroup(db);
   var a = applyPlanSeed(db) || v;
   var b = applyGroupProposal(db);
   var c = applyGroupPlan(db);
-  return a || b || c;
+  var d = spreadColours(db);
+  var e = applySubsPlan(db);
+  var f = dedupeGroupPlans(db);
+  return a || b || c || d || e || f;
 }
 /* the name attached to every entry he or his family add */
 /* thresholds already announced, per month and category */
@@ -2013,6 +2276,11 @@ function getMonth(y,m,create){
     var fresh = (k >= PLAN_FROM) ? planSeedValues() : null;
     var prev = lastPlanBefore(y,m, fresh ? PLAN_FROM : null);
     var plan = prev ? clone(prev.plan) : (fresh ? clone(fresh.plan) : seedPlan());
+    /* a brand-new month with nothing before it starts from the grouped split,
+       so the sub-categories carry their amounts straight away */
+    if(!prev && k >= GROUP_FROM && DB.groupSeed === GROUP_VERSION){
+      DB.cats.forEach(function(c){ if(GROUP_PLAN[c.id] !== undefined) plan[c.id] = num(GROUP_PLAN[c.id]); });
+    }
     DB.cats.forEach(function(c){ if(!(c.id in plan)) plan[c.id] = 0; });
     var planIncome = {};
     if(prev){ DB.sources.forEach(function(s){ planIncome[s.id] = num(prev.planIncome[s.id]); }); }
@@ -2541,12 +2809,18 @@ function renderHome(){
   if(!rows.length){
     box.innerHTML = '<div class="empty">'+esc(t("home.noEntries", {month: fmtMonth(cur.m, cur.y)}))+'</div>';
   } else {
-    var max = rows[0].v;
+    var max = rows[0].v, tot5 = rows.reduce(function(a, r){ return a + r.v; }, 0);
     box.innerHTML = rows.map(function(r){
-      return '<div style="padding:7px 0">'+
-        '<div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;gap:8px">'+
-          '<span class="cat-en">'+esc(r.name)+'</span><span class="num">'+fmt(r.v)+'</span></div>'+
-        '<div class="bar" style="margin-top:5px"><i style="width:'+Math.round(r.v/max*100)+'%;background:'+r.color+'"></i></div>'+
+      var pc = tot5 > 0 ? Math.round(r.v / tot5 * 100) : 0;
+      return '<div class="topcat" style="background:'+esc(r.color)+'">'+
+        '<div class="topcat-ic"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" '+
+          'stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+
+          iconFor(r.id)+'</svg></div>'+
+        '<div class="topcat-body">'+
+          '<div class="topcat-nm cat-en">'+esc(r.name)+'</div>'+
+          '<div class="topcat-track"><i style="width:'+Math.max(6, Math.round(r.v/max*100))+'%"></i></div>'+
+        '</div>'+
+        '<div class="topcat-val"><b>'+fmt(r.v)+'</b><span>'+pc+'%</span></div>'+
       '</div>';
     }).join("");
   }
@@ -2583,7 +2857,10 @@ function renderHome(){
 }
 
 function chipHTML(id, name, color, on){
-  return '<button class="chip'+(on?" on":"")+'" data-cat="'+esc(id)+'">'+
+  var soft = String(color || "").indexOf("var(") === 0 ? color : tint(color);
+  var style = on ? ('background:'+esc(color)+';border-color:'+esc(color)+';color:#fff')
+                 : ('background:'+esc(soft)+';border-color:'+esc(soft));
+  return '<button class="chip'+(on?" on":"")+'" data-cat="'+esc(id)+'" style="'+style+'">'+
     catIcon(id, color, 18, "chip-ic")+
     '<span class="cat-en">'+esc(name)+'</span></button>';
 }
@@ -2666,10 +2943,11 @@ function renderBudget(){
     var cls = depth === 1 ? ' class="kid"' : (depth === 2 ? ' class="kid2"' : '');
     return '<tr'+cls+'>'+
       '<td class="cat-en" style="font-weight:'+(depth?500:600)+'">'+
-        catIcon(c.id, c.color || "#64748b", 22, "tbl")+esc(c.name)+'</td>'+
-      '<td class="p" data-rollup="'+planTotal+'">'+planCell+'</td>'+
-      '<td class="a">'+fmt(act)+'</td>'+
-      '<td class="v '+(diff<0?"neg":(diff>0?"pos":""))+'">'+(diff===0?"0":(diff>0?"+":"")+fmt(diff))+'</td>'+
+        catIcon(c.id, c.color || "#64748b", 24, "tbl")+esc(c.name)+
+        (c.id === "subs" ? '<span class="subnote">'+esc(t("subs.note"))+'</span>' : '')+'</td>'+
+      '<td class="p" data-rollup="'+planTotal+'" data-l="'+esc(t("budget.plan"))+'">'+planCell+'</td>'+
+      '<td class="a" data-l="'+esc(t("budget.actual"))+'">'+fmt(act)+'</td>'+
+      '<td class="v '+(diff<0?"neg":(diff>0?"pos":""))+'" data-l="'+esc(t("budget.diff"))+'"><span class="diffpill">'+(diff===0?"0":(diff>0?"+":"")+fmt(diff))+'</span></td>'+
     '</tr>';
   }
   function walk(c, depth){
@@ -2682,9 +2960,9 @@ function renderBudget(){
   var dTot = tot.planExpense - tot.expense;
   $("budgetFoot").innerHTML = '<tr>'+
     '<td>'+esc(t("budget.total"))+'</td>'+
-    '<td class="p num">'+fmt(tot.planExpense)+'</td>'+
-    '<td class="a">'+fmt(tot.expense)+'</td>'+
-    '<td class="v '+(dTot<0?"neg":"pos")+'">'+(dTot>0?"+":"")+fmt(dTot)+'</td></tr>';
+    '<td class="p num" data-l="'+esc(t("budget.plan"))+'">'+fmt(tot.planExpense)+'</td>'+
+    '<td class="a" data-l="'+esc(t("budget.actual"))+'">'+fmt(tot.expense)+'</td>'+
+    '<td class="v '+(dTot<0?"neg":"pos")+'" data-l="'+esc(t("budget.diff"))+'">'+(dTot>0?"+":"")+fmt(dTot)+'</td></tr>';
 
   var ih = "";
   liveSources().forEach(function(s){
@@ -2692,20 +2970,20 @@ function renderBudget(){
     var act = tot.bySource[s.id] || 0;
     var diff = plan - act;
     ih += '<tr>'+
-      '<td class="cat-en" style="font-weight:600">'+esc(s.name)+'</td>'+
-      '<td class="p"><button type="button" class="planBtn" data-edit-planinc="'+esc(s.id)+'">'+
+      '<td class="cat-en" style="">'+esc(s.name)+'</td>'+
+      '<td class="p" data-l="'+esc(t("budget.plan"))+'"><button type="button" class="planBtn" data-edit-planinc="'+esc(s.id)+'">'+
         '<span class="pv">'+fmt(plan)+'</span><span class="pen">&#9998;</span></button></td>'+
-      '<td class="a">'+fmt(act)+'</td>'+
-      '<td class="v '+(diff<0?"neg":(diff>0?"pos":""))+'">'+(diff===0?"0":(diff>0?"+":"")+fmt(diff))+'</td>'+
+      '<td class="a" data-l="'+esc(t("budget.actual"))+'">'+fmt(act)+'</td>'+
+      '<td class="v '+(diff<0?"neg":(diff>0?"pos":""))+'" data-l="'+esc(t("budget.diff"))+'"><span class="diffpill">'+(diff===0?"0":(diff>0?"+":"")+fmt(diff))+'</span></td>'+
       '<td></td></tr>';
   });
   $("incomeBody").innerHTML = ih;
   var dInc = tot.planIncome - tot.income;
   $("incomeFoot").innerHTML = '<tr>'+
     '<td>'+esc(t("budget.total"))+'</td>'+
-    '<td class="p num">'+fmt(tot.planIncome)+'</td>'+
-    '<td class="a">'+fmt(tot.income)+'</td>'+
-    '<td class="v '+(dInc<0?"neg":"pos")+'">'+(dInc>0?"+":"")+fmt(dInc)+'</td>'+
+    '<td class="p num" data-l="'+esc(t("budget.plan"))+'">'+fmt(tot.planIncome)+'</td>'+
+    '<td class="a" data-l="'+esc(t("budget.actual"))+'">'+fmt(tot.income)+'</td>'+
+    '<td class="v '+(dInc<0?"neg":"pos")+'" data-l="'+esc(t("budget.diff"))+'">'+(dInc>0?"+":"")+fmt(dInc)+'</td>'+
     '<td></td></tr>';
 }
 
@@ -2716,27 +2994,46 @@ function iconBtn(kind, attrName, attrVal, label, cls){
     pause: '<path d="M9 5v14"/><path d="M15 5v14"/>',
     trash: '<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/>',
     plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
-    merge: '<path d="M4 7h5l6 10h5"/><path d="M4 17h4l2-3"/><path d="M15 4l3 3-3 3"/>'
+    merge: '<path d="M4 7h5l6 10h5"/><path d="M4 17h4l2-3"/><path d="M15 4l3 3-3 3"/>',
+    eyeoff: '<path d="M3 3l18 18"/><path d="M10.6 6.2A9.5 9.5 0 0 1 21 12a11 11 0 0 1-2.2 2.6"/><path d="M6.3 7.6A11 11 0 0 0 3 12a9.5 9.5 0 0 0 10.4 5.6"/>'
   };
   return '<button class="iconbtn'+(cls ? " " + cls : "")+'" '+attrName+'="'+esc(attrVal)+'" '+
     'aria-label="'+esc(label)+'" title="'+esc(label)+'"><svg viewBox="0 0 24 24">'+
     (paths[kind] || "")+'</svg></button>';
 }
-function managerRow(item, color, kind, canAddChild, isChild, depth){
+function managerRow(item, color, kind, canAddChild, isChild, depth, used){
   var pad = (depth === 2) ? ' style="padding-inline-start:34px"' : '';
+  var icon = color
+    ? '<button class="iconbtn cbtn" data-colour-'+kind+'="'+esc(item.id)+'" aria-label="'+esc(t("cats.colour"))+
+      '" title="'+esc(t("cats.colour"))+'">'+catIcon(item.id, color, 18, "mgr")+'</button>'
+    : '';
   return '<div class="rowline'+(isChild?" kidrow":"")+'"'+pad+'>'+
-    (color ? catIcon(item.id, color, 18, "mgr") : '')+
+    icon+
     '<input type="text" maxlength="28" dir="auto" value="'+esc(item.name)+'" data-rename-'+kind+'="'+esc(item.id)+'" '+
-      'style="flex:1;min-width:0;border:1px solid transparent;background:transparent;border-radius:8px;padding:6px 8px;font-weight:600;unicode-bidi:plaintext;text-align:start">'+
+      'style="flex:1;min-width:0;border:1px solid transparent;background:transparent;border-radius:8px;padding:6px 8px;unicode-bidi:plaintext;text-align:start">'+
     (kind === "cat" && canAddChild ? iconBtn("plus", "data-add-child", item.id, t("cats.addChild"), "accent") : '')+
     (kind === "cat" ? iconBtn("merge", "data-merge-cat", item.id, t("merge.aria")) : '')+
+    (kind === "cat" && !used ? iconBtn("eyeoff", "data-hide-cat", item.id, t("cats.hide")) : '')+
     iconBtn("trash", "data-del-" + kind, item.id, t("act.delete"), "danger")+
   '</div>';
+}
+function catUseCount(id){
+  var n = 0;
+  Object.keys(DB.months).forEach(function(k){
+    (DB.months[k].tx || []).forEach(function(x){ if(!x.del && x.cat === id) n++; });
+  });
+  return n;
 }
 function renderCatManager(){
   var html = "";
   function walk(c, depth){
-    html += managerRow(c, c.color, "cat", depth < 2, depth > 0, depth);
+    var used = catUseCount(c.id);
+    html += managerRow(c, c.color, "cat", depth < 2, depth > 0, depth, used);
+    html += '<div class="swatches" id="sw-'+esc(c.id)+'" style="display:none">'+
+      PALETTE.map(function(col){
+        return '<button type="button" class="sw" data-set-colour="'+esc(c.id)+'" data-colour="'+col+
+          '" style="background:'+col+'" aria-label="'+col+'"></button>';
+      }).join("")+'</div>';
     childrenOf(c.id).forEach(function(k){ walk(k, depth + 1); });
   }
   liveTopCats().forEach(function(c){ walk(c, 0); });
@@ -2806,14 +3103,14 @@ function renderPlans(){
     var c = planCalc(p);
     return '<div style="padding:9px 0;border-bottom:1px solid var(--line)">'+
       '<div style="display:flex;align-items:center;gap:8px;justify-content:space-between">'+
-        '<div class="nm cat-en" style="font-size:13px">'+esc(p.name)+'</div>'+
+        '<div class="nm cat-en" style="">'+esc(p.name)+'</div>'+
         statusPill(p)+
       '</div>'+
       '<div style="display:flex;align-items:center;gap:8px;justify-content:space-between;margin-top:4px">'+
-        '<div class="dt num" style="font-size:11px;color:var(--muted)">'+
+        '<div class="dt num" style="color:var(--muted)">'+
           esc(t("plans.summary", {monthly: fmt(Math.round(c.monthly)), months: c.n}))+'</div>'+
         '<div style="display:flex;align-items:center;gap:6px">'+
-          '<span class="amt num" style="font-size:12.5px">'+fmt(Math.round(c.monthly))+'</span>'+
+          '<span class="amt num" style="">'+fmt(Math.round(c.monthly))+'</span>'+
           iconBtn("edit", "data-plan-edit", p.id, t("plans.edit"))+
           iconBtn(p.state === "running" ? "pause" : "play", "data-plan-toggle", p.id,
                   p.state === "running" ? t("act.pause") : t("act.start"), "accent")+
@@ -2824,7 +3121,43 @@ function renderPlans(){
   }).join("");
 }
 
+/* every planned amount in one place, with the totals updating as he edits */
+function renderPlanEditor(){
+  var box = $("planEditor");
+  if(!box) return;
+  var mm = getMonth(cur.y, cur.m, true);
+  var html = "";
+  function line(c, depth){
+    var own = num(mm.plan[c.id]);
+    html += '<div class="perow'+(depth ? " kidrow" : "")+'"'+(depth === 2 ? ' style="padding-inline-start:30px"' : '')+'>'+
+      catIcon(c.id, c.color || "#64748b", 18, "mgr")+
+      '<span class="penm">'+esc(c.name)+'</span>'+
+      '<button type="button" class="planBtn pe" data-edit-plan="'+esc(c.id)+'">'+
+        '<span class="pv">'+fmt(own)+'</span><span class="pen">&#9998;</span></button>'+
+    '</div>';
+  }
+  liveTopCats().forEach(function(c){
+    var kids = childrenOf(c.id);
+    line(c, 0);
+    kids.forEach(function(k){ line(k, 1); });
+    if(kids.length){
+      var roll = rollupPlan(c.id, mm.plan);
+      html += '<div class="pesum"><span>'+esc(c.name)+'</span><b>'+fmt(roll)+'</b></div>';
+    }
+  });
+  box.innerHTML = html;
+  var pl = totalPlanned(cur.y, cur.m);
+  $("peTotal").textContent = fmt(pl.expense);
+  $("peIncome").textContent = fmt(pl.income);
+  var note = $("peNote"), gap = pl.total - pl.income;
+  if(!pl.income) note.textContent = t("home.planUnalloc", {x: fmt(pl.total)});
+  else if(Math.abs(gap) < 1) note.textContent = t("home.planMatch");
+  else if(gap > 0) note.textContent = t("home.planOver", {x: fmt(gap)});
+  else note.textContent = t("home.planUnalloc", {x: fmt(-gap)});
+  note.style.color = (Math.abs(gap) < 1) ? "var(--in)" : "var(--muted)";
+}
 function renderSettings(){
+  renderPlanEditor();
   var sm = $("setMonth"); if(sm) sm.textContent = fmtMonth(cur.m, cur.y);
   var mm = getMonth(cur.y, cur.m, false);
   var sc = $("setCount");
@@ -2982,7 +3315,7 @@ function renderCatStats(st){
   body.innerHTML = rows.map(function(r){
     var share = st.expense > 0 ? (r.total / st.expense * 100) : 0;
     return '<tr>'+
-      '<td class="cat-en" style="font-weight:600">'+esc(r.name)+'</td>'+
+      '<td class="cat-en" style=""><span class="catpill" style="background:'+esc(r.color)+'">'+esc(r.name)+'</span></td>'+
       '<td class="a">'+fmt(Math.round(r.total / st.n))+'</td>'+
       '<td class="a">'+fmt(r.total)+'</td>'+
       '<td class="v">'+Math.round(share)+'%</td>'+
@@ -3033,7 +3366,7 @@ function drawTrend(st){
   var months = st.months;
   if(!months.length){
     ctx.fillStyle = cssVar("--muted");
-    ctx.font = "12px system-ui, sans-serif";
+    ctx.font = "500 12px Cairo, system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(t("stats.noteZero"), w/2, h/2);
     return;
@@ -3063,7 +3396,7 @@ function drawTrend(st){
     roundRectPath(ctx, cx + 1, h - padB - he, barW, he, 2);
     if(i % step === 0){
       ctx.fillStyle = muted;
-      ctx.font = "8px system-ui, sans-serif";
+      ctx.font = "400 11px Cairo, system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.fillText(monthShort(mo.m), cx, h - 6);
     }
@@ -3079,7 +3412,7 @@ function drawShare(st){
   var note = $("catChartNote");
   if(!items.length){
     ctx.fillStyle = cssVar("--muted");
-    ctx.font = "12px system-ui, sans-serif";
+    ctx.font = "500 12px Cairo, system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(t("stats.noteZero"), w/2, h/2);
     note.textContent = "";
@@ -3104,12 +3437,12 @@ function drawShare(st){
   ctx.fill();
   ctx.globalCompositeOperation = "source-over";
   ctx.fillStyle = cssVar("--text");
-  ctx.font = "bold 16px system-ui, sans-serif";
+  ctx.font = "600 15px Cairo, system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(fmt(total), cx, cy - 7);
   ctx.fillStyle = cssVar("--muted");
-  ctx.font = "10px system-ui, sans-serif";
+  ctx.font = "400 11px Cairo, system-ui, sans-serif";
   ctx.fillText(t("stats.expense"), cx, cy + 12);
   note.innerHTML = items.slice(0, 8).map(function(it){
     return '<span style="display:inline-flex;align-items:center;gap:4px;margin:2px 6px;white-space:nowrap">'+
@@ -3133,7 +3466,7 @@ function drawSavingLine(st){
   });
   if(!series.length){
     ctx.fillStyle = cssVar("--muted");
-    ctx.font = "12px system-ui, sans-serif";
+    ctx.font = "500 12px Cairo, system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(t("stats.noteZero"), w/2, h/2);
     return;
@@ -3178,7 +3511,7 @@ function drawSavingLine(st){
   ctx.fill();
 
   ctx.fillStyle = cssVar("--muted");
-  ctx.font = "9px system-ui, sans-serif";
+  ctx.font = "400 11px Cairo, system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText(monthShort(st.months[0].m), px(0), h - 4);
   ctx.fillText(monthShort(st.months[st.months.length-1].m), px(series.length-1), h - 4);
@@ -3321,6 +3654,43 @@ function addCategory(){
     scheduleSync();
     toast(t("toast.added", {name:name}));
   });
+}
+function toggleSwatches(id){
+  var box = $("sw-" + id);
+  if(!box) return;
+  var open = box.style.display !== "none";
+  Array.prototype.forEach.call(document.querySelectorAll(".swatches"), function(b){ b.style.display = "none"; });
+  box.style.display = open ? "none" : "flex";
+}
+/* his own colour choice: marked so the automatic colour pass leaves it alone */
+function setCategoryColour(id, colour){
+  var c = catById(id);
+  if(!c) return;
+  var now = nowMs();
+  c.color = colour;
+  c.upd = now;
+  c.colourSet = 1;
+  if(!c.parent){
+    childrenOf(id).forEach(function(k){ k.color = colour; k.upd = now; });
+  }
+  var box = $("sw-" + id);
+  if(box) box.style.display = "none";
+  saveDB(); renderAll(); scheduleSync();
+  toast(t("toast.colourSet", {name: c.name}));
+}
+/* hide = take it off every screen without touching a single entry */
+function hideCategory(id){
+  var c = catById(id);
+  if(!c) return;
+  if(catUseCount(id)){ toast(t("cats.hideUsed"), true); return; }
+  var now = nowMs();
+  if(!c.parent){
+    childrenOf(id).forEach(function(k){ if(!catUseCount(k.id)){ k.del = 1; k.upd = now; } });
+  }
+  c.del = 1;
+  c.upd = now;
+  saveDB(); renderAll(); scheduleSync();
+  toast(t("cats.hidden", {name: c.name}));
 }
 function renameCategory(id, name){
   var c = catById(id);
@@ -3621,10 +3991,10 @@ function askAmount(opts, cb){
   var box = document.createElement("div");
   box.style.cssText = "background:var(--card);color:var(--text);border-radius:18px;padding:16px;width:100%;max-width:480px;box-shadow:var(--shadow)";
   box.innerHTML =
-    '<div style="font-size:16px;font-weight:800;margin-bottom:4px">'+esc(opts.title || "")+'</div>'+
-    (opts.sub ? '<div style="font-size:12.5px;color:var(--muted);margin-bottom:12px">'+esc(opts.sub)+'</div>' : '')+
+    '<div style="margin-bottom:4px">'+esc(opts.title || "")+'</div>'+
+    (opts.sub ? '<div style="color:var(--muted);margin-bottom:12px">'+esc(opts.sub)+'</div>' : '')+
     '<input id="askAmt" type="number" inputmode="numeric" step="1" min="0" value="'+num(opts.value)+'" '+
-      'style="width:100%;font-size:28px;font-weight:800;text-align:center;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-variant-numeric:tabular-nums">'+
+      'style="width:100%;text-align:center;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-variant-numeric:tabular-nums">'+
     '<div style="display:flex;gap:10px;margin-top:14px">'+
       '<button type="button" class="btn ghost" id="askAmtCancel" style="margin-top:0">'+esc(t("act.cancel"))+'</button>'+
       '<button type="button" class="btn" id="askAmtOk" style="margin-top:0">'+esc(t("act.ok"))+'</button>'+
@@ -3701,10 +4071,10 @@ function openPlanSheet(planId){
     '</div>'+
     '<div class="saveCard" style="margin:12px 0">'+
       '<div class="line"><span class="k">'+esc(t("plans.preview"))+'</span><span class="pot" id="plMonthly">0</span></div>'+
-      '<div class="line" style="margin-top:8px"><span class="k" style="font-size:11.5px">'+esc(t("plans.totalInterest"))+'</span><b id="plInterest" class="num">0</b></div>'+
-      '<div class="line" style="margin-top:6px"><span class="k" style="font-size:11.5px">'+esc(t("plans.totalPaid"))+'</span><b id="plPaid" class="num">0</b></div>'+
+      '<div class="line" style="margin-top:8px"><span class="k" style="">'+esc(t("plans.totalInterest"))+'</span><b id="plInterest" class="num">0</b></div>'+
+      '<div class="line" style="margin-top:6px"><span class="k" style="">'+esc(t("plans.totalPaid"))+'</span><b id="plPaid" class="num">0</b></div>'+
     '</div>'+
-    '<div style="font-size:11.5px;color:var(--muted);font-weight:600;margin-bottom:2px">'+esc(t("plans.schedule"))+'</div>'+
+    '<div style="color:var(--muted);margin-bottom:2px">'+esc(t("plans.schedule"))+'</div>'+
     '<div id="plSchedule"></div>'+
     '<button class="btn" id="plSave" style="margin-top:14px">'+esc(t("plans.save"))+'</button>'+
     '<button class="btn ghost" id="plCancel">'+esc(t("prompt.cancel"))+'</button>';
@@ -3979,7 +4349,7 @@ function bind(){
   $("importBtn").onclick = function(){ $("importFile").click(); };
   $("importFile").onchange = function(){
     var f = this.files && this.files[0];
-    if(f) importJSON(f);
+    if(f) importAny(f);
     this.value = "";
   };
   $("clearMonth").onclick = clearMonth;
@@ -4081,6 +4451,12 @@ function bind(){
     if(el){ deletePlan(el.getAttribute("data-plan-del")); return; }
     el = e.target.closest ? e.target.closest("[data-merge-cat]") : null;
     if(el){ mergeCategory(el.getAttribute("data-merge-cat")); return; }
+    el = e.target.closest ? e.target.closest("[data-colour-cat]") : null;
+    if(el){ toggleSwatches(el.getAttribute("data-colour-cat")); return; }
+    el = e.target.closest ? e.target.closest("[data-set-colour]") : null;
+    if(el){ setCategoryColour(el.getAttribute("data-set-colour"), el.getAttribute("data-colour")); return; }
+    el = e.target.closest ? e.target.closest("[data-hide-cat]") : null;
+    if(el){ hideCategory(el.getAttribute("data-hide-cat")); return; }
     el = e.target.closest ? e.target.closest("[data-del-cat]") : null;
     if(el){ deleteCategory(el.getAttribute("data-del-cat")); return; }
     el = e.target.closest ? e.target.closest("[data-del-email]") : null;
@@ -4187,6 +4563,375 @@ function init(){
 }
 if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
 else init();
+
+/* ================= Excel / CSV import ================= */
+/* ===== XLSX PARSER START ===== */
+function normLabel(v){
+  if(v === null || v === undefined) return "";
+  return String(v).replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+}
+function toNum(v){
+  if(v === null || v === undefined || v === "") return 0;
+  if(typeof v === "number") return isFinite(v) ? v : 0;
+  var s = String(v).replace(/[\s,]/g, "").replace(/[^\d.\-]/g, "");
+  var n = parseFloat(s);
+  return isFinite(n) ? n : 0;
+}
+function colIndex(ref){
+  var s = String(ref).replace(/[^A-Za-z]/g, "").toUpperCase(), n = 0;
+  for(var i = 0; i < s.length; i++) n = n * 26 + (s.charCodeAt(i) - 64);
+  return n - 1;
+}
+function zipIndex(buf){
+  var u8 = new Uint8Array(buf), dv = new DataView(buf), eocd = -1, i;
+  for(i = u8.length - 22; i >= 0 && i > u8.length - 66000; i--){
+    if(dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+  }
+  if(eocd < 0) throw new Error("not a zip file");
+  var count = dv.getUint16(eocd + 10, true), p = dv.getUint32(eocd + 16, true), out = {};
+  for(i = 0; i < count; i++){
+    if(p + 46 > u8.length || dv.getUint32(p, true) !== 0x02014b50) break;
+    var method = dv.getUint16(p + 10, true);
+    var compSize = dv.getUint32(p + 20, true);
+    var nameLen = dv.getUint16(p + 28, true);
+    var extraLen = dv.getUint16(p + 30, true);
+    var cmtLen = dv.getUint16(p + 32, true);
+    var off = dv.getUint32(p + 42, true);
+    var name = new TextDecoder("utf-8").decode(u8.subarray(p + 46, p + 46 + nameLen));
+    out[name] = {method: method, size: compSize, off: off};
+    p += 46 + nameLen + extraLen + cmtLen;
+  }
+  return {u8: u8, dv: dv, entries: out};
+}
+function zipRaw(z, name){
+  var e = z.entries[name];
+  if(!e) return null;
+  var dv = z.dv, p = e.off;
+  if(dv.getUint32(p, true) !== 0x04034b50) throw new Error("bad zip entry");
+  var start = p + 30 + dv.getUint16(p + 26, true) + dv.getUint16(p + 28, true);
+  return {method: e.method, raw: z.u8.subarray(start, start + e.size)};
+}
+function inflateRaw(raw){
+  var ds = new DecompressionStream("deflate-raw");
+  return new Response(new Blob([raw]).stream().pipeThrough(ds)).arrayBuffer();
+}
+async function unzipXml(buf){
+  var z = zipIndex(buf), names = Object.keys(z.entries), out = {}, i;
+  for(i = 0; i < names.length; i++){
+    var nm = names[i];
+    if(!/\.(xml|rels)$/i.test(nm)) continue;
+    var part = zipRaw(z, nm);
+    if(!part) continue;
+    var bytes = (part.method === 0) ? part.raw : new Uint8Array(await inflateRaw(part.raw));
+    out[nm] = new TextDecoder("utf-8").decode(bytes);
+  }
+  return out;
+}
+function xmlDoc(s){
+  return new DOMParser().parseFromString(s || "", "application/xml");
+}
+function sheetGrid(xml, shared){
+  var doc = xmlDoc(xml), rows = [], rowEls = doc.getElementsByTagName("row"), i, j;
+  for(i = 0; i < rowEls.length; i++){
+    var rEl = rowEls[i], rIdx = parseInt(rEl.getAttribute("r"), 10) - 1;
+    if(!(rIdx >= 0)) rIdx = rows.length;
+    var cells = [], cs = rEl.getElementsByTagName("c");
+    for(j = 0; j < cs.length; j++){
+      var c = cs[j], ref = c.getAttribute("r"), t = c.getAttribute("t");
+      var ci = ref ? colIndex(ref) : cells.length, val = "";
+      if(t === "inlineStr"){
+        var ts = c.getElementsByTagName("t");
+        val = ts.length ? ts[0].textContent : "";
+      } else {
+        var vEl = c.getElementsByTagName("v")[0];
+        if(vEl) val = (t === "s") ? (shared[parseInt(vEl.textContent, 10)] || "") : vEl.textContent;
+      }
+      cells[ci] = val;
+    }
+    rows[rIdx] = cells;
+  }
+  return rows;
+}
+var MONTH_WORDS = {jan:1, january:1, feb:2, february:2, mar:3, march:3, apr:4, april:4,
+  may:5, jun:6, june:6, jul:7, july:7, aug:8, august:8, sep:9, sept:9, september:9,
+  oct:10, october:10, nov:11, november:11, dec:12, december:12};
+function nameMonth(name){
+  var n = normLabel(name), year = null, m = null, i;
+  var y4 = n.match(/\b(20\d{2})\b/);
+  if(y4){ year = parseInt(y4[1], 10); n = n.replace(y4[1], " "); }
+  else {
+    var y2 = n.match(/\b(2[4-9])\b/);
+    if(y2){ year = 2000 + parseInt(y2[1], 10); n = n.replace(y2[1], " "); }
+  }
+  var words = n.split(/[^a-z]+/);
+  for(i = 0; i < words.length; i++){ if(MONTH_WORDS[words[i]]){ m = MONTH_WORDS[words[i]]; break; } }
+  if(!m) return null;
+  return {y: year, m: m};
+}
+/* one monthly sheet -> plan/actual per label (the table's Actual column is the authority) */
+function readMonthSheet(rows){
+  var plan = {}, actual = {}, planInc = {}, actInc = {}, saving = 0;
+  var section = null, colProj = 2, colAct = 3, r, c;
+  for(r = 0; r < rows.length; r++){
+    var row = rows[r] || [];
+    var label = normLabel(row[1]);
+    if(!label) continue;
+    if(label.indexOf("monthly income") === 0){ section = "income"; pick(row); continue; }
+    if(label.indexOf("monthly expense") === 0){ section = "expense"; pick(row); continue; }
+    if(label.indexOf("cash flow") === 0){ section = "cash"; continue; }
+    if(label.indexOf("expenses / day") === 0 || label.indexOf("note:") === 0){ section = null; continue; }
+    if(label === "total" || label === "total income" || label === "total expense") continue;
+    var proj = toNum(row[colProj]), act = toNum(row[colAct]);
+    if(section === "income"){ planInc[label] = proj; actInc[label] = act; }
+    else if(section === "expense"){
+      if(label === "savings"){ saving = act; continue; }
+      plan[label] = proj; actual[label] = act;
+    }
+  }
+  function pick(row){
+    for(var k = 0; k < row.length; k++){
+      var s = normLabel(row[k]);
+      if(s === "projected") colProj = k;
+      else if(s === "actual") colAct = k;
+    }
+  }
+  return {plan: plan, actual: actual, planInc: planInc, actInc: actInc, saving: saving};
+}
+function sumObj(o){
+  var s = 0;
+  Object.keys(o).forEach(function(k){ s += toNum(o[k]); });
+  return s;
+}
+/* workbook -> {"2025-01": {plan, actual, planInc, actInc, saving}, ...} */
+async function xlsxMonths(buf){
+  if(typeof DecompressionStream === "undefined") throw new Error("no inflate in this browser");
+  var files = await unzipXml(buf);
+  if(!files["xl/workbook.xml"]) throw new Error("no workbook");
+  var rels = {}, relEls = xmlDoc(files["xl/_rels/workbook.xml.rels"]).getElementsByTagName("Relationship"), i;
+  for(i = 0; i < relEls.length; i++) rels[relEls[i].getAttribute("Id")] = relEls[i].getAttribute("Target");
+  var shared = [], siEls = xmlDoc(files["xl/sharedStrings.xml"] || "").getElementsByTagName("si");
+  for(i = 0; i < siEls.length; i++){
+    var ts = siEls[i].getElementsByTagName("t"), txt = "";
+    for(var j = 0; j < ts.length; j++) txt += ts[j].textContent;
+    shared.push(txt);
+  }
+  var RID = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+  var sheets = [], sEls = xmlDoc(files["xl/workbook.xml"]).getElementsByTagName("sheet");
+  for(i = 0; i < sEls.length; i++){
+    var rid = sEls[i].getAttribute("r:id") || sEls[i].getAttributeNS(RID, "id");
+    var target = String(rels[rid] || "").replace(/^\/?xl\//, "").replace(/^\.\//, "");
+    sheets.push({name: sEls[i].getAttribute("name") || "", path: "xl/" + target});
+  }
+  /* month + year per sheet: the name wins, otherwise the sheet's place in the workbook decides */
+  var meta = sheets.map(function(s){ return {name: s.name, got: nameMonth(s.name)}; });
+  var idxs = [], k;
+  for(k = 0; k < meta.length; k++){ if(meta[k].got) idxs.push(k); }
+  if(!idxs.length) return {months: {}, skipped: sheets.map(function(s){ return s.name; })};
+  var years = {}, apos = -1;
+  for(k = 0; k < idxs.length; k++){ if(meta[idxs[k]].got.y){ apos = k; break; } }
+  if(apos < 0){ apos = idxs.length - 1; years[idxs[apos]] = new Date().getFullYear(); }
+  else years[idxs[apos]] = meta[idxs[apos]].got.y;
+  for(k = apos - 1; k >= 0; k--){
+    years[idxs[k]] = years[idxs[k + 1]] - (meta[idxs[k]].got.m > meta[idxs[k + 1]].got.m ? 1 : 0);
+  }
+  for(k = apos + 1; k < idxs.length; k++){
+    years[idxs[k]] = years[idxs[k - 1]] + (meta[idxs[k]].got.m < meta[idxs[k - 1]].got.m ? 1 : 0);
+  }
+  var months = {}, skipped = [];
+  for(k = 0; k < sheets.length; k++){
+    if(!meta[k].got || !years[k]){ skipped.push(sheets[k].name); continue; }
+    var xml = files[sheets[k].path];
+    if(!xml){ skipped.push(sheets[k].name); continue; }
+    var data = readMonthSheet(sheetGrid(xml, shared));
+    var hasPlan = sumObj(data.plan) || sumObj(data.planInc);
+    var hasActual = sumObj(data.actual) || sumObj(data.actInc) || data.saving;
+    if(!hasPlan && !hasActual){ skipped.push(sheets[k].name + " (empty)"); continue; }
+    var key = years[k] + "-" + (meta[k].got.m < 10 ? "0" : "") + meta[k].got.m;
+    if(months[key] && sumObj(data.actual) <= sumObj(months[key].actual)){ skipped.push(sheets[k].name + " (duplicate month)"); continue; }
+    months[key] = data;
+  }
+  return {months: months, skipped: skipped};
+}
+/* CSV: one month per file, the same table layout */
+function csvRows(text){
+  var rows = [], row = [], cell = "", q = false, i, ch;
+  text = String(text).replace(/^\ufeff/, "").replace(/\r\n?/g, "\n");
+  for(i = 0; i < text.length; i++){
+    ch = text.charAt(i);
+    if(q){
+      if(ch === '"'){ if(text.charAt(i + 1) === '"'){ cell += '"'; i++; } else q = false; }
+      else cell += ch;
+    } else if(ch === '"') q = true;
+    else if(ch === ","){ row.push(cell); cell = ""; }
+    else if(ch === "\n"){ row.push(cell); rows.push(row); row = []; cell = ""; }
+    else cell += ch;
+  }
+  row.push(cell);
+  if(row.length > 1 || row[0] !== "") rows.push(row);
+  return rows;
+}
+function csvMonths(text, fileName){
+  var rows = csvRows(text);
+  var name = String(fileName || "").replace(/\.[^.]+$/, "");
+  var got = nameMonth(name);
+  if(!got){
+    var head = normLabel((rows[2] || [])[1]) + " " + normLabel((rows[3] || [])[1]);
+    got = nameMonth(head);
+  }
+  if(!got) return {months: {}, skipped: ["no month in the file name"]};
+  var y = got.y, m = got.m, td = todayObj();
+  if(!y){
+    y = td.y;
+    if(m > td.m) y = y - 1;
+  }
+  var data = readMonthSheet(rows);
+  if(!sumObj(data.actual) && !sumObj(data.plan) && !data.saving) return {months: {}, skipped: ["no numbers found"]};
+  var key = y + "-" + (m < 10 ? "0" : "") + m;
+  var out = {};
+  out[key] = data;
+  return {months: out, skipped: []};
+}
+/* ===== XLSX PARSER END ===== */
+
+/* sheet label -> the app's own category id */
+function findCatByLabel(label){
+  var live = liveCats(), n = normLabel(label), i;
+  for(i = 0; i < live.length; i++){ if(normLabel(live[i].name) === n) return live[i].id; }
+  var SYN = {
+    "maintenance / repairs":"maintenance", "maintenance":"maintenance", "repairs":"maintenance",
+    "tuition & papers":"tuition", "tuition":"tuition", "papers":"tuition",
+    "transportation":"transport", "transport":"transport",
+    "personal care":"personal", "medical & pharmacy":"medical", "medical/pharmacy":"medical",
+    "w":"water", "water":"water", "g":"gas", "gas":"gas", "i":"internet", "internet":"internet",
+    "food":"food", "home":"home", "telephone":"telephone", "bills":"bills", "baby":"baby",
+    "leisure":"leisure", "charity":"charity", "giving":"charity", "gifts":"gifts",
+    "other":"other", "unexpected expenses":"other", "subscriptions":"subs", "subs":"subs"
+  };
+  var id = SYN[n];
+  if(id && catById(id)) return id;
+  if(n.length >= 4){
+    for(i = 0; i < live.length; i++){
+      var cn = normLabel(live[i].name);
+      if(cn.length >= 4 && (n.indexOf(cn) >= 0 || cn.indexOf(n) >= 0)) return live[i].id;
+    }
+  }
+  return catById("other") ? "other" : (live[0] && live[0].id);
+}
+function findSourceByLabel(label){
+  var live = liveSources(), n = normLabel(label), i;
+  for(i = 0; i < live.length; i++){ if(normLabel(live[i].name) === n) return live[i].id; }
+  if(n === "income 1") return "i1";
+  if(n === "income 2") return "i2";
+  if(n === "other income") return "iother";
+  return "imp-" + n.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+function srcNameFor(label){
+  var n = normLabel(label), out = String(label || "").trim();
+  if(!out) return "Income";
+  return out.charAt(0).toUpperCase() + out.slice(1);
+}
+function applyWorkbook(book){
+  var payload = {app: "family-budget", version: 3, exportedAt: new Date().toISOString(),
+    cats: DB.cats.map(function(c){ return {id:c.id, name:c.name, color:c.color, parent:c.parent || null, upd:c.upd || 0, del:c.del || 0}; }),
+    sources: DB.sources.map(function(s){ return {id:s.id, name:s.name, upd:s.upd || 0, del:s.del || 0}; }),
+    months: {}};
+  var haveSrc = {};
+  payload.sources.forEach(function(s){ haveSrc[s.id] = 1; });
+  var keys = Object.keys(book.months).sort(), entries = 0, fresh = 0, known = {}, notes = 0;
+  Object.keys(DB.months).forEach(function(k){
+    (DB.months[k].tx || []).forEach(function(x){ known[x.id] = 1; });
+  });
+  keys.forEach(function(k){
+    var src = book.months[k], y = parseInt(k.slice(0, 4), 10), m = parseInt(k.slice(5, 7), 10);
+    var lastDay = new Date(y, m, 0).getDate();
+    var date = k + "-" + (lastDay < 10 ? "0" : "") + lastDay;
+    var plan = {}, planIncome = {}, tx = [];
+    Object.keys(src.plan).forEach(function(lbl){
+      var cid = findCatByLabel(lbl);
+      if(!cid) return;
+      plan[cid] = (plan[cid] || 0) + toNum(src.plan[lbl]);
+      if(normLabel(catName(cid)) !== normLabel(lbl)) notes++;
+    });
+    Object.keys(src.actual).forEach(function(lbl){
+      var amt = Math.round(toNum(src.actual[lbl]) * 100) / 100;
+      if(!(amt > 0)) return;
+      var cid = findCatByLabel(lbl);
+      if(!cid) return;
+      var id = "imp-" + k + "-" + cid;
+      var clean = normLabel(catName(cid)) === normLabel(lbl);
+      if(known[id]){
+        var prev = null;
+        (DB.months[k] ? DB.months[k].tx : []).forEach(function(x){ if(x.id === id) prev = x; });
+        if(prev && num(prev.upd) > 0) return;      /* his own edit wins over a re-import */
+        if(prev) return;
+      }
+      tx.push({id: id, type: "expense", cat: cid, amount: amt, date: date,
+               note: clean ? "Imported from sheet" : ("Imported: " + String(lbl).slice(0, 40)),
+               upd: 0, del: 0});
+      entries++;
+      if(!known[id]) fresh++;
+    });
+    Object.keys(src.actInc).forEach(function(lbl){
+      var amt = Math.round(toNum(src.actInc[lbl]) * 100) / 100;
+      var sid = findSourceByLabel(lbl);
+      planIncome[sid] = toNum(src.planInc[lbl]);
+      if(!haveSrc[sid]){
+        haveSrc[sid] = 1;
+        payload.sources.push({id: sid, name: srcNameFor(lbl), upd: 0, del: 0});
+      }
+      if(!(amt > 0)) return;
+      var iid = "imp-" + k + "-" + sid;
+      if(known[iid]) return;
+      tx.push({id: iid, type: "income", cat: sid, amount: amt, date: date,
+               note: "Imported from sheet", upd: 0, del: 0});
+      entries++;
+      fresh++;
+    });
+    payload.months[k] = {plan: plan, planIncome: planIncome, planUpd: 0,
+      saving: Math.round(toNum(src.saving) * 100) / 100, savingUpd: 0, tx: tx};
+  });
+  if(!keys.length){ toast(t("toast.xlsxNone"), true); return; }
+  var inc = normalizeDB(payload);
+  var drop = unusedSeedSource(DB);
+  DB = mergeDB(DB, inc);
+  if(drop){
+    DB.sources = DB.sources.filter(function(s){ return s.id !== drop; });
+    Object.keys(DB.months).forEach(function(k){ delete DB.months[k].planIncome[drop]; });
+  }
+  applySeeds(DB);
+  var newest = keys[keys.length - 1];
+  cur = {y: parseInt(newest.slice(0, 4), 10), m: parseInt(newest.slice(5, 7), 10) - 1};
+  saveDB(); renderAll(); scheduleSync();
+  toast(t("toast.xlsxDone", {months: keys.length, entries: fresh}));
+}
+async function importExcel(file){
+  try {
+    var book = await xlsxMonths(await file.arrayBuffer());
+    if(!Object.keys(book.months).length){ toast(t("toast.xlsxNone"), true); return; }
+    if(!confirm(t("toast.importConfirm"))) return;
+    applyWorkbook(book);
+  } catch(e){
+    toast(t("toast.badExcel"), true);
+  }
+}
+function importCSV(file){
+  var reader = new FileReader();
+  reader.onload = function(){
+    var book = csvMonths(String(reader.result), file.name);
+    if(!Object.keys(book.months).length){ toast(t("toast.xlsxNone"), true); return; }
+    if(!confirm(t("toast.importConfirm"))) return;
+    applyWorkbook(book);
+  };
+  reader.onerror = function(){ toast(t("toast.readFail"), true); };
+  reader.readAsText(file);
+}
+function importAny(file){
+  var nm = String(file.name || "").toLowerCase();
+  if(/\.(xlsx|xlsm)$/.test(nm) || /sheet/.test(String(file.type || ""))) { importExcel(file); return; }
+  if(/\.csv$/.test(nm) || /csv/.test(String(file.type || ""))) { importCSV(file); return; }
+  if(/\.xls$/.test(nm) || /ms-excel/.test(String(file.type || ""))) { toast(t("toast.badExcel"), true); return; }
+  importJSON(file);
+}
 })();
 </script>
 </body>
