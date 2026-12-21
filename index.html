@@ -11,12 +11,14 @@
 <meta name="apple-mobile-web-app-title" content="Family Budget">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="preload" href="./fonts/cairo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <title>Family Budget</title>
 <script src="firebase-config.js"></script>
 <script>
 try {
-  var th = localStorage.getItem("family-budget-theme") || "auto";
+  var th = localStorage.getItem("family-budget-theme") || "light";
   var lg = localStorage.getItem("family-budget-lang") || "en";
   document.documentElement.setAttribute("data-theme", th);
   document.documentElement.setAttribute("lang", lg);
@@ -24,12 +26,23 @@ try {
 } catch(e){}
 </script>
 <style>
+@font-face{font-family:"Cairo";font-style:normal;font-weight:200 1000;font-display:swap;
+  src:url("./fonts/cairo-arabic.woff2") format("woff2");
+  unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;}
+@font-face{font-family:"Cairo";font-style:normal;font-weight:200 1000;font-display:swap;
+  src:url("./fonts/cairo-latin-ext.woff2") format("woff2");
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:"Cairo";font-style:normal;font-weight:200 1000;font-display:swap;
+  src:url("./fonts/cairo-latin.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+</style>
+<style>
 :root{
-  --bg:#eef2f8; --card:#ffffff; --card2:#f5f8fc; --line:#dde5f0;
-  --text:#0b1220; --muted:#5b6b85; --accent:#0b74d1; --accent-soft:#e0f0ff;
+  --bg:#f4f6fb; --card:#ffffff; --card2:#eef2f9; --line:#cbd5e6;
+  --text:#0a1020; --muted:#44536b; --accent:#1d4ed8; --accent-soft:#e3ebff;
   --on-accent:#ffffff;
-  --in:#0f9d58; --in-soft:#dcf5e6; --out:#d92d3f; --out-soft:#ffe4e7;
-  --warn:#b45309; --shadow:0 1px 2px rgba(11,18,32,.05),0 10px 28px rgba(11,18,32,.07);
+  --in:#067647; --in-soft:#e3f6ec; --out:#b42318; --out-soft:#fee4e2;
+  --warn:#b45309; --shadow:0 1px 2px rgba(10,16,32,.06),0 10px 26px rgba(10,16,32,.08);
   --nav-h:66px;
 }
 html[data-theme="dark"]{
@@ -282,6 +295,90 @@ table.budget td.p{padding:6px 2px}
 .planBtn:active{border-color:var(--accent);background:var(--accent-soft)}
 .tapHint{font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft);
   border-radius:9px;padding:7px 10px;margin:-4px 0 10px}
+
+
+/* ---- friendly, colourful light look (matches the references) ---- */
+.card,.stat,.hero,.saveCard{border-radius:22px}
+.card{padding:16px 16px 14px}
+.stat{border-radius:20px;padding:14px}
+.hero{border-radius:24px;padding:18px 18px 16px}
+.hero:before{background:radial-gradient(circle at 70% 20%, rgba(61,123,253,.18), rgba(61,123,253,0) 70%)}
+.hero .v{font-size:36px}
+.dot{width:10px;height:10px;border-radius:4px}
+.chip{border-radius:14px;background:var(--card);box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.chip .d{width:15px;height:15px;border-radius:5px}
+.chip.on{box-shadow:0 6px 16px rgba(61,123,253,.28)}
+.btn{border-radius:16px;box-shadow:0 8px 20px rgba(61,123,253,.22)}
+.btn.ghost{box-shadow:none}
+table.budget td .dot{width:15px;height:15px;border-radius:5px;margin-inline-end:8px}
+.planBtn{border-radius:14px;background:var(--card);box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.tapHint{background:var(--accent-soft);color:var(--accent);border-radius:14px;font-size:12.5px}
+.saveCard{border-inline-start-width:4px}
+.stat.wide .v,.stat .v{letter-spacing:-.6px}
+.rowline .nm{font-size:14.5px}
+
+
+/* banner: light amber on the light theme */
+.banner{background:#fff7e6;border:1px solid #ffd8a8;color:#8a5300;border-radius:16px}
+html[data-theme="dark"] .banner{background:#3a2a0a;border-color:#5a4210;color:#fbbf24}
+/* banner-light marker */
+
+
+/* ---- stronger contrast + one more size step ---- */
+body{font-size:17px}
+.card h2{font-size:17px;color:var(--text)}
+table.budget{font-size:15px;table-layout:fixed;width:100%}
+table.budget th{font-size:11.5px;padding:7px 2px;color:var(--muted);letter-spacing:.3px}
+table.budget td{padding:9px 2px;border-bottom:1px solid var(--line)}
+table.budget th:nth-child(1){width:41%}
+table.budget th:nth-child(2){width:21%}
+table.budget th:nth-child(3){width:20%}
+table.budget th:nth-child(4){width:18%}
+table.budget td.cat-en{padding-inline-end:4px}
+table.budget td.p{min-width:0;padding:6px 2px}
+table.budget td.a,table.budget td.v{font-size:15px}
+.planBtn{font-size:14.5px;padding:8px 5px;gap:2px;min-height:44px}
+.planBtn .pen{font-size:12px}
+.rowline .nm{font-size:16px}
+.rowline .dt{font-size:13.5px}
+.stat .k,.hero .k,.saveCard .k{font-size:13.5px;color:var(--muted)}
+.stat .note,.hint,.saveCard .note{font-size:13px;color:var(--muted)}
+.btn{font-size:16px;padding:16px}
+.chip{font-size:15px;padding:12px 14px}
+.seg button{font-size:15px;padding:12px}
+.quickAmts button{font-size:16px;padding:13px 6px}
+.hero .v{font-size:40px}
+.stat .v{font-size:24px}
+.saveCard .pot{font-size:26px}
+.monthbar .lbl{font-size:17px}
+nav.tabs button{font-size:11.5px}
+.kv{font-size:14px}
+.kv b{color:var(--text)}
+
+
+/* ---- category icon tiles ---- */
+.cico{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:10px;
+  flex:0 0 auto;margin-inline-end:9px}
+.cico svg{display:block}
+.cico.tbl{width:28px;height:28px;border-radius:9px;margin-inline-end:8px}
+.cico.chip-ic{width:24px;height:24px;border-radius:8px;margin-inline-end:4px}
+.cico.mgr{width:26px;height:26px;border-radius:9px;margin-inline-end:8px}
+.chip.on .cico{background:rgba(255,255,255,.22)!important;color:#fff!important}
+
+
+/* ---- Cairo, lighter weights ---- */
+body{font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:400;line-height:1.55;letter-spacing:0}
+h1,h2,h3,.card h2,.brand h1,.hero .v,.stat .v,.saveCard .pot,.amt{font-weight:600}
+.hero .v{font-size:38px;letter-spacing:-.5px}
+.rowline .nm,.kv,.saveCard .k,.hero .k,.stat .k,.stat .note,.hero .note,table.budget th,.chip,.seg button,.monthbar .lbl,.brand .sub,.dt,.hint{font-weight:500}
+table.budget td,.planBtn,.rowline .dt,.kv b{font-weight:400}
+table.budget td.cat-en{font-weight:500}
+.btn,.chip.on,.seg button.on{font-weight:600}
+.card h2{font-weight:600;letter-spacing:0}
+.brand h1{font-weight:600}
+.monthbar .lbl{font-weight:600}
+.planBtn .pv{font-weight:500}
+.quickAmts button{font-weight:500}
 
 /* ---- v2 additions ---- */
 .saveCard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px;box-shadow:var(--shadow);margin:10px 0;
@@ -671,6 +768,18 @@ button.link{background:transparent;border:0;color:var(--accent);font-size:12px;f
         <div class="hint" style="text-align:start" data-i18n="set.openingInvestHint">What you had already invested before using the app.</div>
       </div>
 
+      <div class="card" id="usersCard" style="display:none">
+        <h2 data-i18n="set.users">Users</h2>
+        <div id="usersList"></div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <input id="newEmailInput" type="email" inputmode="email" dir="ltr" placeholder="name@example.com"
+            data-i18n-ph="set.emailPh"
+            style="flex:1;min-width:0;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:11px 12px;font-weight:500">
+          <button type="button" class="btn" id="addEmailBtn" style="width:auto;margin-top:0;padding:11px 16px" data-i18n="set.addEmail">Add an email</button>
+        </div>
+        <div class="hint" style="text-align:start" data-i18n="set.usersHint">Only these emails can use the app.</div>
+      </div>
+
       <div class="card">
         <h2 data-i18n="set.alerts">Alerts</h2>
         <div class="kv"><span data-i18n="set.alertState">Notifications</span><b id="alertState">—</b></div>
@@ -783,6 +892,20 @@ button.link{background:transparent;border:0;color:var(--accent);font-size:12px;f
 
 <div class="toast" id="toast"></div>
 
+<div id="blockedGate" style="display:none;position:fixed;inset:0;z-index:120;background:var(--bg);
+  align-items:center;justify-content:center;padding:22px;text-align:center">
+  <div style="max-width:420px">
+    <div style="width:56px;height:56px;border-radius:18px;background:var(--out-soft);color:var(--out);
+      display:grid;place-items:center;margin:0 auto 14px">
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9"
+        stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 21.5 20H2.5L12 3z"/><path d="M12 9v5"/><path d="M12 17.2h.01"/></svg>
+    </div>
+    <h2 id="blockedTitle" style="font-size:19px;font-weight:600;margin:0 0 8px">This account is not allowed</h2>
+    <p id="blockedBody" style="font-size:14px;color:var(--muted);margin:0 0 18px">Ask the manager to add your email, then sign in again.</p>
+    <button type="button" class="btn ghost" id="blockedSignOut" style="margin-top:0">Sign out</button>
+  </div>
+</div>
+
 <script>
 (function(){
 'use strict';
@@ -795,6 +918,8 @@ button.link{background:transparent;border:0;color:var(--accent);font-size:12px;f
 var FIREBASE = (typeof window !== "undefined" && window.FIREBASE_CONFIG) ? window.FIREBASE_CONFIG
              : {apiKey: "", authDomain: "", projectId: "", appId: ""};
 var COLLECTION = "budgets";          /* document id = his uid */
+/* the one account that manages the allowlist — change it here and in firestore.rules */
+var MANAGER_EMAIL = "bedoahmed1999@gmail.com";
 var DB_KEY   = "family-budget-v1";
 var AUTH_KEY = "family-budget-auth";
 var LANG_KEY = "family-budget-lang";
@@ -864,6 +989,12 @@ var STR = {
     "set.look":"Appearance","set.auto":"Auto","set.dark":"Dark","set.light":"Light",
     "set.lang":"Language","set.langHint":"Switch the whole app between English and Arabic.",
     "set.savings":"Savings","set.opening":"Opening balance","set.openingHint":"What you had already put aside before using the app. Total saved = this plus every monthly saving.",
+    "set.users":"Users","set.usersHint":"Only these emails can use the app. Removing one keeps their data.",
+    "set.addEmail":"Add an email","set.emailPh":"name@example.com","set.noUsers":"No emails yet.",
+    "set.usersOnly":"Only the manager can change this list.","set.managerTag":"manager",
+    "blocked.title":"This account is not allowed","blocked.body":"Ask the manager to add your email, then sign in again.",
+    "blocked.signOut":"Sign out","blocked.manager":"You are the manager. Add your email to the list to continue.",
+    "toast.emailAdded":"{email} can now use the app","toast.emailRemoved":"{email} was removed","toast.badEmail":"That does not look like an email",
     "set.alerts":"Alerts","set.alertState":"Notifications","set.alertsOn":"Alerts are on",
     "set.alertsOff":"Turn on alerts","set.alertsTest":"Send a test notification","set.alertsBlocked":"Notifications are blocked",
     "set.alertsHint":"Add the app to your Home Screen first, then tap Turn on alerts and allow notifications. iPhone: alerts only work from the Home Screen app on iOS 16.4 or later.",
@@ -968,6 +1099,12 @@ var STR = {
     "set.look":"المظهر","set.auto":"تلقائي","set.dark":"غامق","set.light":"فاتح",
     "set.lang":"اللغة","set.langHint":"بدّل التطبيق كله بين الإنجليزي والعربي.",
     "set.savings":"التوفير","set.opening":"رصيد البداية","set.openingHint":"اللي كنت مجمّعه قبل ما تستخدم التطبيق. إجمالي التوفير = ده + كل توفير شهري.",
+    "set.users":"المستخدمون","set.usersHint":"الإيميلات دي بس هي اللي تقدر تستخدم التطبيق. لو شلت واحد بياناته بتفضل زي ما هي.",
+    "set.addEmail":"ضيف إيميل","set.emailPh":"name@example.com","set.noUsers":"مفيش إيميلات لسه.",
+    "set.usersOnly":"المدير بس اللي يعدّل القايمة دي.","set.managerTag":"مدير",
+    "blocked.title":"الحساب ده مش مسموح له","blocked.body":"اطلب من المدير يضيف إيميلك، وبعدين سجّل دخول تاني.",
+    "blocked.signOut":"تسجيل الخروج","blocked.manager":"إنت المدير. ضيف إيميلك للقايمة عشان تكمل.",
+    "toast.emailAdded":"{email} بقى مسموح له","toast.emailRemoved":"اتشال {email}","toast.badEmail":"ده مش إيميل صحيح",
     "set.alerts":"التنبيهات","set.alertState":"الإشعارات","set.alertsOn":"التنبيهات شغالة",
     "set.alertsOff":"شغّل التنبيهات","set.alertsTest":"ابعت إشعار تجريبي","set.alertsBlocked":"الإشعارات مقفولة",
     "set.alertsHint":"ضيف التطبيق على الشاشة الرئيسية الأول، بعد كده دوس شغّل التنبيهات ووافق على الإشعارات. على الآيفون التنبيهات بتشتغل من التطبيق اللي على الشاشة الرئيسية بس، iOS 16.4 أو أحدث.",
@@ -1041,8 +1178,8 @@ function monthName(m){ return (MONTHS[LANG] || MONTHS.en)[m]; }
 function monthShort(m){ return (MONTHS_SHORT[LANG] || MONTHS_SHORT.en)[m]; }
 
 /* ================= data constants ================= */
-var PALETTE = ["#ef4444","#f97316","#eab308","#84cc16","#22c55e","#14b8a6","#06b6d4",
-  "#3b82f6","#6366f1","#8b5cf6","#a855f7","#ec4899","#f43f5e","#0ea5e9","#d946ef","#64748b"];
+var PALETTE = ["#dc2626","#c2410c","#854d0e","#3f6212","#15803d","#0f766e","#0e7490",
+  "#1d4ed8","#4338ca","#6d28d9","#7e22ce","#be185d","#be123c","#0369a1","#a21caf","#475569"];
 /* his categories, minus Savings which is now its own line */
 var SEED_CATS = [
   {id:"food",        name:"Food"},
@@ -1455,6 +1592,7 @@ function loadDB(){
   } catch(e){ var d = normalizeDB(null); applySeeds(d); return d; }
 }
 function saveDB(){
+  if(typeof BLOCKED !== "undefined" && BLOCKED) return;   /* a refused account writes nothing */
   try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); }
   catch(e){ toast(t("toast.saveFail"), true); }
 }
@@ -1496,6 +1634,53 @@ function catAncestors(){
   return out;
 }
 function liveSources(){ return DB.sources.filter(function(s){ return !s.del; }); }
+
+/* ================= category icons (inline SVG, offline) ================= */
+var ICONS = {
+  food:        '<path d="M6 8h12l-1.2 12.5H7.2L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
+  groceries:   '<path d="M4 9h16l-1.6 10.5H5.6L4 9z"/><path d="M8.5 9 12 3.5 15.5 9"/>',
+  eatingout:   '<path d="M8 3v7a2 2 0 0 0 4 0V3"/><path d="M10 10v11"/><path d="M16.5 3c2 2.2 2 5.3 0 7.5V21"/>',
+  transport:   '<rect x="4" y="4" width="16" height="13" rx="2.5"/><path d="M4 12h16"/><path d="M7.5 20v-3"/><path d="M16.5 20v-3"/><path d="M7.5 7.5h2"/><path d="M14.5 7.5h2"/>',
+  publictransport: '<rect x="4" y="4" width="16" height="13" rx="2.5"/><path d="M4 12h16"/><path d="M7.5 20v-3"/><path d="M16.5 20v-3"/><path d="M7.5 7.5h2"/><path d="M14.5 7.5h2"/>',
+  fuel:        '<path d="M5 21V5.5A1.5 1.5 0 0 1 6.5 4h5A1.5 1.5 0 0 1 13 5.5V21"/><path d="M4 21h10"/><path d="M13 9h3.5a1.5 1.5 0 0 1 1.5 1.5V16a1.8 1.8 0 0 0 3.6 0V9l-2.4-3.2"/><path d="M7 8h4"/>',
+  home:        '<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-5h5v5"/>',
+  bills:       '<path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.4 10.9V16h6.8v-2.1A6 6 0 0 0 12 3z"/>',
+  elec:        '<path d="M13 2 4.5 14H11l-1 8 8.5-12H12l1-8z"/>',
+  water:       '<path d="M12 3s6 6.4 6 10.4A6 6 0 0 1 6 13.4C6 9.4 12 3 12 3z"/>',
+  gas:         '<path d="M12 3c3.2 4 5 6.2 5 9.2a5 5 0 0 1-10 0C7 9.2 8.8 7 12 3z"/><path d="M12 17.5a2.5 2.5 0 0 1-2.5-2.5"/>',
+  internet:    '<path d="M3.5 9a13 13 0 0 1 17 0"/><path d="M6.5 12.5a9 9 0 0 1 11 0"/><path d="M9.5 16a4.6 4.6 0 0 1 5 0"/><path d="M12 19.5h.01"/>',
+  telephone:   '<rect x="7" y="2.5" width="10" height="19" rx="3"/><path d="M10.5 19h3"/>',
+  landline:    '<path d="M6 3h3l2 5-2.2 1.2a11.5 11.5 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2.2 2A17.5 17.5 0 0 1 4 5.2 2 2 0 0 1 6 3z"/>',
+  tuition:     '<path d="M3 9l9-4 9 4-9 4-9-4z"/><path d="M7 11v4.5c0 1.4 2.2 2.8 5 2.8s5-1.4 5-2.8V11"/>',
+  baby:        '<path d="M10 2.5h4v3l1 2V20a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V7.5l1-2v-3z"/><path d="M10 11.5h4"/><path d="M10 15.5h4"/>',
+  medical:     '<rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M9.5 9.5 14.5 14.5"/>',
+  personal:    '<path d="M12 20.5s-7-4.4-7-9a4 4 0 0 1 7-2.5 4 4 0 0 1 7 2.5c0 4.6-7 9-7 9z"/>',
+  leisure:     '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7.5 5v14"/><path d="M16.5 5v14"/><path d="M3 9.5h4.5"/><path d="M3 14.5h4.5"/><path d="M16.5 9.5H21"/><path d="M16.5 14.5H21"/>',
+  gifts:       '<rect x="3" y="8.5" width="18" height="4" rx="1"/><path d="M4.5 12.5V20h15v-7.5"/><path d="M12 8.5V20"/><path d="M12 8.5S9.5 3.5 7.3 5.2 12 8.5 12 8.5z"/><path d="M12 8.5s2.5-5 4.7-3.3S12 8.5 12 8.5z"/>',
+  charity:     '<path d="M12 20.5s-7-4.4-7-9a4 4 0 0 1 7-2.5 4 4 0 0 1 7 2.5c0 4.6-7 9-7 9z"/><path d="M9 11.5h2l1 2 1-4 1 2h2"/>',
+  other:       '<path d="M12 3 21.5 20H2.5L12 3z"/><path d="M12 9v5"/><path d="M12 17.2h.01"/>',
+  subs:        '<path d="M4 9h13l-3.2-3.2"/><path d="M20 15H7l3.2 3.2"/>',
+  maintenance: '<path d="M14.5 3.2a5.2 5.2 0 0 0-4 8.7L4 18.4 5.6 20l6.5-6.5a5.2 5.2 0 0 0 6.7-6.6l-2.6 2.6-2.7-.7-.7-2.7 2.7-2.6a5.2 5.2 0 0 0-1 -.3z"/>',
+  family:      '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17.5" cy="9" r="2.4"/><path d="M15 20a5.5 5.5 0 0 1 6-4.9"/>',
+  health:      '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M12 8v8"/><path d="M8 12h8"/>',
+  pleasure:    '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.6 4.6 0 0 0 7 0"/><path d="M9 9.5h.01"/><path d="M15 9.5h.01"/>',
+  giving:      '<path d="M12 20.5s-7-4.4-7-9a4 4 0 0 1 7-2.5 4 4 0 0 1 7 2.5c0 4.6-7 9-7 9z"/>',
+  hb:          '<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-5h5v5"/>',
+  source:      '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.5h18"/><path d="M16.5 15h2"/>',
+  tag:         '<path d="M4 12.5V4.5h8L20 12.5 12.5 20 4 12.5z"/><path d="M8 8h.01"/>'
+};
+function iconFor(id){ return ICONS[id] || ICONS.tag; }
+function tint(hex){
+  hex = String(hex || "#475569");
+  if(hex.indexOf("var(") === 0) return "var(--accent-soft)";
+  return hex.length === 7 ? hex + "1f" : "rgba(71,85,105,.12)";
+}
+function catIcon(id, color, size, cls){
+  var s = size || 20;
+  return '<span class="cico'+(cls ? " " + cls : "")+'" style="background:'+tint(color)+';color:'+esc(color)+'">'+
+    '<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" stroke-width="1.9" '+
+    'stroke-linecap="round" stroke-linejoin="round">'+iconFor(id)+'</svg></span>';
+}
 function catName(id){ var c = catById(id); return c ? c.name : id; }
 function catColor(id){ var c = catById(id); return c ? c.color : "#64748b"; }
 function srcName(id){ var s = srcById(id); return s ? s.name : id; }
@@ -1983,11 +2168,11 @@ function applyLang(v){
   setSyncStatus(SYNC.status);
 }
 function applyTheme(v){
-  if(["auto","dark","light"].indexOf(v) < 0) v = "auto";
+  if(["auto","dark","light"].indexOf(v) < 0) v = "light";
   document.documentElement.setAttribute("data-theme", v);
   try { localStorage.setItem(THEME_KEY, v); } catch(e){}
   var meta = document.querySelector('meta[name="theme-color"]');
-  if(meta) meta.setAttribute("content", v === "light" ? "#eef2f8" : "#080d18");
+  if(meta) meta.setAttribute("content", v === "dark" ? "#080d18" : (v === "auto" ? "#f5f7fb" : "#f5f7fb"));
   Array.prototype.forEach.call(document.querySelectorAll("#themeSeg button"), function(b){
     b.classList.toggle("on", b.getAttribute("data-theme-set") === v);
   });
@@ -2086,6 +2271,76 @@ function ensureToken(){
 }
 
 /* ================= firestore sync (REST) ================= */
+var BLOCKED = false;
+function isManager(){
+  return !!(AUTH.email && MANAGER_EMAIL && String(MANAGER_EMAIL).indexOf("PLACEHOLDER") < 0 &&
+            String(AUTH.email).toLowerCase() === String(MANAGER_EMAIL).toLowerCase());
+}
+function allowUrl(email){
+  return API.firestore + "projects/" + FIREBASE.projectId + "/databases/(default)/documents/allowed/" +
+    encodeURIComponent(String(email || "").toLowerCase());
+}
+function listAllowed(){
+  return fetch(API.firestore + "projects/" + FIREBASE.projectId + "/databases/(default)/documents/allowed?pageSize=200",
+    { headers: { "Authorization": "Bearer " + AUTH.idToken } })
+    .then(function(res){ if(!res.ok) throw new Error("LIST_" + res.status); return res.json(); })
+    .then(function(d){
+      return (d.documents || []).map(function(doc){
+        var f = doc.fields || {};
+        var em = (f.email && f.email.stringValue) || doc.name.split("/").pop();
+        return String(em).toLowerCase();
+      }).sort();
+    });
+}
+function addAllowed(email){
+  email = String(email || "").toLowerCase().trim();
+  if(email.indexOf("@") < 1 || email.indexOf(".") < 0) return Promise.reject(new Error("BAD_EMAIL"));
+  return fetch(API.firestore + "projects/" + FIREBASE.projectId + "/databases/(default)/documents/allowed?documentId=" +
+      encodeURIComponent(email), {
+    method: "POST",
+    headers: { "Authorization": "Bearer " + AUTH.idToken, "Content-Type": "application/json" },
+    body: JSON.stringify({ fields: { email: { stringValue: email }, addedAt: { integerValue: String(nowMs()) } } })
+  }).then(function(res){
+    if(!res.ok && res.status !== 409) throw new Error("ADD_" + res.status);
+    return email;
+  });
+}
+function removeAllowed(email){
+  return fetch(allowUrl(email), { method: "DELETE", headers: { "Authorization": "Bearer " + AUTH.idToken } })
+    .then(function(res){ if(!res.ok && res.status !== 404) throw new Error("DEL_" + res.status); return email; });
+}
+function showBlocked(on){
+  BLOCKED = !!on;
+  var g = $("blockedGate");
+  if(g) g.style.display = on ? "flex" : "none";
+  if(on){
+    var t = $("blockedTitle"), b = $("blockedBody");
+    if(t) t.textContent = t("blocked.title");
+    if(b) b.textContent = isManager() ? t("blocked.manager") : t("blocked.body");
+    var so = $("blockedSignOut");
+    if(so) so.textContent = t("blocked.signOut");
+  }
+}
+/* before any read or write: is this account on the allowlist? */
+function ensureAllowed(){
+  if(!isConfigured() || !AUTH.uid) return Promise.resolve(true);
+  var email = String(AUTH.email || "").toLowerCase();
+  if(!email) return Promise.resolve(false);
+  return fetch(allowUrl(email), { headers: { "Authorization": "Bearer " + AUTH.idToken } })
+    .then(function(res){
+      if(res.ok){ showBlocked(false); return true; }
+      if(res.status === 404){
+        if(isManager()){
+          return addAllowed(email).then(function(){ showBlocked(false); return true; })
+            .catch(function(){ showBlocked(true); return false; });
+        }
+        showBlocked(true);
+        return false;
+      }
+      return true;   /* a network or permission wobble must not lock him out */
+    })
+    .catch(function(){ return true; });
+}
 function docPath(){
   return "projects/" + FIREBASE.projectId + "/databases/(default)/documents/" + COLLECTION + "/" + AUTH.uid;
 }
@@ -2133,6 +2388,7 @@ function syncNow(){
   busySync = true;
   setSyncStatus("busy");
   return ensureToken()
+    .then(function(tok){ return ensureAllowed().then(function(ok){ if(!ok) throw new Error("NOT_ALLOWED"); return tok; }); })
     .then(fbPull)
     .then(function(remote){
       var merged = remote ? mergeDB(DB, remote) : DB;
@@ -2152,6 +2408,11 @@ function syncNow(){
     })
     .catch(function(err){
       var m = String((err && err.message) || err);
+      if(m === "NOT_ALLOWED"){
+        setSyncStatus("error");
+        busySync = false;
+        return false;
+      }
       if(m === "PERMISSION_DENIED" || m === "NO_TOKEN" || m === "NO_REFRESH_TOKEN" ||
          /TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_NOT_FOUND|CREDENTIAL_TOO_OLD/.test(m)){
         setSyncStatus("error");
@@ -2211,6 +2472,7 @@ function renderAll(){
   renderStats();
   renderSyncInfo();
   renderSettings();
+  if(typeof renderUsers === "function") renderUsers();
 }
 function renderHeader(){
   $("monthLabel").textContent = fmtMonth(cur.m, cur.y);
@@ -2301,7 +2563,7 @@ function renderHome(){
       var isInc = x.type === "income";
       var nm = isInc ? srcName(x.cat) : catName(x.cat);
       return '<div class="rowline">'+
-        '<span class="dot" style="background:'+(isInc?"var(--in)":catColor(x.cat))+'"></span>'+
+        catIcon(isInc ? "source" : x.cat, isInc ? "#067647" : catColor(x.cat), 20)+
         '<div style="min-width:0;flex:1">'+
           '<div class="nm cat-en">'+esc(nm)+(isInc?' <span class="incomeTag">'+esc(t("home.incomeTag"))+'</span>':'')+'</div>'+
           '<div class="dt">'+esc(fmtDate(x.date))+(x.note ? ' · '+esc(x.note) : '')+
@@ -2322,7 +2584,7 @@ function renderHome(){
 
 function chipHTML(id, name, color, on){
   return '<button class="chip'+(on?" on":"")+'" data-cat="'+esc(id)+'">'+
-    '<span class="d" style="background:'+esc(color)+'"></span>'+
+    catIcon(id, color, 18, "chip-ic")+
     '<span class="cat-en">'+esc(name)+'</span></button>';
 }
 function renderAdd(){
@@ -2403,8 +2665,8 @@ function renderBudget(){
       (hasKids ? '<span class="ptot">'+esc(t("budget.totalShort", {x: fmt(planTotal)}))+'</span>' : '');
     var cls = depth === 1 ? ' class="kid"' : (depth === 2 ? ' class="kid2"' : '');
     return '<tr'+cls+'>'+
-      '<td class="cat-en" style="font-weight:'+(depth?500:700)+'">'+
-        '<span class="dot" style="background:'+esc(c.color || "#64748b")+'"></span>'+esc(c.name)+'</td>'+
+      '<td class="cat-en" style="font-weight:'+(depth?500:600)+'">'+
+        catIcon(c.id, c.color || "#64748b", 22, "tbl")+esc(c.name)+'</td>'+
       '<td class="p" data-rollup="'+planTotal+'">'+planCell+'</td>'+
       '<td class="a">'+fmt(act)+'</td>'+
       '<td class="v '+(diff<0?"neg":(diff>0?"pos":""))+'">'+(diff===0?"0":(diff>0?"+":"")+fmt(diff))+'</td>'+
@@ -2463,7 +2725,7 @@ function iconBtn(kind, attrName, attrVal, label, cls){
 function managerRow(item, color, kind, canAddChild, isChild, depth){
   var pad = (depth === 2) ? ' style="padding-inline-start:34px"' : '';
   return '<div class="rowline'+(isChild?" kidrow":"")+'"'+pad+'>'+
-    (color ? '<span style="width:9px;height:9px;border-radius:99px;background:'+esc(color)+';flex:0 0 auto"></span>' : '')+
+    (color ? catIcon(item.id, color, 18, "mgr") : '')+
     '<input type="text" maxlength="28" dir="auto" value="'+esc(item.name)+'" data-rename-'+kind+'="'+esc(item.id)+'" '+
       'style="flex:1;min-width:0;border:1px solid transparent;background:transparent;border-radius:8px;padding:6px 8px;font-weight:600;unicode-bidi:plaintext;text-align:start">'+
     (kind === "cat" && canAddChild ? iconBtn("plus", "data-add-child", item.id, t("cats.addChild"), "accent") : '')+
@@ -3301,6 +3563,30 @@ function enableAlerts(){
     }
   });
 }
+function renderUsers(){
+  var card = $("usersCard");
+  if(!card) return;
+  var show = isConfigured() && AUTH.uid && isManager();
+  card.style.display = show ? "block" : "none";
+  if(!show) return;
+  var box = $("usersList");
+  if(box) box.innerHTML = '<div class="empty">…</div>';
+  listAllowed().then(function(list){
+    if(!box) return;
+    if(!list.length){ box.innerHTML = '<div class="empty">'+esc(t("set.noUsers"))+'</div>'; return; }
+    box.innerHTML = list.map(function(em){
+      var isBoss = (em === String(MANAGER_EMAIL).toLowerCase());
+      return '<div class="rowline">'+
+        '<div class="nm" style="direction:ltr;flex:1;min-width:0">'+esc(em)+
+          (isBoss ? ' <span class="incomeTag">'+esc(t("set.managerTag"))+'</span>' : '')+'</div>'+
+        (isBoss ? '' :
+        '<button type="button" class="ibtn danger" data-del-email="'+esc(em)+'" aria-label="'+esc(t("act.delete"))+'">'+
+          '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+
+          '<path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/></svg></button>')+
+      '</div>';
+    }).join("");
+  }).catch(function(){ if(box) box.innerHTML = '<div class="empty">—</div>'; });
+}
 function setInvest(v){
   var mm = getMonth(cur.y, cur.m, true);
   mm.invest = Math.max(0, num(v));
@@ -3740,6 +4026,17 @@ function bind(){
       function(v){ setOpeningInvest(v); });
   };
   if($("restoreFlatBtn")) $("restoreFlatBtn").onclick = restoreFlatCats;
+  if($("blockedSignOut")) $("blockedSignOut").onclick = function(){ showBlocked(false); signOut(); };
+  if($("addEmailBtn")) $("addEmailBtn").onclick = function(){
+    var inp = $("newEmailInput");
+    var em = inp ? String(inp.value || "").trim().toLowerCase() : "";
+    if(!em || em.indexOf("@") < 1){ toast(t("toast.badEmail"), true); return; }
+    addAllowed(em).then(function(e){
+      if(inp) inp.value = "";
+      toast(t("toast.emailAdded", {email: e}));
+      renderUsers();
+    }).catch(function(){ toast(t("toast.badEmail"), true); });
+  };
   if($("meNameInput")) $("meNameInput").onchange = function(){ setMyName(this.value); };
   if($("alertBtn")) $("alertBtn").onclick = enableAlerts;
   if($("reportTimeInput")) $("reportTimeInput").onchange = function(){
@@ -3786,6 +4083,13 @@ function bind(){
     if(el){ mergeCategory(el.getAttribute("data-merge-cat")); return; }
     el = e.target.closest ? e.target.closest("[data-del-cat]") : null;
     if(el){ deleteCategory(el.getAttribute("data-del-cat")); return; }
+    el = e.target.closest ? e.target.closest("[data-del-email]") : null;
+    if(el){
+      var em = el.getAttribute("data-del-email");
+      removeAllowed(em).then(function(e){ toast(t("toast.emailRemoved", {email: e})); renderUsers(); })
+        .catch(function(){ toast(t("toast.badEmail"), true); });
+      return;
+    }
     el = e.target.closest ? e.target.closest("[data-del-src]") : null;
     if(el){ deleteSource(el.getAttribute("data-del-src")); return; }
     el = e.target.closest ? e.target.closest("[data-gomonth-key]") : null;

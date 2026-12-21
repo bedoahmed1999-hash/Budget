@@ -1,6 +1,7 @@
 /* ميزانية البيت — service worker */
-var CACHE = "family-budget-v4";
-var ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
+var CACHE = "family-budget-v8";
+var ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png",
+              "./fonts/cairo-latin.woff2", "./fonts/cairo-arabic.woff2", "./fonts/cairo-latin-ext.woff2"];
 
 self.addEventListener("install", function(e){
   e.waitUntil(
