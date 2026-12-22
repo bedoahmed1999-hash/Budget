@@ -35,8 +35,13 @@ service cloud.firestore {
 
     // the allowlist: any signed-in account may read it (the app checks itself),
     // only the manager may add or remove an email
+    // Only accounts already on the list (and the manager) may see who else is on it.
+    // NEXT STEP, not in this file yet: once every account has verified its email,
+    // add `request.auth.token.email_verified == true` to signedIn() so a token that
+    // merely claims an address cannot act as that person. Ship it after the
+    // verification flow in the app has been used, or it locks everyone out.
     match /allowed/{email} {
-      allow read: if signedIn();
+      allow read: if signedIn() && (isAllowed() || myEmail() == managerEmail().lower());
       allow create, update: if signedIn() && myEmail() == managerEmail().lower();
       allow delete: if signedIn() && myEmail() == managerEmail().lower() && email.lower() != managerEmail().lower();
     }
