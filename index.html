@@ -1642,6 +1642,8 @@ var addCat = "food";
 var showAllRecent = false;
 var syncTimer = null;
 var busySync = false;
+var syncAgain = false;            /* something changed while a sync was running */
+var SYNC_EVERY = 15 * 60 * 1000;
 
 /* ================= helpers ================= */
 function $(id){ return document.getElementById(id); }
@@ -3229,6 +3231,7 @@ function removeAllowed(email){
 }
 function showBlocked(on){
   BLOCKED = !!on;
+  if(on) setMember(false);
   var g = $("blockedGate");
   if(g) g.style.display = on ? "flex" : "none";
   if(on){
@@ -3248,6 +3251,7 @@ function ensureAllowed(){
     .then(function(res){
       if(res.ok){
         showBlocked(false);
+        setMember(true);
         return claimAllowedUid().then(function(){ return true; });
       }
       if(res.status === 403){
@@ -3257,7 +3261,7 @@ function ensureAllowed(){
       }
       if(res.status === 404){
         if(isManager()){
-          return addAllowed(email).then(function(){ showBlocked(false); return true; })
+          return addAllowed(email).then(function(){ showBlocked(false); setMember(true); return true; })
             .catch(function(){ showBlocked(true); return false; });
         }
         showBlocked(true);
@@ -3298,6 +3302,7 @@ function cloudEntries(db){
 }
 function fbPullEntries(){
   var out = [], token = "", guard = 0;
+  PUSHED = {};   /* rebuilt from what the cloud holds right now */
   function page(){
     if(guard++ > 20) return Promise.resolve(out);
     var u = entriesUrl() + "?pageSize=300" + (token ? "&pageToken=" + encodeURIComponent(token) : "");
@@ -3314,7 +3319,7 @@ function fbPullEntries(){
           if(!raw) return;
           try {
             var e = JSON.parse(raw);
-            if(e && e.id) out.push(e);
+            if(e && e.id){ out.push(e); PUSHED[e.id] = num(e.upd); }
           } catch(err){}
         });
         token = d.nextPageToken || "";
@@ -3458,15 +3463,13 @@ function fbPush(db){
     return true;
   });
 }
-/* a phone that has just written may be missing what another phone wrote at the
-   same moment, so one more pull follows a few seconds later */
-var catchupTimer = 0;
 function syncNow(){
   if(!isConfigured()){ setSyncStatus("local"); return Promise.resolve(false); }
   if(!AUTH.uid){ setSyncStatus("signedout"); return Promise.resolve(false); }
   if(!navigator.onLine){ setSyncStatus("off"); return Promise.resolve(false); }
-  if(busySync) return Promise.resolve(false);
+  if(busySync){ syncAgain = true; return Promise.resolve(false); }
   busySync = true;
+  syncAgain = false;
   setSyncStatus("busy");
   return ensureToken()
     .then(function(tok){
@@ -3486,13 +3489,7 @@ function syncNow(){
       DB = merged;
       saveDB();
       /* each entry first, on its own, then the settings document */
-      return fbPushEntries(merged).then(function(wrote){
-        if(wrote > 0){
-          clearTimeout(catchupTimer);
-          catchupTimer = setTimeout(function(){
-            if(AUTH.uid && navigator.onLine && !busySync) syncNow();
-          }, 3000);
-        }
+      return fbPushEntries(merged).then(function(){
         if(!remote || FROM_LEGACY || !sameDB(merged, remote)){ FROM_LEGACY = false; return fbPush(merged); }
         return true;
       });
@@ -3501,6 +3498,7 @@ function syncNow(){
       SYNC.lastAt = nowMs();
       SYNC.msg = "";
       setSyncStatus("ok");
+      try { checkDailyReport(); checkDailyReminders(); } catch(e){}
       var ae = document.activeElement;
       var typing = ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA");
       if(!typing) renderAll();
@@ -3531,7 +3529,7 @@ function syncNow(){
       }
       return false;
     })
-    .then(function(v){ busySync = false; return v; });
+    .then(function(v){ busySync = false; if(v && syncAgain) scheduleSync(); return v; });
 }
 function scheduleSync(){
   clearTimeout(syncTimer);
@@ -4256,7 +4254,7 @@ function periodStats(period){
   var keys = periodKeys(period);
   var spendKeys = keysWithSpend(keys);
   var out = {keys:keys, spendKeys:spendKeys, n:spendKeys.length,
-             income:0, expense:0, saving:0, invest:0, byCat:{}, months:[]};
+             income:0, expense:0, saving:0, invest:0, inst:0, byCat:{}, months:[]};
   DB.cats.forEach(function(c){ out.byCat[c.id] = 0; });
   keys.forEach(function(k){
     var y = parseInt(k.slice(0,4),10), m = parseInt(k.slice(5,7),10) - 1;
@@ -4265,9 +4263,11 @@ function periodStats(period){
     out.expense += tot.expense;
     out.saving += tot.saving;
     out.invest += tot.invest;
+    var inst = committedFor(y, m).monthly;
+    out.inst += inst;
     DB.cats.forEach(function(c){ out.byCat[c.id] += tot.byCat[c.id] || 0; });
     out.months.push({key:k, y:y, m:m, income:tot.income, expense:tot.expense,
-                     saving:tot.saving, invest:tot.invest});
+                     saving:tot.saving, invest:tot.invest, inst:inst});
   });
   return out;
 }
@@ -4311,13 +4311,13 @@ function renderStats(){
   });
 
   var st = periodStats(statPeriod);
-  var net = st.income - st.expense - st.saving - st.invest;
+  var net = st.income - st.expense - st.saving - st.invest - st.inst;
   var yNet = $("yNet");
   yNet.textContent = fmt(net);
   yNet.className = "v " + (net < 0 ? "neg" : "pos");
   $("yNetNote").textContent = (LANG === "ar")
-    ? ("دخل " + fmt(st.income) + " − مصروف " + fmt(st.expense) + " − توفير " + fmt(st.saving) + " − استثمار " + fmt(st.invest))
-    : ("Income " + fmt(st.income) + " − expense " + fmt(st.expense) + " − saving " + fmt(st.saving) + " − investment " + fmt(st.invest));
+    ? ("دخل " + fmt(st.income) + " − مصروف " + fmt(st.expense) + " − توفير " + fmt(st.saving) + " − استثمار " + fmt(st.invest) + " − أقساط " + fmt(st.inst))
+    : ("Income " + fmt(st.income) + " − expense " + fmt(st.expense) + " − saving " + fmt(st.saving) + " − investment " + fmt(st.invest) + " − installments " + fmt(st.inst));
   $("yIncome").textContent = fmt(st.income);
   $("yIncomeNote").textContent = t("stats.overMonths", {n: st.keys.length});
   $("yExpense").textContent = fmt(st.expense);
@@ -4428,7 +4428,7 @@ function renderMonthList(st){
     return;
   }
   box.innerHTML = st.months.map(function(mo){
-    var n = mo.income - mo.expense - mo.saving - mo.invest;
+    var n = mo.income - mo.expense - mo.saving - mo.invest - mo.inst;
     var empty = (mo.income === 0 && mo.expense === 0);
     var label = (statPeriod === "all") ? (monthShort(mo.m) + " " + mo.y) : monthName(mo.m);
     return '<div class="rowline" data-gomonth-key="'+mo.key+'" style="cursor:pointer">'+
@@ -5467,6 +5467,22 @@ function setPlanInvest(v){
 function notifReady(){
   return typeof Notification !== "undefined" && Notification.permission === "granted";
 }
+var MEMBER_KEY = "family-budget-member";   /* uid the cloud has confirmed as registered */
+function isMember(){
+  if(!isConfigured()) return true;
+  try { return !!AUTH.uid && !BLOCKED && localStorage.getItem(MEMBER_KEY) === AUTH.uid; } catch(e){ return false; }
+}
+function setMember(ok){
+  try { if(ok) localStorage.setItem(MEMBER_KEY, AUTH.uid); else localStorage.removeItem(MEMBER_KEY); } catch(e){}
+}
+/* each phone remembers its own notices, so one phone never silences the other */
+function noteState(){
+  try { return JSON.parse(localStorage.getItem("family-budget-notes")) || {}; } catch(e){ return {}; }
+}
+function setNoteState(k, v){
+  var s = noteState(); s[k] = v;
+  try { localStorage.setItem("family-budget-notes", JSON.stringify(s)); } catch(e){}
+}
 function sendNote(title, body, tag){
   try {
     var opts = {body: body, tag: tag, icon: "icon-192.png", badge: "icon-192.png", lang: LANG};
@@ -5487,7 +5503,7 @@ function markFired(k, cat, t){
   DB.fired[k][cat] = hit;
 }
 function checkThresholds(y, m){
-  if(!DB.alerts || !DB.alerts.on || !notifReady()) return false;
+  if(!DB.alerts || !DB.alerts.on || !notifReady() || !isMember()) return false;
   var mm = getMonth(y, m, false);
   if(!mm) return false;
   var k = keyOf(y, m), tot = monthTotals(y, m), changed = false;
@@ -5513,9 +5529,9 @@ function checkThresholds(y, m){
   return changed;
 }
 function checkDailyReport(){
-  if(!DB.alerts || !DB.alerts.on || !notifReady()) return false;
+  if(!DB.alerts || !DB.alerts.on || !notifReady() || !isMember()) return false;
   var td = todayObj(), today = dateStr(td.y, td.m, td.d);
-  if(DB.alerts.last === today) return false;
+  if(noteState().last === today) return false;
   var parts = String(DB.alerts.time || "21:00").split(":");
   var now = new Date();
   if(now.getHours() * 60 + now.getMinutes() < num(parts[0]) * 60 + num(parts[1])) return false;
@@ -5528,9 +5544,7 @@ function checkDailyReport(){
     if(x.type === "income") inc += x.amount; else spent += x.amount;
   });
   sendNote(t("notif.reportTitle"), t("notif.reportBody", {n: n, spent: fmt(spent), income: fmt(inc)}), "daily-" + today);
-  DB.alerts.last = today;
-  DB.alerts.upd = nowMs();
-  saveDB();
+  setNoteState("last", today);
   return true;
 }
 /* the cash he counted for this month: it stays until he counts again */
@@ -5566,33 +5580,33 @@ function setCounted(v){
 /* two daily reminders: the last days of the month ask where the money went, the
    first six days nudge about the household bills. One of each per day. */
 function checkDailyReminders(){
-  if(!DB.alerts || !DB.alerts.on || !notifReady()) return false;
+  if(!DB.alerts || !DB.alerts.on || !notifReady() || !isMember()) return false;
   var td = todayObj(), today = dateStr(td.y, td.m, td.d);
-  DB.alerts.sent = DB.alerts.sent || {};
+  var sent = noteState().sent || {};
   var changed = false;
-  if(DB.alerts.deficitOn !== false && td.d >= 25 && DB.alerts.sent.deficit !== today){
+  if(DB.alerts.deficitOn !== false && td.d >= 25 && sent.deficit !== today){
     var dfc = monthDeficit(td.y, td.m);
     if(dfc === null){
       sendNote(t("notif.deficitTitle"), t("notif.deficitNoCount"), "def-" + today);
-      DB.alerts.sent.deficit = today;
+      sent.deficit = today;
       changed = true;
     } else if(dfc > 0){
       sendNote(t("notif.deficitTitle"), t("notif.deficitBody", {amount: fmt(dfc)}), "def-" + today);
-      DB.alerts.sent.deficit = today;
+      sent.deficit = today;
       changed = true;
     }
   }
-  if(DB.alerts.billsOn !== false && td.d <= 6 && DB.alerts.sent.bills !== today){
+  if(DB.alerts.billsOn !== false && td.d <= 6 && sent.bills !== today){
     var tot = monthTotals(td.y, td.m);
     var bills = null;
     DB.cats.forEach(function(c){ if(!bills && !c.parent && !c.del && /home|bill/i.test(c.name)) bills = c; });
     var plan = bills ? rollupPlan(bills.id, (getMonth(td.y, td.m, false) || {}).plan || {}) : tot.planExpense;
     var spent = bills ? rollupCat(bills.id, tot.byCat) : tot.expense;
     sendNote(t("notif.billsTitle"), t("notif.billsBody", {plan: fmt(plan), spent: fmt(spent)}), "bills-" + today);
-    DB.alerts.sent.bills = today;
+    sent.bills = today;
     changed = true;
   }
-  if(changed){ DB.alerts.upd = nowMs(); saveDB(); }
+  if(changed) setNoteState("sent", sent);
   return changed;
 }
 function enableAlerts(){
@@ -6435,11 +6449,7 @@ function init(){
   } else if(AUTH.uid){
     showGate(false);
     setSyncStatus("busy");
-    ensureToken().then(function(){ return syncNow(); }).catch(function(){
-      clearSession();
-      showGate(true);
-      setSyncStatus("signedout");
-    });
+    syncNow();   /* offline keeps the session; a real auth error shows the sign-in box */
   } else {
     showGate(true);
     setSyncStatus("signedout");
@@ -6450,11 +6460,13 @@ function init(){
   });
   window.addEventListener("offline", function(){ setSyncStatus("off"); });
   document.addEventListener("visibilitychange", function(){
-    if(!document.hidden && AUTH.uid) syncNow();
+    if(document.hidden) return;
+    try { checkDailyReport(); checkDailyReminders(); } catch(e){}
+    if(AUTH.uid && nowMs() - (SYNC.lastAt || 0) >= SYNC_EVERY) syncNow();
   });
   setInterval(function(){
     if(AUTH.uid && !document.hidden && navigator.onLine) syncNow();
-  }, 60000);
+  }, SYNC_EVERY);
 
   if("serviceWorker" in navigator && location.protocol !== "file:"){
     navigator.serviceWorker.register("./sw.js").catch(function(){});
