@@ -43,6 +43,10 @@ try {
   --on-accent:#ffffff;
   --in:#067647; --in-soft:#e3f6ec; --out:#b42318; --out-soft:#fee4e2;
   --warn:#b45309; --shadow:0 1px 2px rgba(10,16,32,.06),0 10px 26px rgba(10,16,32,.08);
+  /* soft tints behind the money blocks: green income, red expenses, orange savings */
+  --in-tint:#effaf3; --in-edge:#a8dcc0;
+  --out-tint:#fdf1ef; --out-edge:#f0bcb4;
+  --sav-tint:#fff7ed; --sav-card:#fffaf3; --sav-edge:#f2c690; --sav-ink:#b45309;
   --nav-h:66px;
   --undo-h:46px;
 }
@@ -52,6 +56,9 @@ html[data-theme="dark"]{
   --on-accent:#04121f;
   --in:#4ade80; --in-soft:#0f3324; --out:#fb7185; --out-soft:#3a1520;
   --warn:#fbbf24; --shadow:0 1px 2px rgba(0,0,0,.45),0 12px 30px rgba(0,0,0,.35);
+  --in-tint:rgba(74,222,128,.085); --in-edge:#3a7f5c;
+  --out-tint:rgba(251,113,133,.085); --out-edge:#7d3a4c;
+  --sav-tint:#241d11; --sav-card:rgba(251,191,36,.055); --sav-edge:#7d5a2e; --sav-ink:#fbbf24;
 }
 @media (prefers-color-scheme:dark){
   html:not([data-theme="light"]):not([data-theme="dark"]){
@@ -60,6 +67,9 @@ html[data-theme="dark"]{
     --on-accent:#04121f;
     --in:#4ade80; --in-soft:#0f3324; --out:#fb7185; --out-soft:#3a1520;
     --warn:#fbbf24; --shadow:0 1px 2px rgba(0,0,0,.45),0 12px 30px rgba(0,0,0,.35);
+  --in-tint:rgba(74,222,128,.085); --in-edge:#3a7f5c;
+  --out-tint:rgba(251,113,133,.085); --out-edge:#7d3a4c;
+  --sav-tint:#241d11; --sav-card:rgba(251,191,36,.055); --sav-edge:#7d5a2e; --sav-ink:#fbbf24;
   }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -299,8 +309,19 @@ table.budget th{font-size:11px;letter-spacing:.4px;text-transform:uppercase}
 table.budget tr:not(.kid):not(.kid2) td{background:rgba(76,194,255,.045)}
 table.budget td.p input.pr{background:var(--card2);border:1px solid var(--line)}
 table.budget td.p input.pr:focus{border-color:var(--accent);background:var(--card)}
-#incCard{border-inline-start:3px solid var(--in)}
-#expCard{border-inline-start:3px solid var(--out)}
+/* income and expenses carry a tinted card and a line that goes all the way
+   round it, not just down the left edge */
+#incCard{background:var(--in-tint);border:1.5px solid var(--in-edge);box-shadow:none}
+#expCard{background:var(--out-tint);border:1.5px solid var(--out-edge);box-shadow:none}
+#incCard h2::before{background:var(--in)}
+#expCard h2::before{background:var(--out)}
+#incCard table.budget tr td,#expCard table.budget tr td{background:transparent}
+#incCard table.budget tr:not(.kid):not(.kid2):not(.savrow):not(.pnl){background:rgba(6,118,71,.06)}
+#expCard table.budget tr:not(.kid):not(.kid2):not(.savrow):not(.pnl){background:rgba(180,35,24,.06)}
+html[data-theme="dark"] #incCard table.budget tr:not(.kid):not(.kid2):not(.savrow):not(.pnl){background:rgba(74,222,128,.09)}
+html[data-theme="dark"] #expCard table.budget tr:not(.kid):not(.kid2):not(.savrow):not(.pnl){background:rgba(251,113,133,.09)}
+#incCard .tapHint,#expCard .tapHint{background:transparent;color:var(--muted);padding-inline:0}
+#incCard .hint,#expCard .hint{color:var(--muted)}
 .quickAmts{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
 .quickAmts button{flex:1 1 auto;min-width:56px;padding:9px 6px;border-radius:11px;border:1px solid var(--line);
   background:var(--card2);color:var(--text);font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer}
@@ -456,8 +477,32 @@ table.budget tfoot tr.savrow td:first-child{display:flex;align-items:center;grid
   font-weight:600;padding-bottom:2px}
 table.budget tfoot tr.savrow .planBtn{background:transparent}
 table.budget tfoot tr.savrow td.v .diffpill{background:transparent;color:var(--muted)}
-.instCard{border-inline-start-color:var(--warn)}
-.investCard{border-inline-start-color:var(--in)}
+/* savings and investment are not expenses: they get their own orange block */
+table.budget tfoot tr.savrow.saveblk,table.budget tfoot tr.savrow.invblk{
+  background:var(--sav-tint);border:1.5px solid var(--sav-edge);border-top:1.5px solid var(--sav-edge);
+  border-radius:16px;padding:10px 11px;margin-top:10px}
+table.budget tfoot tr.saveblk td:first-child,table.budget tfoot tr.invblk td:first-child{color:var(--sav-ink)}
+table.budget tfoot tr.saveblk .planBtn,table.budget tfoot tr.invblk .planBtn{background:var(--card);border-color:var(--sav-edge)}
+table.budget tfoot tr.saveblk td,table.budget tfoot tr.invblk td{border-top:0;padding-top:0}
+table.budget tfoot tr.saveblk td.v.pos .diffpill{background:transparent;color:var(--in)}
+table.budget tfoot tr.saveblk td.v.neg .diffpill{background:transparent;color:var(--out)}
+table.budget tfoot tr.pnl,table.budget tfoot tr.pnl td{display:block}
+table.budget tfoot tr.pnl{background:transparent;border-radius:0;padding-inline:0}
+table.budget tfoot tr.pnl{padding:10px 2px 0}
+table.budget tfoot tr.pnl td{border:0;font-weight:500;font-size:var(--fs-small);color:var(--muted);padding:0;line-height:1.45}
+/* the plan lines on Home open the planned figure, so the pencil says so */
+.kvbtn{width:100%;background:transparent;border:0;border-bottom:1px dashed var(--line);
+  font:inherit;color:inherit;cursor:pointer;text-align:start;padding:8px 0}
+.kvbtn:active{opacity:.65}
+.kvbtn .pvwrap{display:flex;align-items:center;gap:6px}
+.kvbtn .pen{font-size:12px;color:var(--accent)}
+/* installments keeps the neutral card edge: the left-hand line is gone from
+   this stack so the three pots read the same way */
+.instCard{border:1px solid var(--line)}
+.savCard,.investCard{background:var(--sav-card);border:1.5px solid var(--sav-edge);box-shadow:none}
+.savCard .pot,.investCard .pot{color:var(--sav-ink)}
+.savCard .pot.potEdit,.investCard .pot.potEdit{border-bottom-color:var(--sav-edge)}
+.savCard input,.investCard input{border-color:var(--sav-edge)}
 .saveCard .note{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.45}
 .dateBox{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
 .dateBox .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -555,8 +600,10 @@ table.budget td.p .ptot{display:block;font-size:16px;font-weight:500;color:var(-
 .planBtn{min-height:46px;font-size:var(--fs-body);padding:6px 8px}
 /* grid rows: the tint follows the whole row, not each cell */
 table.budget tr:not(.kid):not(.kid2) td{background:transparent}
-table.budget tr:not(.kid):not(.kid2){background:rgba(29,78,216,.05);border-radius:14px;padding-inline:9px}
-html[data-theme="dark"] table.budget tr:not(.kid):not(.kid2){background:rgba(96,165,250,.09)}
+/* the savings and investment blocks carry their own orange, so the row tint
+   leaves them alone */
+table.budget tr:not(.kid):not(.kid2):not(.savrow):not(.pnl){background:rgba(29,78,216,.05);border-radius:14px;padding-inline:9px}
+html[data-theme="dark"] table.budget tr:not(.kid):not(.kid2):not(.savrow):not(.pnl){background:rgba(96,165,250,.09)}
 table.budget tr.kid,table.budget tr.kid2{background:transparent}
 table.budget tfoot td{font-weight:600;background:transparent}
 table.budget .v{font-weight:600}
@@ -727,15 +774,17 @@ body.kb-open{padding-bottom:calc(var(--nav-h) + 62px + env(safe-area-inset-botto
           <div class="amt" id="planTotal" style="">0</div>
         </div>
         <div class="kv"><span data-i18n="home.planExpenses">Expenses</span><b id="planExp">0</b></div>
-        <div class="kv"><span data-i18n="home.planSaving">Savings</span><b id="planSave">0</b></div>
-        <div class="kv"><span data-i18n="home.planInvest">Investment</span><b id="planInv">0</b></div>
+        <button type="button" class="kv kvbtn" data-plan-saving="1"><span data-i18n="home.planSaving">Savings</span>
+          <span class="pvwrap"><b id="planSave">0</b><span class="pen">&#9998;</span></span></button>
+        <button type="button" class="kv kvbtn" data-plan-invest="1"><span data-i18n="home.planInvest">Investment</span>
+          <span class="pvwrap"><b id="planInv">0</b><span class="pen">&#9998;</span></span></button>
         <div class="kv"><span data-i18n="home.planIncome">Planned income</span><b id="planInc">0</b></div>
         <div class="note" id="planNote" style="color:var(--muted);margin-top:6px">—</div>
       </div>
 
-      <div class="saveCard">
+      <div class="saveCard savCard">
         <div class="line">
-          <span class="k" data-i18n="home.saveMonth">This month savings</span>
+          <span class="k" data-i18n="home.saveMonth">Actual savings</span>
           <input id="savingInput" type="number" inputmode="numeric" step="1" min="0" value="0" readonly onclick="this.blur()">
         </div>
         <div class="line" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">
@@ -750,7 +799,7 @@ body.kb-open{padding-bottom:calc(var(--nav-h) + 62px + env(safe-area-inset-botto
 
       <div class="saveCard investCard">
         <div class="line">
-          <span class="k" data-i18n="home.investMonth">This month investment</span>
+          <span class="k" data-i18n="home.investMonth">Actual investment</span>
           <input id="investInput" type="number" inputmode="numeric" step="1" min="0" value="0" readonly onclick="this.blur()">
         </div>
         <div class="line" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">
@@ -862,7 +911,7 @@ body.kb-open{padding-bottom:calc(var(--nav-h) + 62px + env(safe-area-inset-botto
     </section>
 
     <section class="view" id="view-budget">
-      <div class="card">
+      <div class="card" id="expCard">
         <h2 data-i18n="budget.expTitle">Expenses: plan, actual and difference</h2>
         <div class="tapHint" data-i18n="budget.tapHint">Tap a planned amount to change it.</div>
         <table class="budget">
@@ -877,7 +926,6 @@ body.kb-open{padding-bottom:calc(var(--nav-h) + 62px + env(safe-area-inset-botto
           <tbody id="budgetBody"></tbody>
           <tfoot id="budgetFoot"></tfoot>
         </table>
-        <div class="hint" data-i18n="subs.note">3,400 a year / 12 = 283, plus 100 monthly = 383, taken from Leisure</div>
         <button class="btn ghost" id="copyBudget" data-i18n="budget.copy">Copy last month's plan</button>
         <button class="btn ghost" id="makeDefault" data-i18n="budget.makeDefault">Make it the default plan</button>
         <div class="hint" id="defaultNote" style="display:none"></div>
@@ -1251,8 +1299,8 @@ var STR = {
     "month.sub":"Spent {spent} · Income {income}","banner.config":"No Firebase config yet, so everything stays on this device. Open firebase-config.js and paste your config (see SETUP-FIREBASE.md).",
     "home.spent":"Spent this month","home.left":"Left to spend","home.income":"Actual income","home.avg":"Daily average",
     "home.vsPlan":"Spent vs plan","home.top":"Monthly expenses","home.recent":"Recent entries",
-    "home.saveMonth":"This month savings","home.savePot":"Total saved","home.totalSaved":"Total saved",
-    "home.investMonth":"This month investment","home.investTotal":"Total invested",
+    "home.saveMonth":"Actual savings","home.savePot":"Total saved","home.totalSaved":"Total saved",
+    "home.investMonth":"Actual investment","home.investTotal":"Total invested",
     "home.investHint":"Taken out of this month's budget too, like savings. Total invested is your opening investment plus every monthly amount.",
     "home.planTitle":"Plan for this month","home.planExpenses":"Expenses","home.planSaving":"Savings",
     "home.planInvest":"Investment","home.planIncome":"Planned income","home.planTotal":"Total plan",
@@ -1288,7 +1336,7 @@ var STR = {
     "home.installments":"Installments this month","home.instCount":"{n} active","home.instNone":"No active plans","home.managePlans":"Manage plans","plans.title":"Big purchases & installments","plans.add":"+ New plan","plans.hint":"The monthly installment of an active plan counts as committed money on Home.","plans.empty":"No plans yet. Add a car, a fridge, anything you are paying in installments.","plans.status.planning":"Planning","plans.status.upcoming":"Starts {month}","plans.status.active":"Active","plans.status.finished":"Finished","plans.monthly":"Monthly","plans.of":"of {total}","plans.new":"New plan","plans.edit":"Edit plan","plans.name":"Item","plans.namePh":"","plans.price":"Total price","plans.down":"Down payment","plans.months":"Months","plans.rate":"Annual interest %","plans.start":"First month","plans.state":"Status","plans.statePlanning":"Still planning","plans.stateRunning":"Started","plans.preview":"Monthly installment","plans.totalInterest":"Total interest","plans.totalPaid":"Total paid","act.edit":"Edit","act.delete":"Delete","act.ok":"Save","act.cancel":"Cancel","act.start":"Start",
     "budget.editPlan":"Plan for {name}","budget.editIncome":"Planned income from {name}",
     "budget.tapHint":"Tap a planned amount to change it.",
-    "home.editSaving":"This month savings","home.editInvest":"This month investment","set.editOpening":"Opening balance","act.pause":"Pause","plans.schedule":"Payment schedule","plans.colInterest":"Interest","plans.colPrincipal":"Principal","plans.colBalance":"Balance","plans.save":"Save plan","plans.deleteAsk":"Delete this plan?","plans.started":"Marked as started","plans.planningSet":"Moved back to planning","plans.needName":"Give the plan a name","plans.needPrice":"Enter the price","plans.summary":"{monthly} × {months} months","plans.left":"{n} payments left","cats.addChild":"Add sub-category","cats.subOf":"Under {name}","cats.topLevel":"Top level","cats.chooseParent":"Where does it go?","cats.childTag":"sub","confirm.delParent":"\"{name}\" has {n} entries and {c} sub-items. Its own entries move to Other and the sub-items become top level. Continue?","toast.childAdded":"Added {name} under {parent}","toast.planSaved":"Plan saved","toast.planUpdated":"{name}: plan is now {amount}","toast.planDeleted":"Plan deleted","stats.all":"All time","stats.net":"Net for the period (income − expense − saving − investment)","stats.invested":"Invested","stats.income":"Income","stats.expense":"Expense","stats.saved":"Saved","stats.avgSpend":"Average spend per month","stats.overMonths":"over {n} months","stats.monthsWithEntries":"{n} months with entries","stats.note":"Averages count only the {n} months that have entries, so empty months do not drag them down.","stats.noteZero":"No months with entries in this period.","stats.change":"Change vs {period}","stats.changeIncome":"Income per month","stats.changeExpense":"Spend per month","stats.changeNote":"Compared per month, so a different number of months does not skew it.","stats.trend":"Income vs expense by month","stats.share":"Biggest categories","stats.catTable":"Average spend per category per month","stats.colCat":"Category","stats.colAvg":"Avg / month","stats.colTotal":"Total","stats.colShare":"Share","stats.catTableMonth":"Plan vs actual by category","stats.colExp":"Expected","stats.colAct":"Actual","stats.colPct":"%","stats.bestWorst":"Best and worst months","stats.best":"Lowest spend","stats.worst":"Highest spend","stats.savingGrowth":"Savings total over the period","stats.savingNote":"From {start} to {end}","stats.monthList":"Month by month","stats.netShort":"Net","year.summary":"Year summary","year.net":"Net for the year (income − expense − saving)",
+    "home.editSaving":"Actual savings","home.editInvest":"Actual investment","set.editOpening":"Opening balance","act.pause":"Pause","plans.schedule":"Payment schedule","plans.colInterest":"Interest","plans.colPrincipal":"Principal","plans.colBalance":"Balance","plans.save":"Save plan","plans.deleteAsk":"Delete this plan?","plans.started":"Marked as started","plans.planningSet":"Moved back to planning","plans.needName":"Give the plan a name","plans.needPrice":"Enter the price","plans.summary":"{monthly} × {months} months","plans.left":"{n} payments left","cats.addChild":"Add sub-category","cats.subOf":"Under {name}","cats.topLevel":"Top level","cats.chooseParent":"Where does it go?","cats.childTag":"sub","confirm.delParent":"\"{name}\" has {n} entries and {c} sub-items. Its own entries move to Other and the sub-items become top level. Continue?","toast.childAdded":"Added {name} under {parent}","toast.planSaved":"Plan saved","toast.planUpdated":"{name}: plan is now {amount}","toast.planDeleted":"Plan deleted","stats.all":"All time","stats.net":"Net for the period (income − expense − saving − investment)","stats.invested":"Invested","stats.income":"Income","stats.expense":"Expense","stats.saved":"Saved","stats.avgSpend":"Average spend per month","stats.overMonths":"over {n} months","stats.monthsWithEntries":"{n} months with entries","stats.note":"Averages count only the {n} months that have entries, so empty months do not drag them down.","stats.noteZero":"No months with entries in this period.","stats.change":"Change vs {period}","stats.changeIncome":"Income per month","stats.changeExpense":"Spend per month","stats.changeNote":"Compared per month, so a different number of months does not skew it.","stats.trend":"Income vs expense by month","stats.share":"Biggest categories","stats.catTable":"Average spend per category per month","stats.colCat":"Category","stats.colAvg":"Avg / month","stats.colTotal":"Total","stats.colShare":"Share","stats.catTableMonth":"Plan vs actual by category","stats.colExp":"Expected","stats.colAct":"Actual","stats.colPct":"%","stats.bestWorst":"Best and worst months","stats.best":"Lowest spend","stats.worst":"Highest spend","stats.savingGrowth":"Savings total over the period","stats.savingNote":"From {start} to {end}","stats.monthList":"Month by month","stats.netShort":"Net","year.summary":"Year summary","year.net":"Net for the year (income − expense − saving)",
     "year.income":"Total income","year.expense":"Total expense","year.saved":"Saved this year","year.totalSaved":"Total saved",
     "year.overYear":"across the year","year.avgMonth":"average per month",
     "year.chart":"Income and expense by month","year.legendIncome":"Income","year.legendExpense":"Expense",
@@ -1348,11 +1396,11 @@ var STR = {
     "toast.importConfirm":"The file will be merged with your data. Continue?","toast.imported":"Backup merged",
     "toast.readFail":"Could not read that file",
     "subs.note":"3,400 a year \u00f7 12 \u2248 283, plus 100 monthly = 383",
-    "home.editTotalSaved":"Total saved","home.editTotalInvested":"Total invested","toast.totalSet":"Total is now {amount}","budget.savings":"Savings","home.totalEditHint":"The opening balance adjusts to match.","home.takeOut":"Take out","home.takenOut":"Taken out","home.takeOutTitle":"Take out of savings","home.takeOutSub":"Lowers the total saved. Income and expenses stay as they are.","toast.tookOut":"Took {amount} out. Total saved is now {total}.","budget.deficit":"Deficit","home.deficitHint":"Tap to enter the cash you have in hand. The gap against what the app says is left is the deficit.","home.deficitNone":"Not counted yet","home.countCash":"Count cash",
+    "home.editTotalSaved":"Total saved","home.editTotalInvested":"Total invested","toast.totalSet":"Total is now {amount}","budget.savings":"Savings","budget.invest":"Investment","home.editPlanSaving":"Planned savings","home.editPlanInvest":"Planned investment","budget.planVsActual":"Plan is what you mean to set aside. Actual is what you actually moved, and only the actual amount comes out of the money you have left.","home.totalEditHint":"The opening balance adjusts to match.","home.takeOut":"Take out","home.takenOut":"Taken out","home.takeOutTitle":"Take out of savings","home.takeOutSub":"Lowers the total saved. Income and expenses stay as they are.","toast.tookOut":"Took {amount} out. Total saved is now {total}.","budget.deficit":"Deficit","home.deficitHint":"Tap to enter the cash you have in hand. The gap against what the app says is left is the deficit.","home.deficitNone":"Not counted yet","home.countCash":"Count cash",
     "home.clearCount":"Clear",
     "home.todayTitle":"Today's expenses","home.todayNone":"Nothing added today yet.",
     "home.earlier":"Earlier entries","home.earlierNone":"Nothing else this month yet.",
-    "home.inHand":"Cash in hand","home.heroProjection":"The app's own figure was {left}.","budget.rollupOwn":"+ {kids} = {total}","budget.fitTotal":"Keep {total}","act.undo":"Undo","act.redo":"Redo","stats.modeMonth":"Month","stats.modeYear":"Year","stats.thisMonth":"This month","sync.denied":"Firestore refused this account. Ask the manager to add this email, then try again.","toast.undone":"Taken back","toast.redone":"Put back","toast.undoRedo":"Undo and redo the last edit","toast.undoHint":"Tap Undo to take it back","toast.fitTotal":"{name} now totals {total}","home.countTitle":"How much do you actually have?","home.countSub":"The app says {left} is left this month. Enter the cash in your hand and the difference is the deficit.","home.deficitSet":"App said {left} · you counted {counted}","toast.counted":"Deficit this month: {amount}","set.deficitAlert":"End-of-month deficit reminder (25th to the last day)","set.billsAlert":"Household bills reminder (first 6 days)","set.alertsInApp":"These reminders appear when the app is open, through your phone's notification system. A closed app cannot be woken without push, which this build does not have.","notif.deficitTitle":"Where did the money go?","notif.deficitBody":"Deficit so far: {amount}. Record what you spent before the month closes.","notif.deficitNoCount":"Count the cash you have in hand and enter it, and the app will show where the money went.","notif.billsTitle":"Don't forget the household bills","notif.billsBody":"Bills planned {plan}, spent so far {spent}.",
+    "home.inHand":"Cash left","home.heroProjection":"The app's own figure was {left}.","home.heroCounted":"You counted {counted}, and {since} spent since. The app's own figure was {left}.","home.heroCountedBoth":"You counted {counted}, then {out} went out and {inc} came in. The app's own figure was {left}.","budget.rollupOwn":"+ {kids} = {total}","budget.fitTotal":"Keep {total}","act.undo":"Undo","act.redo":"Redo","stats.modeMonth":"Month","stats.modeYear":"Year","stats.thisMonth":"This month","sync.denied":"Firestore refused this account. Ask the manager to add this email, then try again.","toast.undone":"Taken back","toast.redone":"Put back","toast.undoRedo":"Undo and redo the last edit","toast.undoHint":"Tap Undo to take it back","toast.fitTotal":"{name} now totals {total}","home.countTitle":"How much do you actually have?","home.countSub":"The app says {left} is left this month. Enter the cash in your hand and the difference is the deficit.","home.deficitSet":"App said {left} · you counted {counted}","toast.counted":"Deficit this month: {amount}","set.deficitAlert":"End-of-month deficit reminder (25th to the last day)","set.billsAlert":"Household bills reminder (first 6 days)","set.alertsInApp":"These reminders appear when the app is open, through your phone's notification system. A closed app cannot be woken without push, which this build does not have.","notif.deficitTitle":"Where did the money go?","notif.deficitBody":"Deficit so far: {amount}. Record what you spent before the month closes.","notif.deficitNoCount":"Count the cash you have in hand and enter it, and the app will show where the money went.","notif.billsTitle":"Don't forget the household bills","notif.billsBody":"Bills planned {plan}, spent so far {spent}.",
     "users.more":"More actions","users.removeEmail":"Remove this email","users.removeTitle":"Remove {email}?","users.removeBody":"They will not be able to open the app. Removing one keeps their data.","act.remove":"Remove","toast.emailGone":"{email} can no longer open the app","set.planAmounts":"Planned amounts","set.planAmountsHint":"Tap any amount to change this month's plan. The totals below follow as you edit.",
     "set.planBreak":"Expenses {exp} + saving {save} + investment {inv}","plan.totalLabel":"Plan total","cats.colour":"Change colour","cats.hide":"Hide (no entries)","cats.hideUsed":"This category has entries. Delete it to move them somewhere else.","cats.hidden":"Hidden: {name}","toast.colourSet":"Colour changed: {name}",
     "toast.xlsxDone":"Imported {months} months and {entries} new entries","toast.xlsxNone":"No monthly tables found in that file","toast.badExcel":"Could not read that Excel file. Open it in Excel or Google Sheets, save it as .xlsx (or CSV), then try again.","toast.cleared":"Month cleared","toast.alreadyEmpty":"This month is already empty",
@@ -1377,8 +1425,8 @@ var STR = {
     "month.sub":"مصروف {spent} · دخل {income}","banner.config":"إعدادات Firebase لسه فاضية، فالبيانات محفوظة على الجهاز ده بس. افتح index.html وحط الـ config (خطوات SETUP.md).",
     "home.spent":"اتصرف الشهر ده","home.left":"فاضل للصرف","home.income":"الدخل الفعلي","home.avg":"متوسط اليوم",
     "home.vsPlan":"المصروف مقابل المخطط","home.top":"مصاريف الشهر","home.recent":"آخر الحركات",
-    "home.saveMonth":"توفير الشهر ده","home.savePot":"إجمالي التوفير","home.totalSaved":"إجمالي التوفير",
-    "home.investMonth":"استثمار الشهر ده","home.investTotal":"إجمالي الاستثمار",
+    "home.saveMonth":"التوفير الفعلي","home.savePot":"إجمالي التوفير","home.totalSaved":"إجمالي التوفير",
+    "home.investMonth":"الاستثمار الفعلي","home.investTotal":"إجمالي الاستثمار",
     "home.investHint":"بيتخصم من ميزانية الشهر زي التوفير. إجمالي الاستثمار = رصيد البداية + كل مبلغ شهري.",
     "home.planTitle":"مخطط الشهر ده","home.planExpenses":"المصروف","home.planSaving":"التوفير",
     "home.planInvest":"الاستثمار","home.planIncome":"الدخل المخطط","home.planTotal":"إجمالي المخطط",
@@ -1414,7 +1462,7 @@ var STR = {
     "home.installments":"الأقساط الشهرية","home.instCount":"{n} شغال","home.instNone":"مفيش أقساط شغالة","home.managePlans":"إدارة الأقساط","plans.title":"المشتريات الكبيرة والأقساط","plans.add":"＋ خطة جديدة","plans.hint":"قسط الخطة الشغالة بيتحسب فلوس محجوزة في الرئيسية.","plans.empty":"مفيش خطط لسه. ضيف عربية أو تلاجة أو أي حاجة بتتقسط.","plans.status.planning":"تحت الدراسة","plans.status.upcoming":"يبدأ {month}","plans.status.active":"شغال","plans.status.finished":"خلص","plans.monthly":"القسط","plans.of":"من {total}","plans.new":"خطة جديدة","plans.edit":"تعديل الخطة","plans.name":"الحاجة","plans.namePh":"","plans.price":"السعر الكلي","plans.down":"المقدم","plans.months":"عدد الشهور","plans.rate":"الفايدة السنوية %","plans.start":"أول شهر","plans.state":"الحالة","plans.statePlanning":"لسه بفكر","plans.stateRunning":"بدأت","plans.preview":"القسط الشهري","plans.totalInterest":"إجمالي الفوايد","plans.totalPaid":"إجمالي المدفوع","act.edit":"تعديل","act.delete":"مسح","act.ok":"حفظ","act.cancel":"إلغاء","act.start":"تشغيل",
     "budget.editPlan":"مخطط {name}","budget.editIncome":"الدخل المخطط من {name}",
     "budget.tapHint":"اضغط أي مبلغ مخطط عشان تغيّره.",
-    "home.editSaving":"توفير الشهر ده","home.editInvest":"استثمار الشهر ده","set.editOpening":"رصيد البداية","act.pause":"إيقاف","plans.schedule":"جدول الأقساط","plans.colInterest":"فايدة","plans.colPrincipal":"أصل","plans.colBalance":"المتبقي","plans.save":"حفظ الخطة","plans.deleteAsk":"تمسح الخطة دي؟","plans.started":"اتعلمت إنها بدأت","plans.planningSet":"رجعت تحت الدراسة","plans.needName":"اكتب اسم الحاجة","plans.needPrice":"اكتب السعر","plans.summary":"{monthly} × {months} شهر","plans.left":"فاضل {n} قسط","cats.addChild":"إضافة بند فرعي","cats.subOf":"تحت {name}","cats.topLevel":"بدون بند أب","cats.chooseParent":"يتحط تحت إيه؟","cats.childTag":"فرعي","confirm.delParent":"\"{name}\" فيه {n} حركة و{c} بند فرعي. حركاته هتتنقل على Other والبنود الفرعية هتبقى رئيسية. تكمل؟","toast.childAdded":"اتضاف {name} تحت {parent}","toast.planSaved":"اتحفظت الخطة","toast.planUpdated":"{name}: المخطط بقى {amount}","toast.planDeleted":"اتمسحت الخطة","stats.all":"كل الفترة","stats.net":"صافي الفترة (دخل − مصروف − توفير − استثمار)","stats.invested":"الاستثمار","stats.income":"الدخل","stats.expense":"المصروف","stats.saved":"التوفير","stats.avgSpend":"متوسط المصروف الشهري","stats.overMonths":"على {n} شهر","stats.monthsWithEntries":"{n} شهر فيه حركات","stats.note":"المتوسطات على {n} شهر بس اللي فيهم حركات، عشان الشهور الفاضية ما تنزّلش المتوسط.","stats.noteZero":"مفيش شهور فيها حركات في الفترة دي.","stats.change":"التغير عن {period}","stats.changeIncome":"الدخل في الشهر","stats.changeExpense":"المصروف في الشهر","stats.changeNote":"المقارنة بالشهر، عشان عدد الشهور المختلف ما يلخبطش النتيجة.","stats.trend":"الدخل والمصروف شهر بشهر","stats.share":"أكبر البنود","stats.catTable":"متوسط المصروف لكل بند في الشهر","stats.colCat":"البند","stats.colAvg":"متوسط الشهر","stats.colTotal":"الإجمالي","stats.colShare":"النسبة","stats.catTableMonth":"المخطط والفعلي لكل بند","stats.colExp":"المخطط","stats.colAct":"الفعلي","stats.colPct":"النسبة","stats.bestWorst":"أفضل وأسوأ شهر","stats.best":"أقل مصروف","stats.worst":"أعلى مصروف","stats.savingGrowth":"رصيد التوفير خلال الفترة","stats.savingNote":"من {start} لـ {end}","stats.monthList":"شهر بشهر","stats.netShort":"الصافي","year.summary":"ملخص السنة","year.net":"صافي السنة (دخل − مصروف − توفير)",
+    "home.editSaving":"التوفير الفعلي","home.editInvest":"الاستثمار الفعلي","set.editOpening":"رصيد البداية","act.pause":"إيقاف","plans.schedule":"جدول الأقساط","plans.colInterest":"فايدة","plans.colPrincipal":"أصل","plans.colBalance":"المتبقي","plans.save":"حفظ الخطة","plans.deleteAsk":"تمسح الخطة دي؟","plans.started":"اتعلمت إنها بدأت","plans.planningSet":"رجعت تحت الدراسة","plans.needName":"اكتب اسم الحاجة","plans.needPrice":"اكتب السعر","plans.summary":"{monthly} × {months} شهر","plans.left":"فاضل {n} قسط","cats.addChild":"إضافة بند فرعي","cats.subOf":"تحت {name}","cats.topLevel":"بدون بند أب","cats.chooseParent":"يتحط تحت إيه؟","cats.childTag":"فرعي","confirm.delParent":"\"{name}\" فيه {n} حركة و{c} بند فرعي. حركاته هتتنقل على Other والبنود الفرعية هتبقى رئيسية. تكمل؟","toast.childAdded":"اتضاف {name} تحت {parent}","toast.planSaved":"اتحفظت الخطة","toast.planUpdated":"{name}: المخطط بقى {amount}","toast.planDeleted":"اتمسحت الخطة","stats.all":"كل الفترة","stats.net":"صافي الفترة (دخل − مصروف − توفير − استثمار)","stats.invested":"الاستثمار","stats.income":"الدخل","stats.expense":"المصروف","stats.saved":"التوفير","stats.avgSpend":"متوسط المصروف الشهري","stats.overMonths":"على {n} شهر","stats.monthsWithEntries":"{n} شهر فيه حركات","stats.note":"المتوسطات على {n} شهر بس اللي فيهم حركات، عشان الشهور الفاضية ما تنزّلش المتوسط.","stats.noteZero":"مفيش شهور فيها حركات في الفترة دي.","stats.change":"التغير عن {period}","stats.changeIncome":"الدخل في الشهر","stats.changeExpense":"المصروف في الشهر","stats.changeNote":"المقارنة بالشهر، عشان عدد الشهور المختلف ما يلخبطش النتيجة.","stats.trend":"الدخل والمصروف شهر بشهر","stats.share":"أكبر البنود","stats.catTable":"متوسط المصروف لكل بند في الشهر","stats.colCat":"البند","stats.colAvg":"متوسط الشهر","stats.colTotal":"الإجمالي","stats.colShare":"النسبة","stats.catTableMonth":"المخطط والفعلي لكل بند","stats.colExp":"المخطط","stats.colAct":"الفعلي","stats.colPct":"النسبة","stats.bestWorst":"أفضل وأسوأ شهر","stats.best":"أقل مصروف","stats.worst":"أعلى مصروف","stats.savingGrowth":"رصيد التوفير خلال الفترة","stats.savingNote":"من {start} لـ {end}","stats.monthList":"شهر بشهر","stats.netShort":"الصافي","year.summary":"ملخص السنة","year.net":"صافي السنة (دخل − مصروف − توفير)",
     "year.income":"إجمالي الدخل","year.expense":"إجمالي المصروف","year.saved":"توفير السنة","year.totalSaved":"إجمالي التوفير",
     "year.overYear":"على مدار السنة","year.avgMonth":"متوسط الشهر",
     "year.chart":"الدخل والمصروف شهريًا","year.legendIncome":"دخل","year.legendExpense":"مصروف",
@@ -1474,11 +1522,11 @@ var STR = {
     "toast.importConfirm":"هيتم دمج الملف مع بياناتك. تكمل؟","toast.imported":"اتدمجت النسخة",
     "toast.readFail":"مش قادر أقرأ الملف",
     "subs.note":"٣٬٤٠٠ في السنة ÷ ١٢ ≈ ٢٨٣، زائد ١٠٠ شهري = ٣٨٣",
-    "home.editTotalSaved":"إجمالي التوفير","home.editTotalInvested":"إجمالي الاستثمار","toast.totalSet":"الإجمالي بقى {amount}","budget.savings":"التوفير","home.totalEditHint":"رصيد البداية هيتظبط على كده.","home.takeOut":"اسحب","home.takenOut":"اتسحب","home.takeOutTitle":"اسحب من التوفير","home.takeOutSub":"بينقص من إجمالي التوفير بس. الدخل والمصروف زي ما هما.","toast.tookOut":"اتسحب {amount}. إجمالي التوفير بقى {total}.","budget.deficit":"العجز","home.deficitHint":"اضغط واكتب الكاش اللي معاك فعلاً. الفرق بينه وبين اللي التطبيق بيقول فاضل هو العجز.","home.deficitNone":"لسه متعدّش","home.countCash":"عدّ الكاش",
+    "home.editTotalSaved":"إجمالي التوفير","home.editTotalInvested":"إجمالي الاستثمار","toast.totalSet":"الإجمالي بقى {amount}","budget.savings":"التوفير","budget.invest":"الاستثمار","home.editPlanSaving":"التوفير المخطط","home.editPlanInvest":"الاستثمار المخطط","budget.planVsActual":"الـ Plan هو اللي ناوي تحوشه، والـ Actual هو اللي اتحوّش فعلاً. الـ Actual بس هو اللي بيتخصم من الفلوس اللي فاضلة معاك.","home.totalEditHint":"رصيد البداية هيتظبط على كده.","home.takeOut":"اسحب","home.takenOut":"اتسحب","home.takeOutTitle":"اسحب من التوفير","home.takeOutSub":"بينقص من إجمالي التوفير بس. الدخل والمصروف زي ما هما.","toast.tookOut":"اتسحب {amount}. إجمالي التوفير بقى {total}.","budget.deficit":"العجز","home.deficitHint":"اضغط واكتب الكاش اللي معاك فعلاً. الفرق بينه وبين اللي التطبيق بيقول فاضل هو العجز.","home.deficitNone":"لسه متعدّش","home.countCash":"عدّ الكاش",
     "home.clearCount":"امسح",
     "home.todayTitle":"مصاريف النهاردة","home.todayNone":"لسه مفيش حاجة اتضافت النهاردة.",
     "home.earlier":"حركات أقدم","home.earlierNone":"مفيش حركات تانية الشهر ده.",
-    "home.inHand":"الكاش اللي معاك","home.heroProjection":"حساب التطبيق كان {left}.","budget.rollupOwn":"+ {kids} = {total}","budget.fitTotal":"خلي {total}","act.undo":"تراجع","act.redo":"إعادة","stats.modeMonth":"شهر","stats.modeYear":"سنة","stats.thisMonth":"الشهر ده","sync.denied":"Firebase رفض الحساب ده. اطلب من المدير يضيف الإيميل وبعدها جرب تاني.","toast.undone":"اتشالت","toast.redone":"رجعت تاني","toast.undoRedo":"تراجع عن آخر تعديل أو رجّعه","toast.undoHint":"دوس تراجع لو اتعملت بالغلط","toast.fitTotal":"{name} بقى إجماليه {total}","home.countTitle":"معاك كام فعلاً؟","home.countSub":"التطبيق بيقول فاضل {left} الشهر ده. اكتب الكاش اللي في إيدك والفرق هو العجز.","home.deficitSet":"التطبيق قال {left} · انت عدّيت {counted}","toast.counted":"العجز الشهر ده: {amount}","set.deficitAlert":"تنبيه العجز آخر الشهر (من ٢٥ لآخر الشهر)","set.billsAlert":"تنبيه فواتير البيت (أول ٦ أيام)","set.alertsInApp":"التنبيهات دي بتظهر والتطبيق مفتوح، عن طريق إشعارات الموبايل. التطبيق المقفول مش بينتبه من غير push، والنسخة دي مفيهاش push.","notif.deficitTitle":"فلوسك راحت فين؟","notif.deficitBody":"العجز لحد دلوقتي: {amount}. سجل اللي صرفته قبل الشهر ما يخلص.","notif.deficitNoCount":"عدّ الكاش اللي معاك واكتبه، والتطبيق هيوريك الفلوس راحت فين.","notif.billsTitle":"متنساش تدفع فواتير البيت","notif.billsBody":"فواتير البيت مخطط {plan}، اتصرف لحد دلوقتي {spent}.",
+    "home.inHand":"المتبقي","home.heroProjection":"حساب التطبيق كان {left}.","home.heroCounted":"انت عدّيت {counted}، واتصرف {since} بعدها. حساب التطبيق كان {left}.","home.heroCountedBoth":"انت عدّيت {counted}، وخرج {out} ودخل {inc} بعدها. حساب التطبيق كان {left}.","budget.rollupOwn":"+ {kids} = {total}","budget.fitTotal":"خلي {total}","act.undo":"تراجع","act.redo":"إعادة","stats.modeMonth":"شهر","stats.modeYear":"سنة","stats.thisMonth":"الشهر ده","sync.denied":"Firebase رفض الحساب ده. اطلب من المدير يضيف الإيميل وبعدها جرب تاني.","toast.undone":"اتشالت","toast.redone":"رجعت تاني","toast.undoRedo":"تراجع عن آخر تعديل أو رجّعه","toast.undoHint":"دوس تراجع لو اتعملت بالغلط","toast.fitTotal":"{name} بقى إجماليه {total}","home.countTitle":"معاك كام فعلاً؟","home.countSub":"التطبيق بيقول فاضل {left} الشهر ده. اكتب الكاش اللي في إيدك والفرق هو العجز.","home.deficitSet":"التطبيق قال {left} · انت عدّيت {counted}","toast.counted":"العجز الشهر ده: {amount}","set.deficitAlert":"تنبيه العجز آخر الشهر (من ٢٥ لآخر الشهر)","set.billsAlert":"تنبيه فواتير البيت (أول ٦ أيام)","set.alertsInApp":"التنبيهات دي بتظهر والتطبيق مفتوح، عن طريق إشعارات الموبايل. التطبيق المقفول مش بينتبه من غير push، والنسخة دي مفيهاش push.","notif.deficitTitle":"فلوسك راحت فين؟","notif.deficitBody":"العجز لحد دلوقتي: {amount}. سجل اللي صرفته قبل الشهر ما يخلص.","notif.deficitNoCount":"عدّ الكاش اللي معاك واكتبه، والتطبيق هيوريك الفلوس راحت فين.","notif.billsTitle":"متنساش تدفع فواتير البيت","notif.billsBody":"فواتير البيت مخطط {plan}، اتصرف لحد دلوقتي {spent}.",
     "users.more":"خيارات","users.removeEmail":"شيل الإيميل ده","users.removeTitle":"أشيل {email}؟","users.removeBody":"مش هيقدر يفتح التطبيق خلاص. وبياناته بتفضل زي ما هي.","act.remove":"شيل","toast.emailGone":"{email} مش هيقدر يفتح التطبيق خلاص","set.planAmounts":"المبالغ المخططة","set.planAmountsHint":"اضغط أي مبلغ تغيّر مخطط الشهر. الإجماليات تحت هتتغير معاك.",
     "set.planBreak":"مصاريف {exp} + توفير {save} + استثمار {inv}","plan.totalLabel":"إجمالي المخطط","cats.colour":"تغيير اللون","cats.hide":"إخفاء (من غير حركات)","cats.hideUsed":"البند ده فيه حركات. امسحه عشان تنقلها لبند تاني.","cats.hidden":"اتخفي: {name}","toast.colourSet":"اللون اتغير: {name}",
     "toast.xlsxDone":"اتضاف {months} شهر و{entries} حركة جديدة","toast.xlsxNone":"مفيش جداول شهرية في الملف ده","toast.badExcel":"مش قادر أقرأ ملف الإكسل ده. افتحه في إكسل أو Google Sheets واحفظه .xlsx (أو CSV) وجرب تاني.","toast.cleared":"اتمسح الشهر","toast.alreadyEmpty":"الشهر فاضي أصلاً",
@@ -1689,7 +1737,7 @@ function collectEntries(db){
 }
 function putEntry(db, month, entry){
   if(!db.months[month]) db.months[month] = {plan:{}, planIncome:{}, planUpd:0, saving:0, savingUpd:0,
-    invest:0, investUpd:0, counted:null, countedUpd:0, grp:"", l9:0, tx:[]};
+    invest:0, investUpd:0, counted:null, countedUpd:0, countedSpent:null, countedIncome:null, grp:"", l9:0, tx:[]};
   var tx = db.months[month].tx || (db.months[month].tx = []);
   for(var i = 0; i < tx.length; i++){ if(tx[i] && tx[i].id === entry.id){ tx[i] = entry; return; } }
   tx.push(entry);
@@ -1916,8 +1964,17 @@ function normalizeDB(obj){
       db.months[k] = {plan:plan, planIncome:planIncome, planUpd:num(m.planUpd)||0,
                       saving:saving, savingUpd:savingUpd,
                       invest:num(m.invest), investUpd:num(m.investUpd)||0,
+                      /* the planned figure is kept apart from the actual one;
+                         null means "never set", and then the month shows the
+                         figure it always showed, so no stored total moves */
+                      planSaving:(m.planSaving === null || m.planSaving === undefined || m.planSaving === "") ? null : Math.max(0, num(m.planSaving)),
+                      planSavingUpd:num(m.planSavingUpd)||0,
+                      planInvest:(m.planInvest === null || m.planInvest === undefined || m.planInvest === "") ? null : Math.max(0, num(m.planInvest)),
+                      planInvestUpd:num(m.planInvestUpd)||0,
                       counted:(m.counted === null || m.counted === undefined || m.counted === "") ? null : num(m.counted),
                       countedUpd:num(m.countedUpd)||0,
+                      countedSpent:(m.countedSpent === null || m.countedSpent === undefined || m.countedSpent === "") ? null : num(m.countedSpent),
+                      countedIncome:(m.countedIncome === null || m.countedIncome === undefined || m.countedIncome === "") ? null : num(m.countedIncome),
                       grp:(m.grp ? String(m.grp) : ""), l9:(m.l9?1:0), tx:tx};
     }
   }
@@ -2100,6 +2157,8 @@ function mergeDB(a, b){
     Object.keys(txMap).forEach(function(id){ tx.push(txMap[id]); });
     var savingNewer = num(ma.savingUpd) >= num(mb.savingUpd) ? ma : mb;
     var investNewer = num(ma.investUpd) >= num(mb.investUpd) ? ma : mb;
+    var psNewer = num(ma.planSavingUpd) >= num(mb.planSavingUpd) ? ma : mb;
+    var piNewer = num(ma.planInvestUpd) >= num(mb.planInvestUpd) ? ma : mb;
     var countedNewer = num(ma.countedUpd) >= num(mb.countedUpd) ? ma : mb;
     out.months[k] = {
       plan: plan, planIncome: planIncome,
@@ -2108,8 +2167,14 @@ function mergeDB(a, b){
       savingUpd: Math.max(num(ma.savingUpd), num(mb.savingUpd)),
       invest: num(investNewer.invest),
       investUpd: Math.max(num(ma.investUpd), num(mb.investUpd)),
+      planSaving: (psNewer.planSaving === null || psNewer.planSaving === undefined) ? null : Math.max(0, num(psNewer.planSaving)),
+      planSavingUpd: Math.max(num(ma.planSavingUpd), num(mb.planSavingUpd)),
+      planInvest: (piNewer.planInvest === null || piNewer.planInvest === undefined) ? null : Math.max(0, num(piNewer.planInvest)),
+      planInvestUpd: Math.max(num(ma.planInvestUpd), num(mb.planInvestUpd)),
       counted: (countedNewer.counted === null || countedNewer.counted === undefined) ? null : num(countedNewer.counted),
       countedUpd: Math.max(num(ma.countedUpd), num(mb.countedUpd)),
+      countedSpent: (countedNewer.countedSpent === null || countedNewer.countedSpent === undefined) ? null : num(countedNewer.countedSpent),
+      countedIncome: (countedNewer.countedIncome === null || countedNewer.countedIncome === undefined) ? null : num(countedNewer.countedIncome),
       grp: (num(ma.planUpd) >= num(mb.planUpd) ? (ma.grp || "") : (mb.grp || "")),
       l9: (num(ma.planUpd) >= num(mb.planUpd) ? (ma.l9||0) : (mb.l9||0)),
       tx: tx
@@ -2174,6 +2239,8 @@ function liveSources(){ return DB.sources.filter(function(s){ return !s.del; });
 /* ================= category icons (inline SVG, offline) ================= */
 var ICONS = {
   savings: '<path d="M12 3v18"/><path d="M17 7H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+  invest:      '<path d="M4 16.5 9.5 11l3.5 3.5L20 7.5"/><path d="M20 12.5v-5h-5"/>',
+  deficit:     '<path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 20h15"/>',
   food:        '<path d="M6 8h12l-1.2 12.5H7.2L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
   groceries:   '<path d="M4 9h16l-1.6 10.5H5.6L4 9z"/><path d="M8.5 9 12 3.5 15.5 9"/>',
   eatingout:   '<path d="M8 3v7a2 2 0 0 0 4 0V3"/><path d="M10 10v11"/><path d="M16.5 3c2 2.2 2 5.3 0 7.5V21"/>',
@@ -2720,7 +2787,9 @@ function getMonth(y,m,create){
       saving: prev ? num(prev.saving) : (fresh ? fresh.saving : SEED_SAVING),
       savingUpd: 0,
       invest: prev ? num(prev.invest) : (fresh ? fresh.invest : SEED_INVEST),
-      investUpd: 0, counted: null, countedUpd: 0, grp: "", l9: 0, tx: []
+      investUpd: 0,
+      planSaving: null, planSavingUpd: 0, planInvest: null, planInvestUpd: 0,
+      counted: null, countedUpd: 0, countedSpent: null, countedIncome: null, grp: "", l9: 0, tx: []
     };
   }
   return DB.months[k] || null;
@@ -2806,10 +2875,41 @@ function countedCash(y, m){
   if(mm.counted === null || mm.counted === undefined) return null;
   return num(mm.counted);
 }
+/* everything spent in that month since he counted the cash. The month stores
+   what had already been spent at the moment of counting, so the number falls by
+   exactly what he records afterwards, and rises again if he deletes an entry.
+   A database counted before this existed has no stored baseline: for those the
+   count's own timestamp is the line, and entries stamped after it count. */
+function movedSinceCount(y, m){
+  var mm = DB.months[keyOf(y, m)];
+  if(!mm) return {spent: 0, income: 0};
+  var tot = monthTotals(y, m);
+  if(mm.countedSpent !== null && mm.countedSpent !== undefined){
+    return {spent: Math.max(0, num(tot.expense) - num(mm.countedSpent)),
+            income: Math.max(0, num(tot.income) - num(mm.countedIncome))};
+  }
+  var base = num(mm.countedUpd), spent = 0, income = 0;
+  (mm.tx || []).forEach(function(x){
+    if(!x || x.del) return;
+    if(num(x.upd) <= base) return;
+    if(x.type === "income") income += num(x.amount); else spent += num(x.amount);
+  });
+  return {spent: spent, income: income};
+}
+function spentSinceCount(y, m){ return movedSinceCount(y, m).spent; }
+function incomeSinceCount(y, m){ return movedSinceCount(y, m).income; }
+/* the big number on Home: the cash he counted, less what he has spent since,
+   plus anything that came in since */
+function cashLeft(y, m){
+  var c = countedCash(y, m);
+  if(c === null) return null;
+  var mv = movedSinceCount(y, m);
+  return c - mv.spent + mv.income;
+}
 /* deficit = what the app says is left minus the cash he actually has: the money
    that went somewhere he never recorded. null until he counts. */
 function monthDeficit(y, m){
-  var c = countedCash(y, m);
+  var c = cashLeft(y, m);
   if(c === null) return null;
   return leftToSpend(y, m) - c;
 }
@@ -2840,12 +2940,27 @@ function investPot(){
 function totalInvested(){
   return num((DB.openingInvest || {}).value) + investPot();
 }
+/* The planned saving and investment are their own numbers. A month that never
+   had one set falls back to the figure it has always shown (its saving /
+   investment), so every month he already has keeps exactly the plan total it
+   had, and only a month he edits gets a separate planned figure. */
+function planSavingOf(mm){
+  if(!mm) return 0;
+  return (mm.planSaving === null || mm.planSaving === undefined) ? num(mm.saving) : num(mm.planSaving);
+}
+function planInvestOf(mm){
+  if(!mm) return 0;
+  return (mm.planInvest === null || mm.planInvest === undefined) ? num(mm.invest) : num(mm.planInvest);
+}
 function totalPlanned(y,m){
   var tot = monthTotals(y,m);
   var inst = committedFor(y,m);
-  return {expense: tot.planExpense, saving: tot.saving, invest: tot.invest,
+  var mm = getMonth(y,m,false);
+  var ps = planSavingOf(mm), pi = planInvestOf(mm);
+  return {expense: tot.planExpense, saving: ps, invest: pi,
+          savingActual: tot.saving, investActual: tot.invest,
           installments: inst.monthly,
-          total: tot.planExpense + tot.saving + tot.invest,
+          total: tot.planExpense + ps + pi,
           income: tot.planIncome};
 }
 function savingsInYear(y){
@@ -3484,13 +3599,18 @@ function renderHome(){
   var countedNow = countedCash(cur.y, cur.m);
   var cash = $("hCash");
   var cashLabel = $("hCashLabel");
+  /* after counting, the big number is the counted cash minus everything spent
+     since, so it falls with every expense he records */
+  var cashNow = cashLeft(cur.y, cur.m);
+  var mv = movedSinceCount(cur.y, cur.m);
+  var since = mv.spent;
   if(countedNow === null){
     cash.textContent = fmt(remain);
     cash.className = "v " + (remain < 0 ? "neg" : "pos");
     if(cashLabel) cashLabel.textContent = t("home.left");
   } else {
-    cash.textContent = fmt(countedNow);
-    cash.className = "v pos";
+    cash.textContent = fmt(cashNow);
+    cash.className = "v " + (cashNow < 0 ? "neg" : "pos");
     if(cashLabel) cashLabel.textContent = t("home.inHand");
   }
   $("hExpense").textContent = fmt(tot.expense);
@@ -3499,7 +3619,11 @@ function renderHome(){
         income: fmt(tot.income), saving: fmt(tot.saving), invest: fmt(tot.invest),
         inst: fmt(inst.monthly), plan: fmt(tot.planExpense)
       })
-    : t("home.heroProjection", {left: fmt(remain)});
+    : (mv.income > 0
+        ? t("home.heroCountedBoth", {counted: fmt(countedNow), out: fmt(mv.spent), inc: fmt(mv.income), left: fmt(remain)})
+        : (since > 0
+            ? t("home.heroCounted", {counted: fmt(countedNow), since: fmt(since), left: fmt(remain)})
+            : t("home.heroProjection", {left: fmt(remain)})));
   var clearBtn = $("hClearCount");
   if(clearBtn) clearBtn.style.display = (countedNow === null) ? "none" : "";
   $("instMonthly").textContent = fmt(inst.monthly);
@@ -3775,6 +3899,17 @@ function renderBudget(){
         '<span class="diffpill">'+(diff===0?"0":(diff>0?"+":"")+fmt(diff))+'</span></td>'+
     '</tr>';
   }
+  /* a pot block: the plan is his to set, the actual is what was really moved */
+  function potRow(icon, color, label, plan, act, cls, attr){
+    var diff = plan - act;
+    return '<tr class="savrow '+cls+'">'+
+      '<td class="cat-en">'+catIcon(icon, color, 24, "tbl")+esc(label)+'</td>'+
+      '<td class="p" data-l="'+esc(t("budget.plan"))+'"><button type="button" class="planBtn" '+attr+'="1">'+
+        '<span class="pv">'+fmt(plan)+'</span><span class="pen">&#9998;</span></button></td>'+
+      '<td class="a" data-l="'+esc(t("budget.actual"))+'">'+fmt(act)+'</td>'+
+      '<td class="v '+(diff<0?"neg":(diff>0?"pos":""))+'" data-l="'+esc(t("budget.diff"))+'">'+
+        '<span class="diffpill">'+(diff===0?"0":(diff>0?"+":"")+fmt(diff))+'</span></td></tr>';
+  }
   function walk(c, depth){
     var kids = childrenOf(c.id);
     var own = num(mm.plan[c.id]);
@@ -3805,21 +3940,19 @@ function renderBudget(){
     '<td class="p num" data-l="'+esc(t("budget.plan"))+'">'+fmt(tot.planExpense)+'</td>'+
     '<td class="a" data-l="'+esc(t("budget.actual"))+'">'+fmt(tot.expense)+'</td>'+
     '<td class="v '+(dTot<0?"neg":"pos")+'" data-l="'+esc(t("budget.diff"))+'">'+(dTot>0?"+":"")+fmt(dTot)+'</td></tr>'+
-    /* savings reads as part of the same list, but it is not an expense: it sits
-       under the expense total and is added to the month's plan separately */
-    '<tr class="savrow">'+
-    '<td class="cat-en">'+catIcon("savings", "#0ea5e9", 24, "tbl")+esc(t("budget.savings"))+'</td>'+
-    '<td class="p" data-l="'+esc(t("budget.plan"))+'"><button type="button" class="planBtn" data-edit-saving="1">'+
-      '<span class="pv">'+fmt(tot.saving)+'</span><span class="pen">&#9998;</span></button></td>'+
-    '<td class="a" data-l="'+esc(t("budget.actual"))+'">'+fmt(tot.saving)+'</td>'+
-    '<td class="v" data-l="'+esc(t("budget.diff"))+'"><span class="diffpill">0</span></td></tr>'+
+    /* savings and investment are not expenses: each sits under the expense
+       total in its own orange block, and the plan is added to the month's plan
+       separately from what was actually put aside */
+    potRow("savings", "#f59e0b", t("budget.savings"), planSavingOf(mm), tot.saving, "saveblk", "data-plan-saving")+
+    potRow("invest", "#f59e0b", t("budget.invest"), planInvestOf(mm), tot.invest, "invblk", "data-plan-invest")+
     /* deficit: what came in and was never recorded. Presentation only, it is
        not part of the expense plan and it is not added to any total */
     '<tr class="savrow" style="background:transparent">'+
     '<td class="cat-en">'+catIcon("deficit", "#f59e0b", 24, "tbl")+esc(t("budget.deficit"))+'</td>'+
     '<td class="p" data-l="'+esc(t("budget.plan"))+'">—</td>'+
     '<td class="a" data-l="'+esc(t("budget.actual"))+'">'+(function(){ var d = monthDeficit(cur.y, cur.m); return d === null ? "—" : fmt(d); })()+'</td>'+
-    '<td class="v" data-l="'+esc(t("budget.diff"))+'"></td></tr>';
+    '<td class="v" data-l="'+esc(t("budget.diff"))+'"></td></tr>'+
+    '<tr class="pnl"><td colspan="4">'+esc(t("budget.planVsActual"))+'</td></tr>';
 
   var ih = "";
   liveSources().forEach(function(s){
@@ -5268,7 +5401,7 @@ function makeDefaultPlan(){
   DB.sources.forEach(function(s){ planIncome[s.id] = num(mm.planIncome[s.id]); });
   var from = keyOf(cur.y, cur.m), now = nowMs();
   DB.planDefault = {plan: plan, planIncome: planIncome,
-    saving: num(mm.saving), invest: num(mm.invest), upd: now, from: from};
+    saving: planSavingOf(mm), invest: planInvestOf(mm), upd: now, from: from};
   /* the months after it that are still empty start from this plan too */
   Object.keys(DB.months).forEach(function(k){
     if(k <= from) return;
@@ -5277,8 +5410,9 @@ function makeDefaultPlan(){
     if((m2.tx || []).some(function(x){ return !x.del; })) return;
     DB.cats.forEach(function(c){ m2.plan[c.id] = num(plan[c.id]); });
     DB.sources.forEach(function(s){ m2.planIncome[s.id] = num(planIncome[s.id]); });
-    m2.saving = num(mm.saving); m2.invest = num(mm.invest);
+    m2.saving = planSavingOf(mm); m2.invest = planInvestOf(mm);
     m2.planUpd = now; m2.savingUpd = now; m2.investUpd = now;
+    m2.planSaving = null; m2.planSavingUpd = 0; m2.planInvest = null; m2.planInvestUpd = 0;
   });
   saveDB(); renderAll(); scheduleSync();
   toast(t("toast.defaultPlan", {month: fmtMonth(cur.m, cur.y)}));
@@ -5294,16 +5428,39 @@ function copyBudgetFromPrev(){
   mm.planIncome = {};
   DB.sources.forEach(function(s){ mm.planIncome[s.id] = num(prev.planIncome[s.id]); });
   mm.planUpd = nowMs();
+  mm.planSaving = planSavingOf(prev); mm.planSavingUpd = nowMs();
+  mm.planInvest = planInvestOf(prev); mm.planInvestUpd = nowMs();
   saveDB(); renderAll(); scheduleSync();
   toast(t("toast.planCopied"));
 }
 function setSaving(v){
   var mm = getMonth(cur.y, cur.m, true);
+  /* the plan is not the actual: pin the plan at what it showed before the
+     actual changes, so typing an actual amount cannot move the plan with it */
+  if(mm.planSaving === null || mm.planSaving === undefined){
+    mm.planSaving = num(mm.saving);
+    mm.planSavingUpd = nowMs();
+  }
   mm.saving = Math.max(0, num(v));
   mm.savingUpd = nowMs();
   saveDB();
-  renderHome();
-  renderStats();
+  renderAll();
+  scheduleSync();
+}
+function setPlanSaving(v){
+  var mm = getMonth(cur.y, cur.m, true);
+  mm.planSaving = Math.max(0, num(v));
+  mm.planSavingUpd = nowMs();
+  saveDB();
+  renderAll();
+  scheduleSync();
+}
+function setPlanInvest(v){
+  var mm = getMonth(cur.y, cur.m, true);
+  mm.planInvest = Math.max(0, num(v));
+  mm.planInvestUpd = nowMs();
+  saveDB();
+  renderAll();
   scheduleSync();
 }
 /* ---------------- alerts ---------------- */
@@ -5389,6 +5546,8 @@ function clearCounted(){
   pushUndo();
   mm.counted = null;
   mm.countedUpd = nowMs();
+  mm.countedSpent = null;
+  mm.countedIncome = null;
   saveDB(); renderAll(); scheduleSync();
 }
 function setCounted(v){
@@ -5396,6 +5555,10 @@ function setCounted(v){
   pushUndo();
   mm.counted = Math.max(0, num(v));
   mm.countedUpd = nowMs();
+  /* what had already been spent when he counted, so the number can fall from here */
+  var at = monthTotals(cur.y, cur.m);
+  mm.countedSpent = num(at.expense);
+  mm.countedIncome = num(at.income);
   saveDB(); renderAll(); scheduleSync();
   var d = monthDeficit(cur.y, cur.m);
   toast(t("toast.counted", {amount: fmt(d === null ? 0 : d)}));
@@ -5520,11 +5683,14 @@ function confirmUserRemove(em){
 }
 function setInvest(v){
   var mm = getMonth(cur.y, cur.m, true);
+  if(mm.planInvest === null || mm.planInvest === undefined){
+    mm.planInvest = num(mm.invest);
+    mm.planInvestUpd = nowMs();
+  }
   mm.invest = Math.max(0, num(v));
   mm.investUpd = nowMs();
   saveDB();
-  renderHome();
-  renderStats();
+  renderAll();
   scheduleSync();
 }
 function addSubCategory(parentId){
@@ -6173,10 +6339,18 @@ function bind(){
     if(el){ deletePlan(el.getAttribute("data-plan-del")); return; }
     el = e.target.closest ? e.target.closest("[data-merge-cat]") : null;
     if(el){ mergeCategory(el.getAttribute("data-merge-cat")); return; }
-    el = e.target.closest ? e.target.closest("[data-edit-saving]") : null;
+    el = e.target.closest ? e.target.closest("[data-plan-saving]") : null;
     if(el){
-      askAmount({title: t("home.editSaving"), sub: fmtMonth(cur.m, cur.y), value: num(getMonth(cur.y, cur.m, true).saving)},
-        function(v){ setSaving(v); });
+      askAmount({title: t("home.editPlanSaving"), sub: fmtMonth(cur.m, cur.y),
+                 value: planSavingOf(getMonth(cur.y, cur.m, true))},
+        function(v){ setPlanSaving(v); });
+      return;
+    }
+    el = e.target.closest ? e.target.closest("[data-plan-invest]") : null;
+    if(el){
+      askAmount({title: t("home.editPlanInvest"), sub: fmtMonth(cur.m, cur.y),
+                 value: planInvestOf(getMonth(cur.y, cur.m, true))},
+        function(v){ setPlanInvest(v); });
       return;
     }
     el = e.target.closest ? e.target.closest("[data-colour-cat]") : null;
