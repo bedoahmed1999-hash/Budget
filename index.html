@@ -44,6 +44,7 @@ try {
   --in:#067647; --in-soft:#e3f6ec; --out:#b42318; --out-soft:#fee4e2;
   --warn:#b45309; --shadow:0 1px 2px rgba(10,16,32,.06),0 10px 26px rgba(10,16,32,.08);
   --nav-h:66px;
+  --undo-h:46px;
 }
 html[data-theme="dark"]{
   --bg:#080d18; --card:#111a2b; --card2:#162134; --line:#22304a;
@@ -67,7 +68,7 @@ body{
   background:var(--bg); color:var(--text);
   font-family:"SF Arabic","Noto Kufi Arabic","Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;
   font-size:15px; line-height:1.5; overscroll-behavior-y:contain;
-  padding-bottom:calc(var(--nav-h) + 62px + env(safe-area-inset-bottom));
+  padding-bottom:calc(var(--nav-h) + 62px + env(safe-area-inset-bottom) + var(--undo-h));
 }
 .num{direction:ltr; unicode-bidi:isolate; font-variant-numeric:tabular-nums}
 .cat-en{unicode-bidi:plaintext}
@@ -237,22 +238,29 @@ nav.tabs button.fab .circle{
   box-shadow:0 6px 18px rgba(11,116,209,.35)
 }
 nav.tabs button.fab .circle svg{width:24px;height:24px;stroke-width:2.4}
+/* a slim strip docked above the tab bar: it is part of the frame, not a float
+   over the rows, and the page keeps room for it so no row can hide behind it */
 .undoredo{
-  position:fixed;inset-inline-start:10px;bottom:calc(var(--nav-h) + 10px + env(safe-area-inset-bottom));
-  z-index:40;display:flex;align-items:center;padding:3px;border-radius:99px;
-  background:var(--card);border:1px solid var(--line);box-shadow:0 6px 20px rgba(15,23,42,.22)
+  position:fixed;inset-inline:0;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom));
+  z-index:40;height:var(--undo-h);box-sizing:border-box;
+  display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;
+  background:var(--bg);border-top:1px solid var(--line);
+  box-shadow:0 -8px 16px -14px rgba(0,0,0,.55)
 }
 .undoredo button{
-  width:40px;height:40px;border:0;border-radius:99px;background:transparent;color:var(--text);
-  display:grid;place-items:center;cursor:pointer;transition:transform .12s,opacity .15s,background .15s
+  height:34px;min-width:96px;padding:0 14px;border-radius:11px;
+  border:1px solid var(--line);background:var(--card);color:var(--text);
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  font:inherit;font-size:13px;font-weight:700;cursor:pointer;
+  transition:transform .12s,opacity .15s,background .15s
 }
-.undoredo button + button{border-inline-start:1px solid var(--line);border-start-start-radius:0;border-end-start-radius:0}
-.undoredo button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.undoredo button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
 .undoredo button[disabled]{opacity:.32;cursor:default}
-.undoredo button:not([disabled]):active{transform:scale(.92);background:var(--card2)}
+.undoredo button:not([disabled]):active{transform:scale(.96);background:var(--card2)}
+body.on-add{padding-bottom:calc(var(--nav-h) + 62px + env(safe-area-inset-bottom))}
 body.on-add .undoredo{display:none}
 .toast{
-  position:fixed;bottom:calc(var(--nav-h) + 64px + env(safe-area-inset-bottom));inset-inline:0;
+  position:fixed;bottom:calc(var(--nav-h) + var(--undo-h) + 16px + env(safe-area-inset-bottom));inset-inline:0;
   margin:0 auto;width:max-content;max-width:88%;background:#0f172a;color:#fff;
   padding:10px 16px;border-radius:12px;font-size:13px;font-weight:600;z-index:50;
   opacity:0;transform:translateY(8px);transition:.22s;pointer-events:none
@@ -639,6 +647,9 @@ input[type="number"],.num{font-variant-numeric:tabular-nums}
 /* the keyboard is over the page, not shrinking it, so the page keeps room to
    scroll the chips and the Save button above it */
 body.kb-open{padding-bottom:calc(var(--nav-h) + 62px + env(safe-area-inset-bottom) + var(--kb,0px))}
+/* a category with nothing spent this month is still listed, quietly */
+.topcat.none{opacity:.62}
+.topcat.none .topcat-track{display:none}
 </style>
 </head>
 <body>
@@ -672,7 +683,7 @@ body.kb-open{padding-bottom:calc(var(--nav-h) + 62px + env(safe-area-inset-botto
           </div>
           <div class="divider"></div>
           <div class="hero-col">
-            <div class="k" data-i18n="home.left">Left of income</div>
+            <div class="k" id="hCashLabel" data-i18n="home.left">Left of income</div>
             <div class="v pos" id="hCash">0</div>
           </div>
         </div>
@@ -683,9 +694,18 @@ body.kb-open{padding-bottom:calc(var(--nav-h) + 62px + env(safe-area-inset-botto
           <span style="display:flex;align-items:center;gap:8px">
             <span id="hDeficit" style="font-weight:800;font-size:18px;direction:ltr;font-variant-numeric:tabular-nums">—</span>
             <span id="hCountBtn" class="linkbtn" style="font-size:.85em;min-height:0;padding:4px 6px" data-i18n="home.countCash">Count cash</span>
+            <span id="hClearCount" class="linkbtn" style="display:none;font-size:.85em;min-height:0;padding:4px 6px" data-i18n="home.clearCount">Clear</span>
           </span>
         </div>
         <div class="note" id="hDeficitNote" style="margin-top:4px" data-i18n="home.deficitHint">Tap to enter the cash you have in hand.</div>
+      </div>
+
+      <div class="card" id="todayCard">
+        <h2 style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+          <span data-i18n="home.todayTitle">Today's expenses</span>
+          <span class="num" id="hTodayTotal" style="font-size:.85em;color:var(--muted)"></span>
+        </h2>
+        <div id="hToday"></div>
       </div>
 
       <div class="card" id="planCard" style="padding:12px 14px">
@@ -759,7 +779,7 @@ body.kb-open{padding-bottom:calc(var(--nav-h) + 62px + env(safe-area-inset-botto
       </div>
 
       <div class="card">
-        <h2 data-i18n="home.recent">Recent entries</h2>
+        <h2 data-i18n="home.earlier">Earlier entries</h2>
         <div id="hRecent"></div>
         <button class="btn ghost" id="hToggleAll">—</button>
       </div>
@@ -1136,8 +1156,8 @@ body.kb-open{padding-bottom:calc(var(--nav-h) + 62px + env(safe-area-inset-botto
       <span class="circle"><svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg></span>
     </button>
     <button data-view="year" data-i18n-aria="nav.year">
-      <svg viewBox="0 0 24 24"><path d="M5 20V10"/><path d="M12 20V4"/><path d="M19 20v-7"/></svg>
-      <span data-i18n="nav.year">Year</span>
+      <svg viewBox="0 0 24 24"><rect x="3.6" y="3.6" width="7.2" height="7.2" rx="1.8"/><rect x="13.2" y="3.6" width="7.2" height="7.2" rx="1.8"/><rect x="3.6" y="13.2" width="7.2" height="7.2" rx="1.8"/><rect x="13.2" y="13.2" width="7.2" height="7.2" rx="1.8"/></svg>
+      <span data-i18n="nav.year">Statistics</span>
     </button>
     <button data-view="settings" data-i18n-aria="nav.settings">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M4.6 4.6l1.7 1.7M17.7 17.7l1.7 1.7M2.8 12h2.4M18.8 12h2.4M4.6 19.4l1.7-1.7M17.7 6.3l1.7-1.7"/></svg>
@@ -1149,9 +1169,11 @@ body.kb-open{padding-bottom:calc(var(--nav-h) + 62px + env(safe-area-inset-botto
 <div class="undoredo" id="undoRedo">
   <button type="button" id="undoBtn" data-i18n-aria="act.undo" aria-label="Undo" disabled>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 14.5 4.5 9.5l5-5"/><path d="M4.5 9.5h9.2a5.8 5.8 0 0 1 0 11.6H10"/></svg>
+    <span data-i18n="act.undo">Undo</span>
   </button>
   <button type="button" id="redoBtn" data-i18n-aria="act.redo" aria-label="Redo" disabled>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 14.5l5-5-5-5"/><path d="M19.5 9.5h-9.2a5.8 5.8 0 0 0 0 11.6H14"/></svg>
+    <span data-i18n="act.redo">Redo</span>
   </button>
 </div>
 
@@ -1206,13 +1228,13 @@ if(FIREBASE.emulator && FIREBASE.emulator.firestore){
 var STR = {
   en: {
     "app.title":"Budget",
-    "nav.home":"Home","nav.budget":"Budget","nav.add":"Add entry","nav.year":"Year","nav.settings":"Settings",
+    "nav.home":"Home","nav.budget":"Budget","nav.add":"Add entry","nav.year":"Statistics","nav.settings":"Settings",
     "month.prev":"Previous month","month.next":"Next month",
     "sync.aria":"Sync status","sync.ok":"Synced","sync.busy":"Syncing…","sync.off":"Offline",
     "sync.error":"Not synced","sync.local":"On device","sync.signedout":"Signed out",
     "month.sub":"Spent {spent} · Income {income}","banner.config":"No Firebase config yet, so everything stays on this device. Open firebase-config.js and paste your config (see SETUP-FIREBASE.md).",
     "home.spent":"Spent this month","home.left":"Left to spend","home.income":"Actual income","home.avg":"Daily average",
-    "home.vsPlan":"Spent vs plan","home.top":"Biggest categories","home.recent":"Recent entries",
+    "home.vsPlan":"Spent vs plan","home.top":"Monthly expenses","home.recent":"Recent entries",
     "home.saveMonth":"This month savings","home.savePot":"Total saved","home.totalSaved":"Total saved",
     "home.investMonth":"This month investment","home.investTotal":"Total invested",
     "home.investHint":"Taken out of this month's budget too, like savings. Total invested is your opening investment plus every monthly amount.",
@@ -1307,7 +1329,11 @@ var STR = {
     "toast.importConfirm":"The file will be merged with your data. Continue?","toast.imported":"Backup merged",
     "toast.readFail":"Could not read that file",
     "subs.note":"3,400 a year \u00f7 12 \u2248 283, plus 100 monthly = 383, taken from Leisure",
-    "home.editTotalSaved":"Total saved","home.editTotalInvested":"Total invested","toast.totalSet":"Total is now {amount}","budget.savings":"Savings","home.totalEditHint":"The opening balance adjusts to match.","home.takeOut":"Take out","home.takenOut":"Taken out","home.takeOutTitle":"Take out of savings","home.takeOutSub":"Lowers the total saved. Income and expenses stay as they are.","toast.tookOut":"Took {amount} out. Total saved is now {total}.","budget.deficit":"Deficit","home.deficitHint":"Tap to enter the cash you have in hand. The gap against what the app says is left is the deficit.","home.deficitNone":"Not counted yet","home.countCash":"Count cash","budget.rollupOwn":"+ {kids} = {total}","budget.fitTotal":"Keep {total}","act.undo":"Undo","act.redo":"Redo","stats.modeMonth":"Month","stats.modeYear":"Year","stats.thisMonth":"This month","sync.denied":"Firestore refused this account. Ask the manager to add this email, then try again.","toast.undone":"Taken back","toast.redone":"Put back","toast.undoRedo":"Undo and redo the last edit","toast.undoHint":"Tap Undo to take it back","toast.fitTotal":"{name} now totals {total}","home.countTitle":"How much do you actually have?","home.countSub":"The app says {left} is left this month. Enter the cash in your hand and the difference is the deficit.","home.deficitSet":"App said {left} · you counted {counted}","toast.counted":"Deficit this month: {amount}","set.deficitAlert":"End-of-month deficit reminder (25th to the last day)","set.billsAlert":"Household bills reminder (first 6 days)","set.alertsInApp":"These reminders appear when the app is open, through your phone's notification system. A closed app cannot be woken without push, which this build does not have.","notif.deficitTitle":"Where did the money go?","notif.deficitBody":"Deficit so far: {amount}. Record what you spent before the month closes.","notif.deficitNoCount":"Count the cash you have in hand and enter it, and the app will show where the money went.","notif.billsTitle":"Don't forget the household bills","notif.billsBody":"Bills planned {plan}, spent so far {spent}.",
+    "home.editTotalSaved":"Total saved","home.editTotalInvested":"Total invested","toast.totalSet":"Total is now {amount}","budget.savings":"Savings","home.totalEditHint":"The opening balance adjusts to match.","home.takeOut":"Take out","home.takenOut":"Taken out","home.takeOutTitle":"Take out of savings","home.takeOutSub":"Lowers the total saved. Income and expenses stay as they are.","toast.tookOut":"Took {amount} out. Total saved is now {total}.","budget.deficit":"Deficit","home.deficitHint":"Tap to enter the cash you have in hand. The gap against what the app says is left is the deficit.","home.deficitNone":"Not counted yet","home.countCash":"Count cash",
+    "home.clearCount":"Clear",
+    "home.todayTitle":"Today's expenses","home.todayNone":"Nothing added today yet.",
+    "home.earlier":"Earlier entries","home.earlierNone":"Nothing else this month yet.",
+    "home.inHand":"Cash in hand","home.heroProjection":"The app's own figure was {left}.","budget.rollupOwn":"+ {kids} = {total}","budget.fitTotal":"Keep {total}","act.undo":"Undo","act.redo":"Redo","stats.modeMonth":"Month","stats.modeYear":"Year","stats.thisMonth":"This month","sync.denied":"Firestore refused this account. Ask the manager to add this email, then try again.","toast.undone":"Taken back","toast.redone":"Put back","toast.undoRedo":"Undo and redo the last edit","toast.undoHint":"Tap Undo to take it back","toast.fitTotal":"{name} now totals {total}","home.countTitle":"How much do you actually have?","home.countSub":"The app says {left} is left this month. Enter the cash in your hand and the difference is the deficit.","home.deficitSet":"App said {left} · you counted {counted}","toast.counted":"Deficit this month: {amount}","set.deficitAlert":"End-of-month deficit reminder (25th to the last day)","set.billsAlert":"Household bills reminder (first 6 days)","set.alertsInApp":"These reminders appear when the app is open, through your phone's notification system. A closed app cannot be woken without push, which this build does not have.","notif.deficitTitle":"Where did the money go?","notif.deficitBody":"Deficit so far: {amount}. Record what you spent before the month closes.","notif.deficitNoCount":"Count the cash you have in hand and enter it, and the app will show where the money went.","notif.billsTitle":"Don't forget the household bills","notif.billsBody":"Bills planned {plan}, spent so far {spent}.",
     "users.more":"More actions","users.removeEmail":"Remove this email","users.removeTitle":"Remove {email}?","users.removeBody":"They will not be able to open the app. Removing one keeps their data.","act.remove":"Remove","toast.emailGone":"{email} can no longer open the app","set.planAmounts":"Planned amounts","set.planAmountsHint":"Tap any amount to change this month's plan. The totals below follow as you edit.","plan.totalLabel":"Plan total","cats.colour":"Change colour","cats.hide":"Hide (no entries)","cats.hideUsed":"This category has entries. Delete it to move them somewhere else.","cats.hidden":"Hidden: {name}","toast.colourSet":"Colour changed: {name}",
     "toast.xlsxDone":"Imported {months} months and {entries} new entries","toast.xlsxNone":"No monthly tables found in that file","toast.badExcel":"Could not read that Excel file. Open it in Excel or Google Sheets, save it as .xlsx (or CSV), then try again.","toast.cleared":"Month cleared","toast.alreadyEmpty":"This month is already empty",
     "toast.synced":"Synced","toast.signedOut":"Signed out","toast.saveFail":"Could not save on this device","toast.nameEmpty":"Type a name",
@@ -1324,13 +1350,13 @@ var STR = {
   },
   ar: {
     "app.title":"الميزانية",
-    "nav.home":"الرئيسية","nav.budget":"الميزانية","nav.add":"إضافة حركة","nav.year":"السنة","nav.settings":"الإعدادات",
+    "nav.home":"الرئيسية","nav.budget":"الميزانية","nav.add":"إضافة حركة","nav.year":"إحصائيات","nav.settings":"الإعدادات",
     "month.prev":"الشهر السابق","month.next":"الشهر التالي",
     "sync.aria":"حالة المزامنة","sync.ok":"متزامن","sync.busy":"بيزامن…","sync.off":"أوفلاين",
     "sync.error":"مش متزامن","sync.local":"على الجهاز","sync.signedout":"مش داخل",
     "month.sub":"مصروف {spent} · دخل {income}","banner.config":"إعدادات Firebase لسه فاضية، فالبيانات محفوظة على الجهاز ده بس. افتح index.html وحط الـ config (خطوات SETUP.md).",
     "home.spent":"اتصرف الشهر ده","home.left":"فاضل للصرف","home.income":"الدخل الفعلي","home.avg":"متوسط اليوم",
-    "home.vsPlan":"المصروف مقابل المخطط","home.top":"أكبر بنود المصروف","home.recent":"آخر الحركات",
+    "home.vsPlan":"المصروف مقابل المخطط","home.top":"مصاريف الشهر","home.recent":"آخر الحركات",
     "home.saveMonth":"توفير الشهر ده","home.savePot":"إجمالي التوفير","home.totalSaved":"إجمالي التوفير",
     "home.investMonth":"استثمار الشهر ده","home.investTotal":"إجمالي الاستثمار",
     "home.investHint":"بيتخصم من ميزانية الشهر زي التوفير. إجمالي الاستثمار = رصيد البداية + كل مبلغ شهري.",
@@ -1425,7 +1451,11 @@ var STR = {
     "toast.importConfirm":"هيتم دمج الملف مع بياناتك. تكمل؟","toast.imported":"اتدمجت النسخة",
     "toast.readFail":"مش قادر أقرأ الملف",
     "subs.note":"٣٬٤٠٠ في السنة ÷ ١٢ ≈ ٢٨٣، زائد ١٠٠ شهري = ٣٨٣، مخصومة من Leisure",
-    "home.editTotalSaved":"إجمالي التوفير","home.editTotalInvested":"إجمالي الاستثمار","toast.totalSet":"الإجمالي بقى {amount}","budget.savings":"التوفير","home.totalEditHint":"رصيد البداية هيتظبط على كده.","home.takeOut":"اسحب","home.takenOut":"اتسحب","home.takeOutTitle":"اسحب من التوفير","home.takeOutSub":"بينقص من إجمالي التوفير بس. الدخل والمصروف زي ما هما.","toast.tookOut":"اتسحب {amount}. إجمالي التوفير بقى {total}.","budget.deficit":"العجز","home.deficitHint":"اضغط واكتب الكاش اللي معاك فعلاً. الفرق بينه وبين اللي التطبيق بيقول فاضل هو العجز.","home.deficitNone":"لسه متعدّش","home.countCash":"عدّ الكاش","budget.rollupOwn":"+ {kids} = {total}","budget.fitTotal":"خلي {total}","act.undo":"تراجع","act.redo":"إعادة","stats.modeMonth":"شهر","stats.modeYear":"سنة","stats.thisMonth":"الشهر ده","sync.denied":"Firebase رفض الحساب ده. اطلب من المدير يضيف الإيميل وبعدها جرب تاني.","toast.undone":"اتشالت","toast.redone":"رجعت تاني","toast.undoRedo":"تراجع عن آخر تعديل أو رجّعه","toast.undoHint":"دوس تراجع لو اتعملت بالغلط","toast.fitTotal":"{name} بقى إجماليه {total}","home.countTitle":"معاك كام فعلاً؟","home.countSub":"التطبيق بيقول فاضل {left} الشهر ده. اكتب الكاش اللي في إيدك والفرق هو العجز.","home.deficitSet":"التطبيق قال {left} · انت عدّيت {counted}","toast.counted":"العجز الشهر ده: {amount}","set.deficitAlert":"تنبيه العجز آخر الشهر (من ٢٥ لآخر الشهر)","set.billsAlert":"تنبيه فواتير البيت (أول ٦ أيام)","set.alertsInApp":"التنبيهات دي بتظهر والتطبيق مفتوح، عن طريق إشعارات الموبايل. التطبيق المقفول مش بينتبه من غير push، والنسخة دي مفيهاش push.","notif.deficitTitle":"فلوسك راحت فين؟","notif.deficitBody":"العجز لحد دلوقتي: {amount}. سجل اللي صرفته قبل الشهر ما يخلص.","notif.deficitNoCount":"عدّ الكاش اللي معاك واكتبه، والتطبيق هيوريك الفلوس راحت فين.","notif.billsTitle":"متنساش تدفع فواتير البيت","notif.billsBody":"فواتير البيت مخطط {plan}، اتصرف لحد دلوقتي {spent}.",
+    "home.editTotalSaved":"إجمالي التوفير","home.editTotalInvested":"إجمالي الاستثمار","toast.totalSet":"الإجمالي بقى {amount}","budget.savings":"التوفير","home.totalEditHint":"رصيد البداية هيتظبط على كده.","home.takeOut":"اسحب","home.takenOut":"اتسحب","home.takeOutTitle":"اسحب من التوفير","home.takeOutSub":"بينقص من إجمالي التوفير بس. الدخل والمصروف زي ما هما.","toast.tookOut":"اتسحب {amount}. إجمالي التوفير بقى {total}.","budget.deficit":"العجز","home.deficitHint":"اضغط واكتب الكاش اللي معاك فعلاً. الفرق بينه وبين اللي التطبيق بيقول فاضل هو العجز.","home.deficitNone":"لسه متعدّش","home.countCash":"عدّ الكاش",
+    "home.clearCount":"امسح",
+    "home.todayTitle":"مصاريف النهاردة","home.todayNone":"لسه مفيش حاجة اتضافت النهاردة.",
+    "home.earlier":"حركات أقدم","home.earlierNone":"مفيش حركات تانية الشهر ده.",
+    "home.inHand":"الكاش اللي معاك","home.heroProjection":"حساب التطبيق كان {left}.","budget.rollupOwn":"+ {kids} = {total}","budget.fitTotal":"خلي {total}","act.undo":"تراجع","act.redo":"إعادة","stats.modeMonth":"شهر","stats.modeYear":"سنة","stats.thisMonth":"الشهر ده","sync.denied":"Firebase رفض الحساب ده. اطلب من المدير يضيف الإيميل وبعدها جرب تاني.","toast.undone":"اتشالت","toast.redone":"رجعت تاني","toast.undoRedo":"تراجع عن آخر تعديل أو رجّعه","toast.undoHint":"دوس تراجع لو اتعملت بالغلط","toast.fitTotal":"{name} بقى إجماليه {total}","home.countTitle":"معاك كام فعلاً؟","home.countSub":"التطبيق بيقول فاضل {left} الشهر ده. اكتب الكاش اللي في إيدك والفرق هو العجز.","home.deficitSet":"التطبيق قال {left} · انت عدّيت {counted}","toast.counted":"العجز الشهر ده: {amount}","set.deficitAlert":"تنبيه العجز آخر الشهر (من ٢٥ لآخر الشهر)","set.billsAlert":"تنبيه فواتير البيت (أول ٦ أيام)","set.alertsInApp":"التنبيهات دي بتظهر والتطبيق مفتوح، عن طريق إشعارات الموبايل. التطبيق المقفول مش بينتبه من غير push، والنسخة دي مفيهاش push.","notif.deficitTitle":"فلوسك راحت فين؟","notif.deficitBody":"العجز لحد دلوقتي: {amount}. سجل اللي صرفته قبل الشهر ما يخلص.","notif.deficitNoCount":"عدّ الكاش اللي معاك واكتبه، والتطبيق هيوريك الفلوس راحت فين.","notif.billsTitle":"متنساش تدفع فواتير البيت","notif.billsBody":"فواتير البيت مخطط {plan}، اتصرف لحد دلوقتي {spent}.",
     "users.more":"خيارات","users.removeEmail":"شيل الإيميل ده","users.removeTitle":"أشيل {email}؟","users.removeBody":"مش هيقدر يفتح التطبيق خلاص. وبياناته بتفضل زي ما هي.","act.remove":"شيل","toast.emailGone":"{email} مش هيقدر يفتح التطبيق خلاص","set.planAmounts":"المبالغ المخططة","set.planAmountsHint":"اضغط أي مبلغ تغيّر مخطط الشهر. الإجماليات تحت هتتغير معاك.","plan.totalLabel":"إجمالي المخطط","cats.colour":"تغيير اللون","cats.hide":"إخفاء (من غير حركات)","cats.hideUsed":"البند ده فيه حركات. امسحه عشان تنقلها لبند تاني.","cats.hidden":"اتخفي: {name}","toast.colourSet":"اللون اتغير: {name}",
     "toast.xlsxDone":"اتضاف {months} شهر و{entries} حركة جديدة","toast.xlsxNone":"مفيش جداول شهرية في الملف ده","toast.badExcel":"مش قادر أقرأ ملف الإكسل ده. افتحه في إكسل أو Google Sheets واحفظه .xlsx (أو CSV) وجرب تاني.","toast.cleared":"اتمسح الشهر","toast.alreadyEmpty":"الشهر فاضي أصلاً",
     "toast.synced":"اتزامنت","toast.signedOut":"اتسجلت خروج","toast.saveFail":"تعذّر الحفظ على الجهاز","toast.nameEmpty":"اكتب اسم",
@@ -3359,14 +3389,30 @@ function renderHome(){
   var inst = committedFor(cur.y, cur.m);
   var remain = tot.income - tot.expense - tot.saving - tot.invest - inst.monthly;
 
+  /* once he has counted the cash for this month, the big number is what he
+     actually has in his hand, not the app's own arithmetic. The app's figure
+     stays in the small line under it, so the deficit beside it still adds up. */
+  var countedNow = countedCash(cur.y, cur.m);
   var cash = $("hCash");
-  cash.textContent = fmt(remain);
-  cash.className = "v " + (remain < 0 ? "neg" : "pos");
+  var cashLabel = $("hCashLabel");
+  if(countedNow === null){
+    cash.textContent = fmt(remain);
+    cash.className = "v " + (remain < 0 ? "neg" : "pos");
+    if(cashLabel) cashLabel.textContent = t("home.left");
+  } else {
+    cash.textContent = fmt(countedNow);
+    cash.className = "v pos";
+    if(cashLabel) cashLabel.textContent = t("home.inHand");
+  }
   $("hExpense").textContent = fmt(tot.expense);
-  $("hCashNote").textContent = t("home.heroNote", {
-    income: fmt(tot.income), saving: fmt(tot.saving), invest: fmt(tot.invest),
-    inst: fmt(inst.monthly), plan: fmt(tot.planExpense)
-  });
+  $("hCashNote").textContent = (countedNow === null)
+    ? t("home.heroNote", {
+        income: fmt(tot.income), saving: fmt(tot.saving), invest: fmt(tot.invest),
+        inst: fmt(inst.monthly), plan: fmt(tot.planExpense)
+      })
+    : t("home.heroProjection", {left: fmt(remain)});
+  var clearBtn = $("hClearCount");
+  if(clearBtn) clearBtn.style.display = (countedNow === null) ? "none" : "";
   $("instMonthly").textContent = fmt(inst.monthly);
   $("instCount").textContent = inst.count ? t("home.instCount", {n: inst.count}) : t("home.instNone");
 
@@ -3397,11 +3443,13 @@ function renderHome(){
     if(dfc === null){
       dfcEl.textContent = "—";
       dfcEl.style.color = "var(--muted)";
-      if(dfcNote) dfcNote.textContent = t("home.deficitHint");
+      if(dfcNote){ dfcNote.style.display = ""; dfcNote.textContent = t("home.deficitHint"); }
     } else {
       dfcEl.textContent = fmt(dfc);
       dfcEl.style.color = dfc > 0 ? "var(--out)" : "var(--pos)";
-      if(dfcNote) dfcNote.textContent = t("home.deficitSet", {left: fmt(leftToSpend(cur.y, cur.m)), counted: fmt(counted)});
+      /* the small line under the big number already carries the app's own
+         figure, so this one does not repeat it */
+      if(dfcNote){ dfcNote.style.display = "none"; dfcNote.textContent = ""; }
     }
   }
   var ton = $("takenOutNote");
@@ -3428,31 +3476,35 @@ function renderHome(){
   else pn.textContent = t("home.planUnalloc", {x: fmt(-gap)});
   pn.style.color = (Math.abs(gap) < 1) ? "var(--in)" : "var(--muted)";
 
-  /* biggest categories */
+  /* every category, not just the biggest few: the whole month at a glance */
   var rows = liveTopCats().map(function(c){
     return {id:c.id, name:c.name, color:c.color, v:rollupCat(c.id, tot.byCat)};
-  }).filter(function(r){ return r.v > 0; }).sort(function(a,b){ return b.v - a.v; });
+  }).sort(function(a,b){
+    if(b.v !== a.v) return b.v - a.v;
+    return String(a.name).localeCompare(String(b.name));
+  });
   var box = $("hTopCats");
   if(!rows.length){
     box.innerHTML = '<div class="empty">'+esc(t("home.noEntries", {month: fmtMonth(cur.m, cur.y)}))+'</div>';
   } else {
-    var max = rows[0].v, tot5 = rows.reduce(function(a, r){ return a + r.v; }, 0);   /* share of every category shown */
+    var max = rows[0].v, totAll = rows.reduce(function(a, r){ return a + r.v; }, 0);
     box.innerHTML = rows.map(function(r){
-      var pc = tot5 > 0 ? Math.round(r.v / tot5 * 100) : 0;
-      return '<div class="topcat" style="background:'+esc(r.color)+'">'+
+      var pc = totAll > 0 ? Math.round(r.v / totAll * 100) : 0;
+      var zero = !(r.v > 0);
+      return '<div class="topcat'+(zero ? " none" : "")+'" style="background:'+esc(r.color)+'">'+
         '<div class="topcat-ic"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" '+
           'stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+
           iconFor(r.id)+'</svg></div>'+
         '<div class="topcat-body">'+
           '<div class="topcat-nm cat-en">'+esc(r.name)+'</div>'+
-          '<div class="topcat-track"><i style="width:'+Math.max(6, Math.round(r.v/max*100))+'%"></i></div>'+
+          '<div class="topcat-track"><i style="width:'+(zero ? 0 : Math.max(6, Math.round(r.v/max*100)))+'%"></i></div>'+
         '</div>'+
         '<div class="topcat-val"><b>'+fmt(r.v)+'</b><span>'+pc+'%</span></div>'+
       '</div>';
     }).join("");
   }
 
-  /* recent entries */
+  /* entries: what he added today first, then the rest newest first */
   var list = mm.tx.filter(function(x){ return !x.del; });
   /* newest first: by date, then by when it was recorded, then by id */
   list.sort(function(a,b){
@@ -3461,32 +3513,55 @@ function renderHome(){
     if(du) return du;
     return String(b.id) > String(a.id) ? 1 : (String(b.id) < String(a.id) ? -1 : 0);
   });
-  var show = showAllRecent ? list : list.slice(0,6);
-  var rb = $("hRecent");
-  if(!list.length){
-    rb.innerHTML = '<div class="empty">'+esc(t("home.noEntries", {month: fmtMonth(cur.m, cur.y)}))+'</div>';
-  } else {
-    rb.innerHTML = show.map(function(x){
-      var isInc = x.type === "income";
-      var nm = isInc ? srcName(x.cat) : catName(x.cat);
-      return '<div class="rowline">'+
-        catIcon(isInc ? "source" : x.cat, isInc ? "#067647" : catColor(x.cat), 20)+
-        '<div style="min-width:0;flex:1">'+
-          '<div class="nm cat-en">'+esc(nm)+(isInc?' <span class="incomeTag">'+esc(t("home.incomeTag"))+'</span>':'')+'</div>'+
-          '<div class="dt">'+esc(fmtDate(x.date))+(x.note ? ' · '+esc(x.note) : '')+
-            (byName(x) ? ' · '+esc(t("home.byWho", {name: byName(x)})) : '')+'</div>'+
-        '</div>'+
-        '<div style="display:flex;align-items:center;gap:8px">'+
-          '<span class="amt '+(isInc?"pos":"neg")+'">'+(isInc?"+":"−")+fmt(x.amount)+'</span>'+
-          iconBtn("edit", "data-edit", x.id, t("act.edit"))+
-          iconBtn("trash", "data-del", x.id, t("act.delete"), "danger")+
-        '</div>'+
-      '</div>';
-    }).join("");
+  var td = todayObj(), todayKey = dateStr(td.y, td.m, td.d);
+  var todays = [], rest = [];
+  list.forEach(function(x){ (x.date === todayKey ? todays : rest).push(x); });
+  /* the today block only means something while he is looking at this month */
+  var thisMonth = (cur.y === td.y && cur.m === td.m);
+  if(!thisMonth) todays = [];
+
+  function rowHTML(x, withDate){
+    var isInc = x.type === "income";
+    var nm = isInc ? srcName(x.cat) : catName(x.cat);
+    var sub = withDate ? esc(fmtDate(x.date)) : "";
+    if(x.note) sub += (sub ? " · " : "") + esc(x.note);
+    if(byName(x)) sub += (sub ? " · " : "") + esc(t("home.byWho", {name: byName(x)}));
+    return '<div class="rowline">'+
+      catIcon(isInc ? "source" : x.cat, isInc ? "#067647" : catColor(x.cat), 20)+
+      '<div style="min-width:0;flex:1">'+
+        '<div class="nm cat-en">'+esc(nm)+(isInc?' <span class="incomeTag">'+esc(t("home.incomeTag"))+'</span>':'')+'</div>'+
+        '<div class="dt">'+sub+'</div>'+
+      '</div>'+
+      '<div style="display:flex;align-items:center;gap:8px">'+
+        '<span class="amt '+(isInc?"pos":"neg")+'">'+(isInc?"+":"−")+fmt(x.amount)+'</span>'+
+        iconBtn("edit", "data-edit", x.id, t("act.edit"))+
+        iconBtn("trash", "data-del", x.id, t("act.delete"), "danger")+
+      '</div>'+
+    '</div>';
   }
-  var tb = $("hToggleAll");
-  tb.textContent = showAllRecent ? t("home.showLess") : t("home.showAll", {n: list.length});
-  tb.style.display = list.length > 6 ? "block" : "none";
+
+  var tb = $("hToday"), tt = $("hTodayTotal");
+  if(tb){
+    if(!todays.length){
+      tb.innerHTML = '<div class="empty">'+esc(t("home.todayNone"))+'</div>';
+      if(tt) tt.textContent = "";
+    } else {
+      tb.innerHTML = todays.map(function(x){ return rowHTML(x, false); }).join("");
+      var dayTotal = todays.reduce(function(s, x){ return s + (x.type === "income" ? 0 : num(x.amount)); }, 0);
+      if(tt) tt.textContent = dayTotal > 0 ? fmt(dayTotal) : "";
+    }
+  }
+
+  var show = showAllRecent ? rest : rest.slice(0,6);
+  var rb = $("hRecent");
+  if(!rest.length){
+    rb.innerHTML = '<div class="empty">'+esc(todays.length ? t("home.earlierNone") : t("home.noEntries", {month: fmtMonth(cur.m, cur.y)}))+'</div>';
+  } else {
+    rb.innerHTML = show.map(function(x){ return rowHTML(x, true); }).join("");
+  }
+  var toggle = $("hToggleAll");
+  toggle.textContent = showAllRecent ? t("home.showLess") : t("home.showAll", {n: rest.length});
+  toggle.style.display = rest.length > 6 ? "block" : "none";
 }
 
 function chipHTML(id, name, color, on){
@@ -4798,9 +4873,9 @@ function saveEntry(){
   var label = addType === "income" ? srcName(addCat) : catName(addCat);
   if(ky !== keyOf(cur.y, cur.m)) toast(t("toast.savedMonth", {month: fmtMonth(mo, y)}));
   if(newId){
-    /* just added: the toast carries an Undo for this entry */
-    toast(t("toast.saved", {label:label, amount:fmt(amt)}), false,
-      {label: t("act.undo"), fn: function(){ undoEntry(newId); }});
+    /* just added: the docked Undo strip is one tap away, so this is a plain
+       short confirmation and never sits over the rows for long */
+    toast(t("toast.saved", {label:label, amount:fmt(amt)}));
   } else {
     toast(t(wasEditing ? "toast.updated" : "toast.saved", {label:label, amount:fmt(amt)}));
   }
@@ -5134,6 +5209,14 @@ function askCounted(){
   var have = countedCash(cur.y, cur.m);
   askAmount({title: t("home.countTitle"), sub: t("home.countSub", {left: fmt(left)}), value: (have === null ? Math.max(0, left) : have)},
     function(v){ setCounted(v); });
+}
+/* clearing the count puts the app's own figure back at the top */
+function clearCounted(){
+  var mm = getMonth(cur.y, cur.m, true);
+  pushUndo();
+  mm.counted = null;
+  mm.countedUpd = nowMs();
+  saveDB(); renderAll(); scheduleSync();
 }
 function setCounted(v){
   var mm = getMonth(cur.y, cur.m, true);
@@ -5803,6 +5886,10 @@ function bind(){
       function(v){ setTotalInvested(v); });
   };
   if($("hDeficitRow")) $("hDeficitRow").onclick = function(){ askCounted(); };
+  if($("hClearCount")) $("hClearCount").onclick = function(e){
+    if(e && e.stopPropagation) e.stopPropagation();
+    clearCounted();
+  };
   if($("takeOutBtn")) $("takeOutBtn").onclick = function(){
     askAmount({title: t("home.takeOutTitle"), sub: t("home.takeOutSub"), value: 0},
       function(v){ takeOutSaved(v); });
