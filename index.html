@@ -866,6 +866,8 @@ body.kb-open{padding-bottom:calc(var(--nav-h) + 62px + env(safe-area-inset-botto
         </table>
         <div class="hint" data-i18n="subs.note">3,400 a year / 12 = 283, plus 100 monthly = 383, taken from Leisure</div>
         <button class="btn ghost" id="copyBudget" data-i18n="budget.copy">Copy last month's plan</button>
+        <button class="btn ghost" id="makeDefault" data-i18n="budget.makeDefault">Make it the default plan</button>
+        <div class="hint" id="defaultNote" style="display:none"></div>
       </div>
 
       <div class="card" id="incCard">
@@ -1261,6 +1263,9 @@ var STR = {
     "budget.item":"Item","budget.source":"Source","budget.plan":"Plan","budget.actual":"Actual","budget.diff":"Diff",
     "budget.expHint":"Tap any amount in the Plan column to change it. It applies to this month only. Actual comes from your entries.",
     "budget.incHint":"Tap any planned amount to change it for this month.","budget.copy":"Copy last month's plan",
+    "budget.makeDefault":"Make it the default plan",
+    "budget.defaultSet":"The months after it start from the plan saved from {month}.",
+    "toast.defaultPlan":"Saved as the default plan from {month} on.",
     "budget.cats":"Expense categories","budget.sources":"Income sources",
     "budget.addCat":"+ New category","budget.addSource":"+ New source",
     "budget.catsHint":"Rename any item, or delete it. Its entries move to Other.","prompt.mergeInto":"Move everything from {name} into…","merge.aria":"Merge into another category","toast.merged":"Moved {n} entries into {target}","budget.mergeHint":"Rename, merge into another category, or delete. Entries follow the category, so history is never lost.",
@@ -1328,7 +1333,7 @@ var STR = {
     "toast.exported":"Backup exported","toast.badFile":"That file is not a Budget backup",
     "toast.importConfirm":"The file will be merged with your data. Continue?","toast.imported":"Backup merged",
     "toast.readFail":"Could not read that file",
-    "subs.note":"3,400 a year \u00f7 12 \u2248 283, plus 100 monthly = 383, taken from Leisure",
+    "subs.note":"3,400 a year \u00f7 12 \u2248 283, plus 100 monthly = 383",
     "home.editTotalSaved":"Total saved","home.editTotalInvested":"Total invested","toast.totalSet":"Total is now {amount}","budget.savings":"Savings","home.totalEditHint":"The opening balance adjusts to match.","home.takeOut":"Take out","home.takenOut":"Taken out","home.takeOutTitle":"Take out of savings","home.takeOutSub":"Lowers the total saved. Income and expenses stay as they are.","toast.tookOut":"Took {amount} out. Total saved is now {total}.","budget.deficit":"Deficit","home.deficitHint":"Tap to enter the cash you have in hand. The gap against what the app says is left is the deficit.","home.deficitNone":"Not counted yet","home.countCash":"Count cash",
     "home.clearCount":"Clear",
     "home.todayTitle":"Today's expenses","home.todayNone":"Nothing added today yet.",
@@ -1383,6 +1388,9 @@ var STR = {
     "budget.item":"البند","budget.source":"المصدر","budget.plan":"مخطط","budget.actual":"فعلي","budget.diff":"الفرق",
     "budget.expHint":"اضغط أي مبلغ في خانة المخطط عشان تغيّره، والتغيير للشهر ده بس. الفعلي بيتحسب من الحركات.",
     "budget.incHint":"اضغط أي مبلغ مخطط عشان تغيّره للشهر ده.","budget.copy":"نسخ مخطط الشهر السابق",
+    "budget.makeDefault":"خليها الخطة الافتراضية",
+    "budget.defaultSet":"الشهور اللي بعدها هتبدأ بالخطة المحفوظة من {month}.",
+    "toast.defaultPlan":"اتحفظت كخطة افتراضية من {month}.",
     "budget.cats":"بنود المصروف","budget.sources":"مصادر الدخل",
     "budget.addCat":"＋ بند جديد","budget.addSource":"＋ مصدر جديد",
     "budget.catsHint":"غيّر اسم أي بند أو امسحه. حركاته بتتنقل على Other.","prompt.mergeInto":"انقل كل حاجة من {name} إلى…","merge.aria":"دمج في بند تاني","toast.merged":"اتنقلت {n} حركة على {target}","budget.mergeHint":"غيّر الاسم، أو ادمج البند في بند تاني، أو امسحه. الحركات بتمشي مع البند، فمفيش حاجة بتضيع.",
@@ -1450,7 +1458,7 @@ var STR = {
     "toast.exported":"اتصدّرت النسخة","toast.badFile":"الملف مش نسخة من التطبيق",
     "toast.importConfirm":"هيتم دمج الملف مع بياناتك. تكمل؟","toast.imported":"اتدمجت النسخة",
     "toast.readFail":"مش قادر أقرأ الملف",
-    "subs.note":"٣٬٤٠٠ في السنة ÷ ١٢ ≈ ٢٨٣، زائد ١٠٠ شهري = ٣٨٣، مخصومة من Leisure",
+    "subs.note":"٣٬٤٠٠ في السنة ÷ ١٢ ≈ ٢٨٣، زائد ١٠٠ شهري = ٣٨٣",
     "home.editTotalSaved":"إجمالي التوفير","home.editTotalInvested":"إجمالي الاستثمار","toast.totalSet":"الإجمالي بقى {amount}","budget.savings":"التوفير","home.totalEditHint":"رصيد البداية هيتظبط على كده.","home.takeOut":"اسحب","home.takenOut":"اتسحب","home.takeOutTitle":"اسحب من التوفير","home.takeOutSub":"بينقص من إجمالي التوفير بس. الدخل والمصروف زي ما هما.","toast.tookOut":"اتسحب {amount}. إجمالي التوفير بقى {total}.","budget.deficit":"العجز","home.deficitHint":"اضغط واكتب الكاش اللي معاك فعلاً. الفرق بينه وبين اللي التطبيق بيقول فاضل هو العجز.","home.deficitNone":"لسه متعدّش","home.countCash":"عدّ الكاش",
     "home.clearCount":"امسح",
     "home.todayTitle":"مصاريف النهاردة","home.todayNone":"لسه مفيش حاجة اتضافت النهاردة.",
@@ -1536,16 +1544,20 @@ var PLAN_FROM = "2026-12";
    out of Leisure, so Leisure drops 750 -> 367 and the plan total stays put. */
 var SUBS_PLAN = 383;
 var SUBS_TAKEN_FROM = 367;
+/* Leisure is 900 and the 533 it gained came out of Home, so the month's plan
+   total stays exactly where it was */
+var LEISURE_PLAN = 900;
+var HOME_PLAN = 1967;
 var PLAN_DEFAULT = {
   /* the grouped plan, matching GROUP_PLAN below: the group rows hold the total,
      the sub-categories hold the amounts */
-  hb:0, home:2500, maintenance:300, bills:800, g:200, i:240, telephone:650,
+  hb:0, home:HOME_PLAN, maintenance:300, bills:800, g:200, i:240, telephone:650,
   elec:0, water:0, landline:0,
   food:0, groceries:1500, eatingout:700,
   transport:0, fuel:300, publictransport:1400,
   family:0, baby:900, tuition:400,
   health:0, medical:950,
-  pleasure:0, personal:250, leisure:SUBS_TAKEN_FROM,
+  pleasure:0, personal:250, leisure:LEISURE_PLAN,
   giving:0, gifts:500, charity:60,
   other:700, subs:SUBS_PLAN
 };
@@ -1591,6 +1603,12 @@ function fmtDate(iso, mode){
   catch(e){ return String(iso); }
 }
 function fmtMonth(m, y){ return monthName(m) + " " + y; }
+/* "2027-01" -> "January 2027" */
+function monthNameFromKey(k){
+  var m = /^(\d{4})-(\d{2})$/.exec(String(k || ""));
+  if(!m) return "";
+  return fmtMonth(parseInt(m[2], 10) - 1, parseInt(m[1], 10));
+}
 function clone(o){ var r={}; for(var k in o){ if(Object.prototype.hasOwnProperty.call(o,k)) r[k]=o[k]; } return r; }
 function uid(p){ return (p||"c")+nowMs().toString(36)+Math.random().toString(36).slice(2,5); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){
@@ -1599,7 +1617,7 @@ function isConfigured(){
   return FIREBASE.apiKey && FIREBASE.apiKey.indexOf("PASTE") !== 0 &&
          FIREBASE.projectId && FIREBASE.projectId.indexOf("PASTE") !== 0;
 }
-function emptyDB(){ return {v:3, cats:[], sources:[], months:{}, opening:{value:0, upd:0},
+function emptyDB(){ return {v:3, cats:[], sources:[], months:{}, planDefault:null, leisure900:0, opening:{value:0, upd:0},
                            openingInvest:{value:0, upd:0}, takenOut:{value:0, upd:0}, planSeed:"", groupSeed:"",
                            proposal:null, me:{name:"", upd:0}, names:{}, last:null,
                            alerts:{on:false, time:"21:00", last:"", deficitOn:true, billsOn:true, sent:{}, upd:0}, fired:{}, plans:[]}; }
@@ -1955,6 +1973,17 @@ function normalizeDB(obj){
     });
   }
   if(obj && obj.planSeed) db.planSeed = String(obj.planSeed);
+  if(obj && obj.leisure900) db.leisure900 = 1;
+  if(obj && obj.planDefault && typeof obj.planDefault === "object"){
+    var pd = obj.planDefault;
+    var pdPlan = {};
+    db.cats.forEach(function(c){ pdPlan[c.id] = num(pd.plan && pd.plan[c.id]); });
+    var pdInc = {};
+    db.sources.forEach(function(s){ pdInc[s.id] = num(pd.planIncome && pd.planIncome[s.id]); });
+    db.planDefault = {plan: pdPlan, planIncome: pdInc,
+      saving: num(pd.saving), invest: num(pd.invest),
+      upd: num(pd.upd) || 0, from: String(pd.from || "")};
+  }
   if(obj && obj.groupSeed) db.groupSeed = String(obj.groupSeed);
   if(obj && obj.me && typeof obj.me === "object"){
     db.me = {name: String(obj.me.name || "").slice(0, 24), upd: num(obj.me.upd) || 0};
@@ -2021,6 +2050,9 @@ function mergeDB(a, b){
   var lcA = a.last || {}, lcB = b.last || {};
   out.last = (num(lcA.upd) >= num(lcB.upd)) ? lcA : lcB;
   out.planSeed = a.planSeed || b.planSeed || "";
+  out.leisure900 = a.leisure900 || b.leisure900 || 0;
+  var pdA = a.planDefault || null, pdB = b.planDefault || null;
+  out.planDefault = (!pdA) ? pdB : (!pdB ? pdA : ((num(pdA.upd) >= num(pdB.upd)) ? pdA : pdB));
   out.groupSeed = a.groupSeed || b.groupSeed || "";
   out.proposal = a.proposal || b.proposal || null;
   var keys = {};
@@ -2188,6 +2220,14 @@ function planSeedValues(db){
   db = db || DB;
   var plan = {}, planIncome = {}, first = null;
   db.sources.forEach(function(s){ if(!first && !s.del) first = s; });
+  /* a plan he pinned as the default wins over the built-in one */
+  var pd = db.planDefault;
+  if(pd && num(pd.upd) > 0){
+    db.cats.forEach(function(c){ plan[c.id] = num(pd.plan[c.id]); });
+    db.sources.forEach(function(s){ planIncome[s.id] = num(pd.planIncome[s.id]); });
+    return {plan: plan, planIncome: planIncome,
+            saving: num(pd.saving), invest: num(pd.invest), pinned: true};
+  }
   db.cats.forEach(function(c){ plan[c.id] = num(PLAN_DEFAULT[c.id]); });
   db.sources.forEach(function(s){ planIncome[s.id] = (first && s.id === first.id) ? PLAN_DEFAULT_INCOME : 0; });
   return {plan: plan, planIncome: planIncome,
@@ -2257,13 +2297,13 @@ var GROUP_KIDS = [
   {id:"landline",       name:"Landline",   parent:"bills"}
 ];
 var GROUP_PLAN = {
-  hb:0, home:2500, maintenance:300, bills:800,
+  hb:0, home:HOME_PLAN, maintenance:300, bills:800,
   g:200, i:240, telephone:650, elec:0, water:0, landline:0,
   food:0, groceries:1500, eatingout:700,
   transport:0, fuel:300, publictransport:1400,
   family:0, baby:900, tuition:400,
   health:0, medical:950,
-  pleasure:0, personal:250, leisure:367,
+  pleasure:0, personal:250, leisure:LEISURE_PLAN,
   giving:0, gifts:500, charity:60,
   other:700, subs:383
 };
@@ -2546,9 +2586,32 @@ function dedupeGroupPlans(db){
   });
   return changed;
 }
+/* one-time: the months that still carry the old seeded pair (Leisure 367,
+   Home 2,500) move to Leisure 900 and Home 1,967. A month he has already
+   changed by hand is left alone, and it never runs twice. */
+function applyLeisure900(db){
+  db = db || DB;
+  if(db.leisure900) return false;
+  var now = nowMs(), changed = false;
+  Object.keys(db.months || {}).forEach(function(k){
+    if(k < PLAN_FROM) return;
+    var mm = db.months[k];
+    if(!mm || !mm.plan) return;
+    if(num(mm.plan.leisure) !== SUBS_TAKEN_FROM) return;
+    if(num(mm.plan.home) !== 2500) return;
+    mm.plan.leisure = LEISURE_PLAN;
+    mm.plan.home = HOME_PLAN;
+    mm.planUpd = now;
+    changed = true;
+  });
+  db.leisure900 = 1;
+  return changed;
+}
 function applySeeds(db){
   db = db || DB;
   var v = upgradeGroup(db);
+  var l9 = applyLeisure900(db);
+  if(l9) v = true;
   var a = applyPlanSeed(db) || v;
   var b = applyGroupProposal(db);
   var c = applyGroupPlan(db);
@@ -2609,6 +2672,7 @@ function getMonth(y,m,create){
   var k = keyOf(y,m);
   if(!DB.months[k] && create !== false){
     var fresh = (k >= PLAN_FROM) ? planSeedValues() : null;
+    var pinned = !!(DB.planDefault && num(DB.planDefault.upd) > 0 && DB.planDefault.from && k > DB.planDefault.from);
     var prev = lastPlanBefore(y,m, fresh ? PLAN_FROM : null);
     /* a previous month with no plan of its own (an imported history month) is not
        a plan to carry forward: fall back to the running plan instead */
@@ -2617,7 +2681,7 @@ function getMonth(y,m,create){
       DB.cats.forEach(function(c){ if(num(prev.plan[c.id]) > 0) prevHasPlan = true; });
       if(!prevHasPlan) prev = null;
     }
-    var plan = prev ? clone(prev.plan) : (fresh ? clone(fresh.plan) : seedPlan());
+    var plan = (prev && !pinned) ? clone(prev.plan) : (fresh ? clone(fresh.plan) : seedPlan());
     /* a brand-new month with nothing before it starts from the grouped split,
        so the sub-categories carry their amounts straight away */
     if(!prev && k >= GROUP_FROM && DB.groupSeed === GROUP_VERSION){
@@ -2625,7 +2689,7 @@ function getMonth(y,m,create){
     }
     DB.cats.forEach(function(c){ if(!(c.id in plan)) plan[c.id] = 0; });
     var planIncome = {};
-    if(prev){ DB.sources.forEach(function(s){ planIncome[s.id] = num(prev.planIncome[s.id]); }); }
+    if(prev && !pinned){ DB.sources.forEach(function(s){ planIncome[s.id] = num(prev.planIncome[s.id]); }); }
     else if(fresh){ DB.sources.forEach(function(s){ planIncome[s.id] = num(fresh.planIncome[s.id]); }); }
     else { DB.sources.forEach(function(s){ planIncome[s.id] = 0; }); }
     DB.months[k] = {
@@ -3671,13 +3735,45 @@ function renderBudget(){
       '<td class="v '+(diff<0?"neg":(diff>0?"pos":""))+'" data-l="'+esc(t("budget.diff"))+'"><span class="diffpill">'+(diff===0?"0":(diff>0?"+":"")+fmt(diff))+'</span></td>'+
     '</tr>';
   }
+  /* a group with no amount of its own is not a row of its own: its name appears
+     once, on the line under its sub-categories that carries the group total */
+  function groupTotalRow(c, depth){
+    var planTotal = rollupPlan(c.id, mm.plan), act = rollupCat(c.id, tot.byCat);
+    var diff = planTotal - act;
+    return '<tr class="grprow">'+
+      '<td class="cat-en">'+catIcon(c.id, c.color || "#64748b", 24, "tbl")+esc(c.name)+'</td>'+
+      '<td class="p" data-rollup="'+planTotal+'" data-l="'+esc(t("budget.plan"))+'">'+
+        '<button type="button" class="planBtn" data-edit-plan="'+esc(c.id)+'">'+
+          '<span class="pv">'+fmt(planTotal)+'</span><span class="pen">&#9998;</span></button></td>'+
+      '<td class="a" data-l="'+esc(t("budget.actual"))+'">'+fmt(act)+'</td>'+
+      '<td class="v '+(diff<0?"neg":(diff>0?"pos":""))+'" data-l="'+esc(t("budget.diff"))+'">'+
+        '<span class="diffpill">'+(diff===0?"0":(diff>0?"+":"")+fmt(diff))+'</span></td>'+
+    '</tr>';
+  }
   function walk(c, depth){
     var kids = childrenOf(c.id);
-    html += row(c, num(mm.plan[c.id]), rollupPlan(c.id, mm.plan), rollupCat(c.id, tot.byCat), depth, kids.length > 0);
+    var own = num(mm.plan[c.id]);
+    if(kids.length && own === 0){
+      kids.forEach(function(k){ walk(k, depth + 1); });
+      html += groupTotalRow(c, depth);
+      return;
+    }
+    html += row(c, own, rollupPlan(c.id, mm.plan), rollupCat(c.id, tot.byCat), depth, kids.length > 0);
     kids.forEach(function(k){ walk(k, depth + 1); });
   }
   liveTopCats().forEach(function(c){ walk(c, 0); });
   $("budgetBody").innerHTML = html;
+  var dn = $("defaultNote");
+  if(dn){
+    var pd = DB.planDefault;
+    if(pd && num(pd.upd) > 0){
+      dn.style.display = "";
+      dn.textContent = t("budget.defaultSet", {month: monthNameFromKey(pd.from)});
+    } else {
+      dn.style.display = "none";
+      dn.textContent = "";
+    }
+  }
   var dTot = tot.planExpense - tot.expense;
   $("budgetFoot").innerHTML = '<tr>'+
     '<td>'+esc(t("budget.total"))+'</td>'+
@@ -5110,6 +5206,31 @@ function deleteSource(id){
   saveDB(); renderAll(); scheduleSync();
   toast(used ? t("toast.catDeleted", {name: srcName(target)}) : t("toast.catDeletedEmpty"));
 }
+/* Pin this month's expected amounts as the plan the months after it start from,
+   so he can change them himself instead of asking for every edit. */
+function makeDefaultPlan(){
+  var mm = getMonth(cur.y, cur.m, true);
+  pushUndo();
+  var plan = {}, planIncome = {};
+  DB.cats.forEach(function(c){ plan[c.id] = num(mm.plan[c.id]); });
+  DB.sources.forEach(function(s){ planIncome[s.id] = num(mm.planIncome[s.id]); });
+  var from = keyOf(cur.y, cur.m), now = nowMs();
+  DB.planDefault = {plan: plan, planIncome: planIncome,
+    saving: num(mm.saving), invest: num(mm.invest), upd: now, from: from};
+  /* the months after it that are still empty start from this plan too */
+  Object.keys(DB.months).forEach(function(k){
+    if(k <= from) return;
+    var m2 = DB.months[k];
+    if(!m2) return;
+    if((m2.tx || []).some(function(x){ return !x.del; })) return;
+    DB.cats.forEach(function(c){ m2.plan[c.id] = num(plan[c.id]); });
+    DB.sources.forEach(function(s){ m2.planIncome[s.id] = num(planIncome[s.id]); });
+    m2.saving = num(mm.saving); m2.invest = num(mm.invest);
+    m2.planUpd = now; m2.savingUpd = now; m2.investUpd = now;
+  });
+  saveDB(); renderAll(); scheduleSync();
+  toast(t("toast.defaultPlan", {month: fmtMonth(cur.m, cur.y)}));
+}
 function copyBudgetFromPrev(){
   var d = new Date(cur.y, cur.m - 1, 1);
   var prev = DB.months[keyOf(d.getFullYear(), d.getMonth())];
@@ -5819,6 +5940,7 @@ function bind(){
   $("saveEntry").onclick = saveEntry;
   $("cancelEdit").onclick = function(){ newEntryReset(); };
   $("copyBudget").onclick = copyBudgetFromPrev;
+  if($("makeDefault")) $("makeDefault").onclick = makeDefaultPlan;
   $("addCatBtn").onclick = addCategory;
   $("addPlanBtn").onclick = function(){ openPlanSheet(null); };
   $("instManage").onclick = function(){
