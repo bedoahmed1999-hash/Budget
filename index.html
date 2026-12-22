@@ -143,6 +143,22 @@ main{padding-top:6px}
 .seg button.on.exp{color:var(--out)} .seg button.on.inc{color:var(--in)}
 .amountwrap{text-align:center;padding:6px 0 2px}
 .amountwrap .cur{font-size:12px;color:var(--muted)}
+.sumBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.sumAdd{border:1px dashed var(--line);background:transparent;color:var(--muted);border-radius:99px;
+  padding:6px 14px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.sumAdd:active{background:var(--card2);border-color:var(--accent);color:var(--accent)}
+.sumLine{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);
+  font-variant-numeric:tabular-nums;direction:ltr}
+.sumLine b{color:var(--text);font-weight:800}
+.sumX{border:0;background:transparent;color:var(--muted);font-size:17px;line-height:1;padding:2px 6px;cursor:pointer}
+.voiceBtn{display:inline-flex;align-items:center;gap:6px}
+.voiceBtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.voiceBtn.live{border-style:solid;border-color:#b91c1c;color:#b91c1c;background:rgba(185,28,28,.08)}
+  font-weight:700;padding:6px 10px;cursor:pointer;line-height:1}
+.voiceNote{font-size:12.5px;color:var(--muted);margin-top:8px;text-align:center;line-height:1.45}
+.voiceNote.warn{color:#b45309}
+.vnText{color:var(--text);font-size:13px;unicode-bidi:plaintext}
+.vnMeta{color:var(--muted);font-size:12px;margin-top:2px}
 #amountInput{
   width:100%;border:0;background:transparent;text-align:center;
   font-size:44px;font-weight:800;letter-spacing:-1px;color:var(--text);
@@ -515,8 +531,11 @@ table.budget td.v .diffpill{font-size:var(--fs-num);font-weight:600}
 table.budget.stattable tr{grid-template-areas:"item item item" "avg tot share"}
 table.budget.stattable td.avg{grid-area:avg;text-align:center}
 table.budget.stattable td.v{grid-area:share;text-align:end}
+table.budget.stattable td.exp{grid-area:avg;text-align:center}
+table.budget.stattable td.act{grid-area:tot;text-align:center}
 table.budget.stattable td.tot{grid-area:tot;text-align:center}
-table.budget.stattable td.avg:before,table.budget.stattable td.tot:before{
+table.budget.stattable td.avg:before,table.budget.stattable td.tot:before,
+table.budget.stattable td.exp:before,table.budget.stattable td.act:before{
   content:attr(data-l);display:block;font-size:17px;font-weight:500;color:var(--muted);margin-bottom:3px}
 table.budget tfoot tr{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-areas:"plan act diff";
   border-bottom:0;padding-top:14px}
@@ -632,10 +651,6 @@ input[type="number"],.num{font-variant-numeric:tabular-nums}
 
   <main>
     <div id="configBanner" class="banner" style="display:none" data-i18n="banner.config"></div>
-    <div id="verifyBanner" class="banner" style="display:none">
-      <span id="verifyText">Your email is not verified yet.</span>
-      <button type="button" id="verifyBtn" class="linkbtn" style="font-size:.95em" data-i18n="verify.send">Send the link</button>
-    </div>
 
     <section class="view active" id="view-home">
       <div class="hero">
@@ -750,6 +765,18 @@ input[type="number"],.num{font-variant-numeric:tabular-nums}
           <div class="cur" data-i18n="add.amount">Amount in Egyptian pounds</div>
           <input id="amountInput" inputmode="decimal" placeholder="0" autocomplete="off" enterkeyhint="done">
         </div>
+        <div class="sumBar">
+          <button type="button" id="sumAdd" class="sumAdd"><span data-i18n="add.sumAdd">Add amount</span></button>
+          <button type="button" id="voiceBtn" class="sumAdd voiceBtn" style="display:none">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/></svg>
+            <span data-i18n="voice.speak">Speak</span>
+          </button>
+          <div id="sumLine" class="sumLine" style="display:none">
+            <span id="sumParts"></span><b id="sumTotal"></b>
+            <button type="button" id="sumClear" class="sumX" aria-label="Clear" data-i18n-aria="add.sumClear">&times;</button>
+          </div>
+        </div>
+        <div id="voiceNote" class="voiceNote" style="display:none"></div>
         <div class="quickAmts" id="quickAmts">
           <button type="button" data-quick="50">50</button>
           <button type="button" data-quick="100">100</button>
@@ -888,14 +915,14 @@ input[type="number"],.num{font-variant-numeric:tabular-nums}
       </div>
 
       <div class="card">
-        <h2 data-i18n="stats.catTable">Average spend per category per month</h2>
+        <h2 id="catTableTitle">Average spend per category per month</h2>
         <table class="budget stattable">
           <thead>
             <tr>
               <th data-i18n="stats.colCat">Category</th>
-              <th data-i18n="stats.colAvg">Avg / month</th>
-              <th data-i18n="stats.colTotal">Total</th>
-              <th data-i18n="stats.colShare">Share</th>
+              <th id="thAvg">Avg / month</th>
+              <th id="thTotal">Total</th>
+              <th id="thShare">Share</th>
             </tr>
           </thead>
           <tbody id="catStatsBody"></tbody>
@@ -929,7 +956,6 @@ input[type="number"],.num{font-variant-numeric:tabular-nums}
       <div class="card">
         <h2 data-i18n="set.account">Account &amp; sync</h2>
         <div class="kv"><span data-i18n="set.email">Email</span><b id="acctEmail" style="direction:ltr">—</b></div>
-        <div class="kv"><span data-i18n="set.emailVerified">Verified</span><b id="acctVerified">—</b></div>
         <div class="kv"><span data-i18n="set.lastSync">Last sync</span><b id="acctSync">—</b></div>
         <div class="kv"><span data-i18n="set.conn">Connection</span><b id="acctOnline">—</b></div>
         <button class="btn ghost" id="syncNowBtn" style="margin-top:12px" data-i18n="set.syncNow">Sync now</button>
@@ -1077,6 +1103,7 @@ input[type="number"],.num{font-variant-numeric:tabular-nums}
       <button class="btn ghost" id="authSignup" data-i18n="auth.signup">Create new account</button>
       <button class="link" id="authReset" data-i18n="auth.reset">Forgot password?</button>
       <div class="err" id="authErr"></div>
+      <div class="hint" id="authResetNote" style="display:none"></div>
     </div>
     <div class="hint" data-i18n="auth.hint">First time? Create an account.</div>
   </div>
@@ -1180,10 +1207,10 @@ var STR = {
     "home.noPlan":"No plan for this month yet — set it in the Budget tab.",
     "home.noEntries":"No entries in {month} yet. Tap + to add the first one.",
     "home.showAll":"Show all {n} entries","home.showLess":"Show less","home.incomeTag":"income",
-    "add.expense":"Expense","add.income":"Income","add.amount":"Amount in Egyptian pounds",
+    "add.expense":"Expense","add.income":"Income","add.amount":"Amount in Egyptian pounds","add.sumAdd":"Add amount","add.sumClear":"Clear the amounts","voice.speak":"Speak","voice.listening":"Listening…","voice.hearing":"Hearing: {text}","voice.heard":"Heard: {text}","voice.heardAmounts":"{n} amounts heard","voice.heardOne":"1 amount heard","voice.cat":"category: {name}","voice.noCat":"I did not catch the category. Pick it below.","voice.noAmount":"I did not catch an amount. Try again.","voice.unsupported":"This browser has no voice input.","voice.offline":"Voice needs a connection.","voice.denied":"The browser did not allow the microphone.","voice.none":"I did not hear anything.","voice.retry":"Say it again","voice.langAr":"Arabic","voice.langEn":"English","voice.heardIn":"{n} amounts heard in {lang}","voice.heardOneIn":"1 amount heard in {lang}","voice.tryOther":"No amount in Arabic. Listening in English now, say it once more.",
     "add.date":"Date","add.today":"Today","add.yesterday":"Yesterday","add.forDate":"Adding for {date}",
     "add.category":"Category","add.source":"Income source","add.newCat":"+ New category","add.newSource":"+ New source",
-    "add.note":"Note (optional) — e.g. supermarket","add.save":"Save","add.saveEdit":"Save changes","add.cancel":"Cancel edit",
+    "add.note":"Note (optional)","add.save":"Save","add.saveEdit":"Save changes","add.cancel":"Cancel edit",
     "budget.expTitle":"Expenses: plan, actual and difference","budget.incTitle":"Income: plan, actual and difference",
     "budget.item":"Item","budget.source":"Source","budget.plan":"Plan","budget.actual":"Actual","budget.diff":"Diff",
     "budget.expHint":"Tap any amount in the Plan column to change it. It applies to this month only. Actual comes from your entries.",
@@ -1193,10 +1220,10 @@ var STR = {
     "budget.catsHint":"Rename any item, or delete it. Its entries move to Other.","prompt.mergeInto":"Move everything from {name} into…","merge.aria":"Merge into another category","toast.merged":"Moved {n} entries into {target}","budget.mergeHint":"Rename, merge into another category, or delete. Entries follow the category, so history is never lost.",
     "budget.sourcesHint":"Rename any source, or delete it. Its entries move to the first source left.",
     "budget.total":"Total",
-    "home.installments":"Installments this month","home.instCount":"{n} active","home.instNone":"No active plans","home.managePlans":"Manage plans","plans.title":"Big purchases & installments","plans.add":"+ New plan","plans.hint":"The monthly installment of an active plan counts as committed money on Home.","plans.empty":"No plans yet. Add a car, a fridge, anything you are paying in installments.","plans.status.planning":"Planning","plans.status.upcoming":"Starts {month}","plans.status.active":"Active","plans.status.finished":"Finished","plans.monthly":"Monthly","plans.of":"of {total}","plans.new":"New plan","plans.edit":"Edit plan","plans.name":"Item","plans.namePh":"e.g. Car","plans.price":"Total price","plans.down":"Down payment","plans.months":"Months","plans.rate":"Annual interest %","plans.start":"First month","plans.state":"Status","plans.statePlanning":"Still planning","plans.stateRunning":"Started","plans.preview":"Monthly installment","plans.totalInterest":"Total interest","plans.totalPaid":"Total paid","act.edit":"Edit","act.delete":"Delete","act.ok":"Save","act.cancel":"Cancel","act.start":"Start",
+    "home.installments":"Installments this month","home.instCount":"{n} active","home.instNone":"No active plans","home.managePlans":"Manage plans","plans.title":"Big purchases & installments","plans.add":"+ New plan","plans.hint":"The monthly installment of an active plan counts as committed money on Home.","plans.empty":"No plans yet. Add a car, a fridge, anything you are paying in installments.","plans.status.planning":"Planning","plans.status.upcoming":"Starts {month}","plans.status.active":"Active","plans.status.finished":"Finished","plans.monthly":"Monthly","plans.of":"of {total}","plans.new":"New plan","plans.edit":"Edit plan","plans.name":"Item","plans.namePh":"","plans.price":"Total price","plans.down":"Down payment","plans.months":"Months","plans.rate":"Annual interest %","plans.start":"First month","plans.state":"Status","plans.statePlanning":"Still planning","plans.stateRunning":"Started","plans.preview":"Monthly installment","plans.totalInterest":"Total interest","plans.totalPaid":"Total paid","act.edit":"Edit","act.delete":"Delete","act.ok":"Save","act.cancel":"Cancel","act.start":"Start",
     "budget.editPlan":"Plan for {name}","budget.editIncome":"Planned income from {name}",
     "budget.tapHint":"Tap a planned amount to change it.",
-    "home.editSaving":"This month savings","home.editInvest":"This month investment","set.editOpening":"Opening balance","act.pause":"Pause","plans.schedule":"Payment schedule","plans.colInterest":"Interest","plans.colPrincipal":"Principal","plans.colBalance":"Balance","plans.save":"Save plan","plans.deleteAsk":"Delete this plan?","plans.started":"Marked as started","plans.planningSet":"Moved back to planning","plans.needName":"Give the plan a name","plans.needPrice":"Enter the price","plans.summary":"{monthly} × {months} months","plans.left":"{n} payments left","cats.addChild":"Add sub-category","cats.subOf":"Under {name}","cats.topLevel":"Top level","cats.chooseParent":"Where does it go?","cats.childTag":"sub","confirm.delParent":"\"{name}\" has {n} entries and {c} sub-items. Its own entries move to Other and the sub-items become top level. Continue?","toast.childAdded":"Added {name} under {parent}","toast.planSaved":"Plan saved","toast.planUpdated":"{name}: plan is now {amount}","toast.planDeleted":"Plan deleted","stats.all":"All time","stats.net":"Net for the period (income − expense − saving − investment)","stats.invested":"Invested","stats.income":"Income","stats.expense":"Expense","stats.saved":"Saved","stats.avgSpend":"Average spend per month","stats.overMonths":"over {n} months","stats.monthsWithEntries":"{n} months with entries","stats.note":"Averages count only the {n} months that have entries, so empty months do not drag them down.","stats.noteZero":"No months with entries in this period.","stats.change":"Change vs {period}","stats.changeIncome":"Income per month","stats.changeExpense":"Spend per month","stats.changeNote":"Compared per month, so a different number of months does not skew it.","stats.trend":"Income vs expense by month","stats.share":"Biggest categories","stats.catTable":"Average spend per category per month","stats.colCat":"Category","stats.colAvg":"Avg / month","stats.colTotal":"Total","stats.colShare":"Share","stats.bestWorst":"Best and worst months","stats.best":"Lowest spend","stats.worst":"Highest spend","stats.savingGrowth":"Savings total over the period","stats.savingNote":"From {start} to {end}","stats.monthList":"Month by month","stats.netShort":"Net","year.summary":"Year summary","year.net":"Net for the year (income − expense − saving)",
+    "home.editSaving":"This month savings","home.editInvest":"This month investment","set.editOpening":"Opening balance","act.pause":"Pause","plans.schedule":"Payment schedule","plans.colInterest":"Interest","plans.colPrincipal":"Principal","plans.colBalance":"Balance","plans.save":"Save plan","plans.deleteAsk":"Delete this plan?","plans.started":"Marked as started","plans.planningSet":"Moved back to planning","plans.needName":"Give the plan a name","plans.needPrice":"Enter the price","plans.summary":"{monthly} × {months} months","plans.left":"{n} payments left","cats.addChild":"Add sub-category","cats.subOf":"Under {name}","cats.topLevel":"Top level","cats.chooseParent":"Where does it go?","cats.childTag":"sub","confirm.delParent":"\"{name}\" has {n} entries and {c} sub-items. Its own entries move to Other and the sub-items become top level. Continue?","toast.childAdded":"Added {name} under {parent}","toast.planSaved":"Plan saved","toast.planUpdated":"{name}: plan is now {amount}","toast.planDeleted":"Plan deleted","stats.all":"All time","stats.net":"Net for the period (income − expense − saving − investment)","stats.invested":"Invested","stats.income":"Income","stats.expense":"Expense","stats.saved":"Saved","stats.avgSpend":"Average spend per month","stats.overMonths":"over {n} months","stats.monthsWithEntries":"{n} months with entries","stats.note":"Averages count only the {n} months that have entries, so empty months do not drag them down.","stats.noteZero":"No months with entries in this period.","stats.change":"Change vs {period}","stats.changeIncome":"Income per month","stats.changeExpense":"Spend per month","stats.changeNote":"Compared per month, so a different number of months does not skew it.","stats.trend":"Income vs expense by month","stats.share":"Biggest categories","stats.catTable":"Average spend per category per month","stats.colCat":"Category","stats.colAvg":"Avg / month","stats.colTotal":"Total","stats.colShare":"Share","stats.catTableMonth":"Plan vs actual by category","stats.colExp":"Expected","stats.colAct":"Actual","stats.colPct":"%","stats.bestWorst":"Best and worst months","stats.best":"Lowest spend","stats.worst":"Highest spend","stats.savingGrowth":"Savings total over the period","stats.savingNote":"From {start} to {end}","stats.monthList":"Month by month","stats.netShort":"Net","year.summary":"Year summary","year.net":"Net for the year (income − expense − saving)",
     "year.income":"Total income","year.expense":"Total expense","year.saved":"Saved this year","year.totalSaved":"Total saved",
     "year.overYear":"across the year","year.avgMonth":"average per month",
     "year.chart":"Income and expense by month","year.legendIncome":"Income","year.legendExpense":"Expense",
@@ -1240,11 +1267,11 @@ var STR = {
     "auth.sub":"Sign in so your numbers follow you on every device","auth.email":"Email","auth.pass":"Password",
     "auth.login":"Sign in","auth.signup":"Create new account","auth.reset":"Forgot password?",
     "auth.hint":"First time? Tap Create new account with the same email and password you will use on your other phone.",
-    "auth.resetSent":"A reset link is on its way to your email",
+    "auth.resetSent":"A reset link is on its way to your email","auth.resetFrom":"It comes from {sender}. If it is not there in a minute, look in the spam folder and mark it \"Not spam\" once.","auth.resetSpam":"If it is not there in a minute, look in the spam folder and mark it \"Not spam\" once.",
     "err.email":"Type a valid email","err.pass":"Password must be 6 characters or more",
     "err.credentials":"Wrong email or password","err.exists":"That email already has an account — sign in instead",
     "err.weak":"Password is too short, 6 characters minimum","err.invalidEmail":"That email does not look right",
-    "err.tooMany":"Too many attempts, try again in a bit",
+    "err.tooMany":"Too many attempts, try again in a bit","err.noAccount":"No account with this email. Check the address, or create an account.","err.network":"No connection. Check the internet and try again.",
     "err.provider":"Enable Email/Password in Firebase → Authentication → Sign-in method",
     "err.config":"Firebase config is incomplete","err.disabled":"This account is disabled","err.generic":"Something went wrong: {code}",
     "toast.saved":"Saved: {label} {amount}","toast.updated":"Updated: {label} {amount}",
@@ -1256,7 +1283,7 @@ var STR = {
     "toast.importConfirm":"The file will be merged with your data. Continue?","toast.imported":"Backup merged",
     "toast.readFail":"Could not read that file",
     "subs.note":"3,400 a year \u00f7 12 \u2248 283, plus 100 monthly = 383, taken from Leisure",
-    "home.editTotalSaved":"Total saved","home.editTotalInvested":"Total invested","toast.totalSet":"Total is now {amount}","budget.savings":"Savings","home.totalEditHint":"The opening balance adjusts to match.","home.takeOut":"Take out","home.takenOut":"Taken out","home.takeOutTitle":"Take out of savings","home.takeOutSub":"Lowers the total saved. Income and expenses stay as they are.","toast.tookOut":"Took {amount} out. Total saved is now {total}.","budget.deficit":"Deficit","home.deficitHint":"Tap to enter the cash you have in hand. The gap against what the app says is left is the deficit.","home.deficitNone":"Not counted yet","home.countCash":"Count cash","budget.rollupOwn":"+ {kids} = {total}","budget.fitTotal":"Keep {total}","act.undo":"Undo","act.redo":"Redo","stats.modeMonth":"Month","stats.modeYear":"Year","stats.thisMonth":"This month","verify.body":"Your email is not verified yet. Verify it so nobody else can sign in with your address.","verify.send":"Send the link","verify.sent":"Verification link sent to {email}.","sync.denied":"Firestore refused this account. Check that this email is on the list, and that it has been verified.","set.verified":"Verified","set.unverified":"Not verified","set.emailVerified":"Verified","toast.undone":"Taken back","toast.redone":"Put back","toast.undoRedo":"Undo and redo the last edit","toast.undoHint":"Tap Undo to take it back","toast.fitTotal":"{name} now totals {total}","home.countTitle":"How much do you actually have?","home.countSub":"The app says {left} is left this month. Enter the cash in your hand and the difference is the deficit.","home.deficitSet":"App said {left} · you counted {counted}","toast.counted":"Deficit this month: {amount}","set.deficitAlert":"End-of-month deficit reminder (25th to the last day)","set.billsAlert":"Household bills reminder (first 6 days)","set.alertsInApp":"These reminders appear when the app is open, through your phone's notification system. A closed app cannot be woken without push, which this build does not have.","notif.deficitTitle":"Where did the money go?","notif.deficitBody":"Deficit so far: {amount}. Record what you spent before the month closes.","notif.deficitNoCount":"Count the cash you have in hand and enter it, and the app will show where the money went.","notif.billsTitle":"Don't forget the household bills","notif.billsBody":"Bills planned {plan}, spent so far {spent}.",
+    "home.editTotalSaved":"Total saved","home.editTotalInvested":"Total invested","toast.totalSet":"Total is now {amount}","budget.savings":"Savings","home.totalEditHint":"The opening balance adjusts to match.","home.takeOut":"Take out","home.takenOut":"Taken out","home.takeOutTitle":"Take out of savings","home.takeOutSub":"Lowers the total saved. Income and expenses stay as they are.","toast.tookOut":"Took {amount} out. Total saved is now {total}.","budget.deficit":"Deficit","home.deficitHint":"Tap to enter the cash you have in hand. The gap against what the app says is left is the deficit.","home.deficitNone":"Not counted yet","home.countCash":"Count cash","budget.rollupOwn":"+ {kids} = {total}","budget.fitTotal":"Keep {total}","act.undo":"Undo","act.redo":"Redo","stats.modeMonth":"Month","stats.modeYear":"Year","stats.thisMonth":"This month","sync.denied":"Firestore refused this account. Ask the manager to add this email, then try again.","toast.undone":"Taken back","toast.redone":"Put back","toast.undoRedo":"Undo and redo the last edit","toast.undoHint":"Tap Undo to take it back","toast.fitTotal":"{name} now totals {total}","home.countTitle":"How much do you actually have?","home.countSub":"The app says {left} is left this month. Enter the cash in your hand and the difference is the deficit.","home.deficitSet":"App said {left} · you counted {counted}","toast.counted":"Deficit this month: {amount}","set.deficitAlert":"End-of-month deficit reminder (25th to the last day)","set.billsAlert":"Household bills reminder (first 6 days)","set.alertsInApp":"These reminders appear when the app is open, through your phone's notification system. A closed app cannot be woken without push, which this build does not have.","notif.deficitTitle":"Where did the money go?","notif.deficitBody":"Deficit so far: {amount}. Record what you spent before the month closes.","notif.deficitNoCount":"Count the cash you have in hand and enter it, and the app will show where the money went.","notif.billsTitle":"Don't forget the household bills","notif.billsBody":"Bills planned {plan}, spent so far {spent}.",
     "users.more":"More actions","users.removeEmail":"Remove this email","users.removeTitle":"Remove {email}?","users.removeBody":"They will not be able to open the app. Removing one keeps their data.","act.remove":"Remove","toast.emailGone":"{email} can no longer open the app","set.planAmounts":"Planned amounts","set.planAmountsHint":"Tap any amount to change this month's plan. The totals below follow as you edit.","plan.totalLabel":"Plan total","cats.colour":"Change colour","cats.hide":"Hide (no entries)","cats.hideUsed":"This category has entries. Delete it to move them somewhere else.","cats.hidden":"Hidden: {name}","toast.colourSet":"Colour changed: {name}",
     "toast.xlsxDone":"Imported {months} months and {entries} new entries","toast.xlsxNone":"No monthly tables found in that file","toast.badExcel":"Could not read that Excel file. Open it in Excel or Google Sheets, save it as .xlsx (or CSV), then try again.","toast.cleared":"Month cleared","toast.alreadyEmpty":"This month is already empty",
     "toast.synced":"Synced","toast.signedOut":"Signed out","toast.saveFail":"Could not save on this device","toast.nameEmpty":"Type a name",
@@ -1267,7 +1294,7 @@ var STR = {
     "confirm.delSource":"This source has {n} entries. If you delete it they move to {target}. Continue?",
     "confirm.delSourcePlain":"Delete this source?",
     "prompt.newCat":"New category name","prompt.newSource":"New income source name",
-    "prompt.phCat":"e.g. School bus","prompt.phSource":"e.g. Freelance",
+    "prompt.phCat":"","prompt.phSource":"",
     "prompt.rename":"Rename","prompt.save":"Save","prompt.cancel":"Cancel",
     "unit.egp":"EGP"
   },
@@ -1294,10 +1321,10 @@ var STR = {
     "home.noPlan":"مفيش مخطط للشهر ده — حدده من الميزانية.",
     "home.noEntries":"مفيش حركات في {month}. اضغط ＋ وسجّل أول واحدة.",
     "home.showAll":"عرض كل الحركات ({n})","home.showLess":"عرض أقل","home.incomeTag":"دخل",
-    "add.expense":"مصروف","add.income":"دخل","add.amount":"المبلغ بالجنيه المصري",
+    "add.expense":"مصروف","add.income":"دخل","add.amount":"المبلغ بالجنيه المصري","add.sumAdd":"ضيف مبلغ","add.sumClear":"امسح المبالغ","voice.speak":"اتكلم","voice.listening":"بسمع…","voice.hearing":"بسمع: {text}","voice.heard":"سمعت: {text}","voice.heardAmounts":"سمعت {n} مبالغ","voice.heardOne":"سمعت مبلغ واحد","voice.cat":"البند: {name}","voice.noCat":"مفتحتش البند. اختاره من تحت.","voice.noAmount":"مفتحتش مبلغ. جرب تاني.","voice.unsupported":"المتصفح ده مفيهوش إدخال صوتي.","voice.offline":"الصوت محتاج نت.","voice.denied":"المتصفح رفض المايك.","voice.none":"مسمعتش حاجة.","voice.retry":"قول تاني","voice.langAr":"عربي","voice.langEn":"إنجليزي","voice.heardIn":"سمعت {n} مبالغ ({lang})","voice.heardOneIn":"سمعت مبلغ واحد ({lang})","voice.tryOther":"مفتحتش مبلغ بالعربي. هسمع بالإنجليزي دلوقتي، قول تاني.",
     "add.date":"التاريخ","add.today":"النهاردة","add.yesterday":"امبارح","add.forDate":"بتسجل بتاريخ {date}",
     "add.category":"التصنيف","add.source":"مصدر الدخل","add.newCat":"＋ بند جديد","add.newSource":"＋ مصدر جديد",
-    "add.note":"ملاحظة (اختياري) — مثال: سوبر ماركت","add.save":"حفظ","add.saveEdit":"حفظ التعديل","add.cancel":"إلغاء التعديل",
+    "add.note":"ملاحظة (اختياري)","add.save":"حفظ","add.saveEdit":"حفظ التعديل","add.cancel":"إلغاء التعديل",
     "budget.expTitle":"المصروف: مخطط / فعلي / الفرق","budget.incTitle":"الدخل: مخطط / فعلي / الفرق",
     "budget.item":"البند","budget.source":"المصدر","budget.plan":"مخطط","budget.actual":"فعلي","budget.diff":"الفرق",
     "budget.expHint":"اضغط أي مبلغ في خانة المخطط عشان تغيّره، والتغيير للشهر ده بس. الفعلي بيتحسب من الحركات.",
@@ -1307,10 +1334,10 @@ var STR = {
     "budget.catsHint":"غيّر اسم أي بند أو امسحه. حركاته بتتنقل على Other.","prompt.mergeInto":"انقل كل حاجة من {name} إلى…","merge.aria":"دمج في بند تاني","toast.merged":"اتنقلت {n} حركة على {target}","budget.mergeHint":"غيّر الاسم، أو ادمج البند في بند تاني، أو امسحه. الحركات بتمشي مع البند، فمفيش حاجة بتضيع.",
     "budget.sourcesHint":"غيّر اسم أي مصدر أو امسحه. حركاته بتتنقل على أول مصدر فاضل.",
     "budget.total":"الإجمالي",
-    "home.installments":"الأقساط الشهرية","home.instCount":"{n} شغال","home.instNone":"مفيش أقساط شغالة","home.managePlans":"إدارة الأقساط","plans.title":"المشتريات الكبيرة والأقساط","plans.add":"＋ خطة جديدة","plans.hint":"قسط الخطة الشغالة بيتحسب فلوس محجوزة في الرئيسية.","plans.empty":"مفيش خطط لسه. ضيف عربية أو تلاجة أو أي حاجة بتتقسط.","plans.status.planning":"تحت الدراسة","plans.status.upcoming":"يبدأ {month}","plans.status.active":"شغال","plans.status.finished":"خلص","plans.monthly":"القسط","plans.of":"من {total}","plans.new":"خطة جديدة","plans.edit":"تعديل الخطة","plans.name":"الحاجة","plans.namePh":"مثال: عربية","plans.price":"السعر الكلي","plans.down":"المقدم","plans.months":"عدد الشهور","plans.rate":"الفايدة السنوية %","plans.start":"أول شهر","plans.state":"الحالة","plans.statePlanning":"لسه بفكر","plans.stateRunning":"بدأت","plans.preview":"القسط الشهري","plans.totalInterest":"إجمالي الفوايد","plans.totalPaid":"إجمالي المدفوع","act.edit":"تعديل","act.delete":"مسح","act.ok":"حفظ","act.cancel":"إلغاء","act.start":"تشغيل",
+    "home.installments":"الأقساط الشهرية","home.instCount":"{n} شغال","home.instNone":"مفيش أقساط شغالة","home.managePlans":"إدارة الأقساط","plans.title":"المشتريات الكبيرة والأقساط","plans.add":"＋ خطة جديدة","plans.hint":"قسط الخطة الشغالة بيتحسب فلوس محجوزة في الرئيسية.","plans.empty":"مفيش خطط لسه. ضيف عربية أو تلاجة أو أي حاجة بتتقسط.","plans.status.planning":"تحت الدراسة","plans.status.upcoming":"يبدأ {month}","plans.status.active":"شغال","plans.status.finished":"خلص","plans.monthly":"القسط","plans.of":"من {total}","plans.new":"خطة جديدة","plans.edit":"تعديل الخطة","plans.name":"الحاجة","plans.namePh":"","plans.price":"السعر الكلي","plans.down":"المقدم","plans.months":"عدد الشهور","plans.rate":"الفايدة السنوية %","plans.start":"أول شهر","plans.state":"الحالة","plans.statePlanning":"لسه بفكر","plans.stateRunning":"بدأت","plans.preview":"القسط الشهري","plans.totalInterest":"إجمالي الفوايد","plans.totalPaid":"إجمالي المدفوع","act.edit":"تعديل","act.delete":"مسح","act.ok":"حفظ","act.cancel":"إلغاء","act.start":"تشغيل",
     "budget.editPlan":"مخطط {name}","budget.editIncome":"الدخل المخطط من {name}",
     "budget.tapHint":"اضغط أي مبلغ مخطط عشان تغيّره.",
-    "home.editSaving":"توفير الشهر ده","home.editInvest":"استثمار الشهر ده","set.editOpening":"رصيد البداية","act.pause":"إيقاف","plans.schedule":"جدول الأقساط","plans.colInterest":"فايدة","plans.colPrincipal":"أصل","plans.colBalance":"المتبقي","plans.save":"حفظ الخطة","plans.deleteAsk":"تمسح الخطة دي؟","plans.started":"اتعلمت إنها بدأت","plans.planningSet":"رجعت تحت الدراسة","plans.needName":"اكتب اسم الحاجة","plans.needPrice":"اكتب السعر","plans.summary":"{monthly} × {months} شهر","plans.left":"فاضل {n} قسط","cats.addChild":"إضافة بند فرعي","cats.subOf":"تحت {name}","cats.topLevel":"بدون بند أب","cats.chooseParent":"يتحط تحت إيه؟","cats.childTag":"فرعي","confirm.delParent":"\"{name}\" فيه {n} حركة و{c} بند فرعي. حركاته هتتنقل على Other والبنود الفرعية هتبقى رئيسية. تكمل؟","toast.childAdded":"اتضاف {name} تحت {parent}","toast.planSaved":"اتحفظت الخطة","toast.planUpdated":"{name}: المخطط بقى {amount}","toast.planDeleted":"اتمسحت الخطة","stats.all":"كل الفترة","stats.net":"صافي الفترة (دخل − مصروف − توفير − استثمار)","stats.invested":"الاستثمار","stats.income":"الدخل","stats.expense":"المصروف","stats.saved":"التوفير","stats.avgSpend":"متوسط المصروف الشهري","stats.overMonths":"على {n} شهر","stats.monthsWithEntries":"{n} شهر فيه حركات","stats.note":"المتوسطات على {n} شهر بس اللي فيهم حركات، عشان الشهور الفاضية ما تنزّلش المتوسط.","stats.noteZero":"مفيش شهور فيها حركات في الفترة دي.","stats.change":"التغير عن {period}","stats.changeIncome":"الدخل في الشهر","stats.changeExpense":"المصروف في الشهر","stats.changeNote":"المقارنة بالشهر، عشان عدد الشهور المختلف ما يلخبطش النتيجة.","stats.trend":"الدخل والمصروف شهر بشهر","stats.share":"أكبر البنود","stats.catTable":"متوسط المصروف لكل بند في الشهر","stats.colCat":"البند","stats.colAvg":"متوسط الشهر","stats.colTotal":"الإجمالي","stats.colShare":"النسبة","stats.bestWorst":"أفضل وأسوأ شهر","stats.best":"أقل مصروف","stats.worst":"أعلى مصروف","stats.savingGrowth":"رصيد التوفير خلال الفترة","stats.savingNote":"من {start} لـ {end}","stats.monthList":"شهر بشهر","stats.netShort":"الصافي","year.summary":"ملخص السنة","year.net":"صافي السنة (دخل − مصروف − توفير)",
+    "home.editSaving":"توفير الشهر ده","home.editInvest":"استثمار الشهر ده","set.editOpening":"رصيد البداية","act.pause":"إيقاف","plans.schedule":"جدول الأقساط","plans.colInterest":"فايدة","plans.colPrincipal":"أصل","plans.colBalance":"المتبقي","plans.save":"حفظ الخطة","plans.deleteAsk":"تمسح الخطة دي؟","plans.started":"اتعلمت إنها بدأت","plans.planningSet":"رجعت تحت الدراسة","plans.needName":"اكتب اسم الحاجة","plans.needPrice":"اكتب السعر","plans.summary":"{monthly} × {months} شهر","plans.left":"فاضل {n} قسط","cats.addChild":"إضافة بند فرعي","cats.subOf":"تحت {name}","cats.topLevel":"بدون بند أب","cats.chooseParent":"يتحط تحت إيه؟","cats.childTag":"فرعي","confirm.delParent":"\"{name}\" فيه {n} حركة و{c} بند فرعي. حركاته هتتنقل على Other والبنود الفرعية هتبقى رئيسية. تكمل؟","toast.childAdded":"اتضاف {name} تحت {parent}","toast.planSaved":"اتحفظت الخطة","toast.planUpdated":"{name}: المخطط بقى {amount}","toast.planDeleted":"اتمسحت الخطة","stats.all":"كل الفترة","stats.net":"صافي الفترة (دخل − مصروف − توفير − استثمار)","stats.invested":"الاستثمار","stats.income":"الدخل","stats.expense":"المصروف","stats.saved":"التوفير","stats.avgSpend":"متوسط المصروف الشهري","stats.overMonths":"على {n} شهر","stats.monthsWithEntries":"{n} شهر فيه حركات","stats.note":"المتوسطات على {n} شهر بس اللي فيهم حركات، عشان الشهور الفاضية ما تنزّلش المتوسط.","stats.noteZero":"مفيش شهور فيها حركات في الفترة دي.","stats.change":"التغير عن {period}","stats.changeIncome":"الدخل في الشهر","stats.changeExpense":"المصروف في الشهر","stats.changeNote":"المقارنة بالشهر، عشان عدد الشهور المختلف ما يلخبطش النتيجة.","stats.trend":"الدخل والمصروف شهر بشهر","stats.share":"أكبر البنود","stats.catTable":"متوسط المصروف لكل بند في الشهر","stats.colCat":"البند","stats.colAvg":"متوسط الشهر","stats.colTotal":"الإجمالي","stats.colShare":"النسبة","stats.catTableMonth":"المخطط والفعلي لكل بند","stats.colExp":"المخطط","stats.colAct":"الفعلي","stats.colPct":"النسبة","stats.bestWorst":"أفضل وأسوأ شهر","stats.best":"أقل مصروف","stats.worst":"أعلى مصروف","stats.savingGrowth":"رصيد التوفير خلال الفترة","stats.savingNote":"من {start} لـ {end}","stats.monthList":"شهر بشهر","stats.netShort":"الصافي","year.summary":"ملخص السنة","year.net":"صافي السنة (دخل − مصروف − توفير)",
     "year.income":"إجمالي الدخل","year.expense":"إجمالي المصروف","year.saved":"توفير السنة","year.totalSaved":"إجمالي التوفير",
     "year.overYear":"على مدار السنة","year.avgMonth":"متوسط الشهر",
     "year.chart":"الدخل والمصروف شهريًا","year.legendIncome":"دخل","year.legendExpense":"مصروف",
@@ -1354,11 +1381,11 @@ var STR = {
     "auth.sub":"سجّل دخول عشان أرقامك تتزامن على كل أجهزتك","auth.email":"الإيميل","auth.pass":"كلمة السر",
     "auth.login":"دخول","auth.signup":"إنشاء حساب جديد","auth.reset":"نسيت كلمة السر؟",
     "auth.hint":"أول مرة؟ اضغط إنشاء حساب جديد بنفس الإيميل والباسورد اللي هتستخدمهم على التليفون التاني.",
-    "auth.resetSent":"اتبعتلك رسالة فيها لينك تغيير كلمة السر",
+    "auth.resetSent":"اتبعتلك رسالة فيها لينك تغيير كلمة السر","auth.resetFrom":"بيجي من {sender}. لو مش لاقيه بعد دقيقة، بص في مجلد الـspam وعلّمه \"Not spam\" مرة واحدة.","auth.resetSpam":"لو مش لاقيه بعد دقيقة، بص في مجلد الـspam وعلّمه \"Not spam\" مرة واحدة.",
     "err.email":"اكتب إيميل صح","err.pass":"كلمة السر 6 حروف على الأقل",
     "err.credentials":"الإيميل أو كلمة السر غلط","err.exists":"الإيميل ده معمول بيه حساب، جرّب تدخل",
     "err.weak":"كلمة السر قصيرة، 6 حروف على الأقل","err.invalidEmail":"الإيميل مش مكتوب صح",
-    "err.tooMany":"محاولات كتير، جرّب بعد شوية",
+    "err.tooMany":"محاولات كتير، جرّب بعد شوية","err.noAccount":"مفيش حساب بالإيميل ده. راجع الإيميل، أو اعمل حساب جديد.","err.network":"مفيش نت. راجع الاتصال وجرب تاني.",
     "err.provider":"فعّل Email/Password من Firebase ← Authentication ← Sign-in method",
     "err.config":"إعدادات Firebase ناقصة","err.disabled":"الحساب ده متوقف","err.generic":"حصل خطأ: {code}",
     "toast.saved":"اتحفظت: {label} {amount}","toast.updated":"اتعدلت: {label} {amount}",
@@ -1370,7 +1397,7 @@ var STR = {
     "toast.importConfirm":"هيتم دمج الملف مع بياناتك. تكمل؟","toast.imported":"اتدمجت النسخة",
     "toast.readFail":"مش قادر أقرأ الملف",
     "subs.note":"٣٬٤٠٠ في السنة ÷ ١٢ ≈ ٢٨٣، زائد ١٠٠ شهري = ٣٨٣، مخصومة من Leisure",
-    "home.editTotalSaved":"إجمالي التوفير","home.editTotalInvested":"إجمالي الاستثمار","toast.totalSet":"الإجمالي بقى {amount}","budget.savings":"التوفير","home.totalEditHint":"رصيد البداية هيتظبط على كده.","home.takeOut":"اسحب","home.takenOut":"اتسحب","home.takeOutTitle":"اسحب من التوفير","home.takeOutSub":"بينقص من إجمالي التوفير بس. الدخل والمصروف زي ما هما.","toast.tookOut":"اتسحب {amount}. إجمالي التوفير بقى {total}.","budget.deficit":"العجز","home.deficitHint":"اضغط واكتب الكاش اللي معاك فعلاً. الفرق بينه وبين اللي التطبيق بيقول فاضل هو العجز.","home.deficitNone":"لسه متعدّش","home.countCash":"عدّ الكاش","budget.rollupOwn":"+ {kids} = {total}","budget.fitTotal":"خلي {total}","act.undo":"تراجع","act.redo":"إعادة","stats.modeMonth":"شهر","stats.modeYear":"سنة","stats.thisMonth":"الشهر ده","verify.body":"إيميلك لسه مش متأكد. أكده عشان محدش يقدر يدخل بحسابك.","verify.send":"ابعت اللينك","verify.sent":"لينك التأكيد اتبعت على {email}.","sync.denied":"Firebase رفض الحساب ده. اتأكد إن الإيميل في القائمة وإنه متأكد.","set.verified":"متأكد","set.unverified":"مش متأكد","set.emailVerified":"الإيميل متأكد","toast.undone":"اتشالت","toast.redone":"رجعت تاني","toast.undoRedo":"تراجع عن آخر تعديل أو رجّعه","toast.undoHint":"دوس تراجع لو اتعملت بالغلط","toast.fitTotal":"{name} بقى إجماليه {total}","home.countTitle":"معاك كام فعلاً؟","home.countSub":"التطبيق بيقول فاضل {left} الشهر ده. اكتب الكاش اللي في إيدك والفرق هو العجز.","home.deficitSet":"التطبيق قال {left} · انت عدّيت {counted}","toast.counted":"العجز الشهر ده: {amount}","set.deficitAlert":"تنبيه العجز آخر الشهر (من ٢٥ لآخر الشهر)","set.billsAlert":"تنبيه فواتير البيت (أول ٦ أيام)","set.alertsInApp":"التنبيهات دي بتظهر والتطبيق مفتوح، عن طريق إشعارات الموبايل. التطبيق المقفول مش بينتبه من غير push، والنسخة دي مفيهاش push.","notif.deficitTitle":"فلوسك راحت فين؟","notif.deficitBody":"العجز لحد دلوقتي: {amount}. سجل اللي صرفته قبل الشهر ما يخلص.","notif.deficitNoCount":"عدّ الكاش اللي معاك واكتبه، والتطبيق هيوريك الفلوس راحت فين.","notif.billsTitle":"متنساش تدفع فواتير البيت","notif.billsBody":"فواتير البيت مخطط {plan}، اتصرف لحد دلوقتي {spent}.",
+    "home.editTotalSaved":"إجمالي التوفير","home.editTotalInvested":"إجمالي الاستثمار","toast.totalSet":"الإجمالي بقى {amount}","budget.savings":"التوفير","home.totalEditHint":"رصيد البداية هيتظبط على كده.","home.takeOut":"اسحب","home.takenOut":"اتسحب","home.takeOutTitle":"اسحب من التوفير","home.takeOutSub":"بينقص من إجمالي التوفير بس. الدخل والمصروف زي ما هما.","toast.tookOut":"اتسحب {amount}. إجمالي التوفير بقى {total}.","budget.deficit":"العجز","home.deficitHint":"اضغط واكتب الكاش اللي معاك فعلاً. الفرق بينه وبين اللي التطبيق بيقول فاضل هو العجز.","home.deficitNone":"لسه متعدّش","home.countCash":"عدّ الكاش","budget.rollupOwn":"+ {kids} = {total}","budget.fitTotal":"خلي {total}","act.undo":"تراجع","act.redo":"إعادة","stats.modeMonth":"شهر","stats.modeYear":"سنة","stats.thisMonth":"الشهر ده","sync.denied":"Firebase رفض الحساب ده. اطلب من المدير يضيف الإيميل وبعدها جرب تاني.","toast.undone":"اتشالت","toast.redone":"رجعت تاني","toast.undoRedo":"تراجع عن آخر تعديل أو رجّعه","toast.undoHint":"دوس تراجع لو اتعملت بالغلط","toast.fitTotal":"{name} بقى إجماليه {total}","home.countTitle":"معاك كام فعلاً؟","home.countSub":"التطبيق بيقول فاضل {left} الشهر ده. اكتب الكاش اللي في إيدك والفرق هو العجز.","home.deficitSet":"التطبيق قال {left} · انت عدّيت {counted}","toast.counted":"العجز الشهر ده: {amount}","set.deficitAlert":"تنبيه العجز آخر الشهر (من ٢٥ لآخر الشهر)","set.billsAlert":"تنبيه فواتير البيت (أول ٦ أيام)","set.alertsInApp":"التنبيهات دي بتظهر والتطبيق مفتوح، عن طريق إشعارات الموبايل. التطبيق المقفول مش بينتبه من غير push، والنسخة دي مفيهاش push.","notif.deficitTitle":"فلوسك راحت فين؟","notif.deficitBody":"العجز لحد دلوقتي: {amount}. سجل اللي صرفته قبل الشهر ما يخلص.","notif.deficitNoCount":"عدّ الكاش اللي معاك واكتبه، والتطبيق هيوريك الفلوس راحت فين.","notif.billsTitle":"متنساش تدفع فواتير البيت","notif.billsBody":"فواتير البيت مخطط {plan}، اتصرف لحد دلوقتي {spent}.",
     "users.more":"خيارات","users.removeEmail":"شيل الإيميل ده","users.removeTitle":"أشيل {email}؟","users.removeBody":"مش هيقدر يفتح التطبيق خلاص. وبياناته بتفضل زي ما هي.","act.remove":"شيل","toast.emailGone":"{email} مش هيقدر يفتح التطبيق خلاص","set.planAmounts":"المبالغ المخططة","set.planAmountsHint":"اضغط أي مبلغ تغيّر مخطط الشهر. الإجماليات تحت هتتغير معاك.","plan.totalLabel":"إجمالي المخطط","cats.colour":"تغيير اللون","cats.hide":"إخفاء (من غير حركات)","cats.hideUsed":"البند ده فيه حركات. امسحه عشان تنقلها لبند تاني.","cats.hidden":"اتخفي: {name}","toast.colourSet":"اللون اتغير: {name}",
     "toast.xlsxDone":"اتضاف {months} شهر و{entries} حركة جديدة","toast.xlsxNone":"مفيش جداول شهرية في الملف ده","toast.badExcel":"مش قادر أقرأ ملف الإكسل ده. افتحه في إكسل أو Google Sheets واحفظه .xlsx (أو CSV) وجرب تاني.","toast.cleared":"اتمسح الشهر","toast.alreadyEmpty":"الشهر فاضي أصلاً",
     "toast.synced":"اتزامنت","toast.signedOut":"اتسجلت خروج","toast.saveFail":"تعذّر الحفظ على الجهاز","toast.nameEmpty":"اكتب اسم",
@@ -1381,7 +1408,7 @@ var STR = {
     "confirm.delSource":"المصدر ده فيه {n} حركة. لو مسحته هتتنقل على {target}. تكمل؟",
     "confirm.delSourcePlain":"تمسح المصدر ده؟",
     "prompt.newCat":"اسم البند الجديد","prompt.newSource":"اسم مصدر الدخل",
-    "prompt.phCat":"مثال: أتوبيس المدرسة","prompt.phSource":"مثال: شغل حر",
+    "prompt.phCat":"","prompt.phSource":"",
     "prompt.rename":"تغيير الاسم","prompt.save":"حفظ","prompt.cancel":"إلغاء",
     "unit.egp":"ج.م"
   }
@@ -2709,6 +2736,7 @@ function clearSession(){
 }
 function authErrorKey(code){
   var c = String(code || "").replace(/^auth\//,"");
+  if(/failed to fetch|networkerror|load failed|network request failed/i.test(c)) return "err.network";
   var map = {
     "EMAIL_NOT_FOUND":"err.credentials",
     "INVALID_PASSWORD":"err.credentials",
@@ -2725,6 +2753,13 @@ function authErrorKey(code){
   };
   if(map[c]) return map[c];
   return "err.generic";
+}
+/* the reset email has its own errors: an address with no account is not a
+   wrong password, and too many requests is not a generic failure */
+function resetErrorKey(code){
+  var c = String(code || "").replace(/^auth\//,"");
+  if(c === "EMAIL_NOT_FOUND") return "err.noAccount";
+  return authErrorKey(c);
 }
 function authRequest(path, body){
   return fetch(API.identity + path + "?key=" + encodeURIComponent(FIREBASE.apiKey), {
@@ -2747,24 +2782,6 @@ function migrateMeName(){
   var k = String(AUTH.email).toLowerCase();
   if(!DB.names[k] && isManager()) DB.names[k] = {name: String(DB.me.name).slice(0,24), upd: num(DB.me.upd) || nowMs()};
 }
-/* the token says whether the address was verified; nothing else does */
-function tokenPayload(tok){
-  try {
-    var part = String(tok || "").split(".")[1];
-    if(!part) return {};
-    part = part.replace(/-/g, "+").replace(/_/g, "/");
-    while(part.length % 4) part += "=";
-    return JSON.parse(decodeURIComponent(escape(atob(part)))) || {};
-  } catch(e){ return {}; }
-}
-function tokenVerified(){
-  return !!tokenPayload(AUTH.idToken).email_verified;
-}
-function sendVerifyEmail(){
-  if(!AUTH.idToken) return Promise.reject(new Error("NO_TOKEN"));
-  return authRequest("accounts:sendOobCode", {requestType:"VERIFY_EMAIL", idToken:AUTH.idToken})
-    .then(function(){ return true; });
-}
 function applyAuthResult(d){
   AUTH.uid = d.localId || d.userId || AUTH.uid;
   AUTH.email = d.email || AUTH.email;
@@ -2779,12 +2796,7 @@ function login(email, pass){
 }
 function signup(email, pass){
   return authRequest("accounts:signUp", {email:email, password:pass, returnSecureToken:true})
-    .then(function(d){
-      applyAuthResult(d);
-      /* ask Firebase to send the verification link straight away; a failure here
-         must not stop the account from being created */
-      return sendVerifyEmail().catch(function(){ return true; }).then(function(){ return d; });
-    });
+    .then(function(d){ applyAuthResult(d); return d; });
 }
 function resetPassword(email){
   return authRequest("accounts:sendOobCode", {requestType:"PASSWORD_RESET", email:email});
@@ -2811,9 +2823,73 @@ function ensureToken(){
 
 /* ================= firestore sync (REST) ================= */
 var BLOCKED = false;
-function isManager(){
+function isManagerEmail(){
   return !!(AUTH.email && MANAGER_EMAIL && String(MANAGER_EMAIL).indexOf("PLACEHOLDER") < 0 &&
             String(AUTH.email).toLowerCase() === String(MANAGER_EMAIL).toLowerCase());
+}
+/* The manager is the account that claimed the app: its uid is written once into
+   meta/owner, and the rules trust that uid, never an email address. Until the
+   claim exists his own address still counts, so publishing the rules can never
+   lock him out before the app writes it. */
+var OWNER_UID = null;
+function ownerUrl(){
+  return API.firestore + "projects/" + FIREBASE.projectId + "/databases/(default)/documents/meta/owner";
+}
+function readOwnerUid(){
+  return fetch(ownerUrl(), { headers: { "Authorization": "Bearer " + AUTH.idToken } })
+    .then(function(res){
+      if(res.status === 404) return "";
+      if(!res.ok) throw new Error("OWNER_" + res.status);
+      return res.json().then(function(d){
+        var f = (d && d.fields) || {};
+        return (f.uid && f.uid.stringValue) || "";
+      });
+    });
+}
+function ensureOwner(){
+  if(!isConfigured() || !AUTH.uid) return Promise.resolve(true);
+  return readOwnerUid().then(function(uid){
+    if(uid){ OWNER_UID = uid; return true; }
+    if(!isManagerEmail()){ OWNER_UID = ""; return true; }
+    return fetch(ownerUrl(), {
+      method: "PATCH",
+      headers: { "Authorization": "Bearer " + AUTH.idToken, "Content-Type": "application/json" },
+      body: JSON.stringify({ fields: {
+        uid: { stringValue: AUTH.uid },
+        email: { stringValue: String(AUTH.email || "").toLowerCase() },
+        at: { integerValue: String(nowMs()) }
+      }})
+    }).then(function(res){
+      if(res.ok) OWNER_UID = AUTH.uid;
+      else if(res.status === 409 || res.status === 403){
+        return readOwnerUid().then(function(u){ OWNER_UID = u || ""; });
+      }
+      return true;
+    });
+  }).catch(function(){ return true; });
+}
+function isManager(){
+  if(!AUTH.uid) return false;
+  if(OWNER_UID) return OWNER_UID === AUTH.uid;
+  return isManagerEmail();
+}
+/* an invited account binds its allowlist entry to its own uid the first time it
+   signs in, so the address alone stops being enough to get in */
+function claimAllowedUid(){
+  if(!isConfigured() || !AUTH.uid || !AUTH.email) return Promise.resolve(false);
+  var em = String(AUTH.email).toLowerCase();
+  return fetch(allowUrl(em), { headers: { "Authorization": "Bearer " + AUTH.idToken } })
+    .then(function(res){ if(!res.ok) return null; return res.json(); })
+    .then(function(d){
+      var f = (d && d.fields) || {};
+      if(f.uid && f.uid.stringValue) return false;
+      return fetch(allowUrl(em) + "?updateMask.fieldPaths=uid", {
+        method: "PATCH",
+        headers: { "Authorization": "Bearer " + AUTH.idToken, "Content-Type": "application/json" },
+        body: JSON.stringify({ fields: { uid: { stringValue: AUTH.uid } } })
+      }).then(function(r){ return r.ok; });
+    })
+    .catch(function(){ return false; });
 }
 function allowUrl(email){
   return API.firestore + "projects/" + FIREBASE.projectId + "/databases/(default)/documents/allowed/" +
@@ -2867,11 +2943,12 @@ function ensureAllowed(){
   if(!email) return Promise.resolve(false);
   return fetch(allowUrl(email), { headers: { "Authorization": "Bearer " + AUTH.idToken } })
     .then(function(res){
-      if(res.ok){ showBlocked(false); return true; }
+      if(res.ok){
+        showBlocked(false);
+        return claimAllowedUid().then(function(){ return true; });
+      }
       if(res.status === 403){
-        /* the rules refused this read: either the address is not verified, or the
-           account is not on the list. Say which instead of pretending it worked. */
-        if(!tokenVerified()){ showVerify(true); showBlocked(false); return true; }
+        /* the rules refused this read: this account is not on the list */
         showBlocked(true);
         return false;
       }
@@ -2977,7 +3054,11 @@ function syncNow(){
   busySync = true;
   setSyncStatus("busy");
   return ensureToken()
-    .then(function(tok){ return ensureAllowed().then(function(ok){ if(!ok) throw new Error("NOT_ALLOWED"); return tok; }); })
+    .then(function(tok){
+      return ensureOwner()
+        .then(function(){ return ensureAllowed(); })
+        .then(function(ok){ if(!ok) throw new Error("NOT_ALLOWED"); return tok; });
+    })
     .then(pullHousehold)
     .then(function(remote){
       var merged;
@@ -3011,8 +3092,8 @@ function syncNow(){
         /* Firestore said no. It is not a token problem, so do not drop the user
            back to the sign-in box: say what is wrong. */
         setSyncStatus("error");
-        if(!tokenVerified()){ showVerify(true); }
-        else { SYNC.msg = t("sync.denied"); showVerify(true, t("sync.denied")); }
+        SYNC.msg = t("sync.denied");
+        showBlocked(true);
         renderSyncInfo();
         return false;
       }
@@ -3049,27 +3130,12 @@ function setSyncStatus(s){
 }
 function renderSyncInfo(){
   var e = $("acctEmail"); if(e) e.textContent = AUTH.email || "—";
-  var av = $("acctVerified");
-  if(av) av.textContent = !AUTH.uid ? "—" : (tokenVerified() ? t("set.verified") : t("set.unverified"));
-  if(AUTH.uid && isConfigured() && !tokenVerified()) showVerify(true);
-  else if(AUTH.uid && tokenVerified() && !SYNC.msg) showVerify(false);
   var s = $("acctSync");
   if(s) s.textContent = SYNC.lastAt
     ? new Intl.DateTimeFormat(locale(), {hour:"2-digit", minute:"2-digit", day:"2-digit", month:"2-digit"}).format(new Date(SYNC.lastAt))
     : t("set.never");
   var o = $("acctOnline");
   if(o) o.textContent = navigator.onLine ? t("set.online") : t("set.offline");
-}
-/* a soft prompt, never a wall: the app keeps working on this device while the
-   address is unverified, and the line explains what to do */
-function showVerify(on, msg){
-  var b = $("verifyBanner");
-  if(!b) return;
-  b.style.display = on ? "flex" : "none";
-  var txt = $("verifyText");
-  if(txt) txt.textContent = msg ? msg : t("verify.body");
-  var btn = $("verifyBtn");
-  if(btn) btn.style.display = msg ? "none" : "";
 }
 function showGate(show){
   var g = $("authGate");
@@ -3266,8 +3332,9 @@ function renderAdd(){
     var kids = curTop ? childrenOf(curTop.id) : [];
     if(kids.length){
       sub.style.display = "flex";
-      sub.innerHTML = [chipHTML(curTop.id, curTop.name, curTop.color, addCat === curTop.id)]
-        .concat(kids.map(function(k){ return chipHTML(k.id, k.name, k.color, addCat === k.id); })).join("");
+      /* the top category is already the selected chip above, so only the
+         sub-categories are listed here instead of repeating its name */
+      sub.innerHTML = kids.map(function(k){ return chipHTML(k.id, k.name, k.color, addCat === k.id); }).join("");
     } else {
       sub.style.display = "none";
       sub.innerHTML = "";
@@ -3753,21 +3820,41 @@ function renderStats(){
 }
 
 function renderCatStats(st){
+  var month = (statModeNow() === "month");
+  var mm = month ? getMonth(cur.y, cur.m, false) : null;
+  var planMap = (mm && mm.plan) || {};
   var rows = liveTopCats().map(function(c){
-    return {name:c.name, color:c.color, total:rollupCat(c.id, st.byCat)};
-  }).filter(function(r){ return r.total > 0; }).sort(function(a,b){ return b.total - a.total; });
+    return {name:c.name, color:c.color, total:rollupCat(c.id, st.byCat),
+            exp: month ? rollupPlan(c.id, planMap) : 0};
+  }).filter(function(r){ return r.total > 0 || (month && r.exp > 0); })
+    .sort(function(a,b){ return b.total - a.total; });
+
+  var title = $("catTableTitle"), hA = $("thAvg"), hT = $("thTotal"), hS = $("thShare");
+  if(title) title.textContent = month ? t("stats.catTableMonth") : t("stats.catTable");
+  if(hA) hA.textContent = month ? t("stats.colExp") : t("stats.colAvg");
+  if(hT) hT.textContent = month ? t("stats.colAct") : t("stats.colTotal");
+  if(hS) hS.textContent = month ? t("stats.colPct") : t("stats.colShare");
+
   var body = $("catStatsBody");
-  if(!rows.length || !st.n){
+  if(!rows.length || (!month && !st.n)){
     body.innerHTML = '<tr><td colspan="4" class="empty">'+esc(t("stats.noteZero"))+'</td></tr>';
     return;
   }
   body.innerHTML = rows.map(function(r){
     var share = st.expense > 0 ? (r.total / st.expense * 100) : 0;
+    /* a single month has no average: expected, actual, and how much of the plan was used */
+    var pct = month
+      ? (r.exp > 0 ? Math.round(r.total / r.exp * 100) + "%" : (r.total > 0 ? "—" : "0%"))
+      : Math.round(share) + "%";
+    var over = month && r.exp > 0 && r.total > r.exp;
     return '<tr>'+
       '<td class="cat-en" style=""><span class="catpill" style="background:'+esc(r.color)+'">'+esc(r.name)+'</span></td>'+
-      '<td class="avg" data-l="'+esc(t("stats.colAvg"))+'">'+fmt(Math.round(r.total / st.n))+'</td>'+
-      '<td class="tot" data-l="'+esc(t("stats.colTotal"))+'">'+fmt(r.total)+'</td>'+
-      '<td class="v" data-l="'+esc(t("stats.colShare"))+'">'+Math.round(share)+'%</td>'+
+      (month
+        ? '<td class="exp" data-l="'+esc(t("stats.colExp"))+'">'+fmt(r.exp)+'</td>'+
+          '<td class="act" data-l="'+esc(t("stats.colAct"))+'">'+fmt(r.total)+'</td>'
+        : '<td class="avg" data-l="'+esc(t("stats.colAvg"))+'">'+fmt(Math.round(r.total / st.n))+'</td>'+
+          '<td class="tot" data-l="'+esc(t("stats.colTotal"))+'">'+fmt(r.total)+'</td>')+
+      '<td class="v" data-l="'+esc(t("stats.colPct"))+'" style="'+(over?'color:var(--out);font-weight:700':'')+'">'+pct+'</td>'+
     '</tr>';
   }).join("");
 }
@@ -3999,6 +4086,7 @@ function selectCat(id){
 }
 function newEntryReset(){
   editingId = null;
+  clearSum();
   $("amountInput").value = "";
   $("noteInput").value = "";
   var td = todayObj();
@@ -4013,9 +4101,329 @@ function newEntryReset(){
   }
   renderAdd();
 }
+/* several amounts for one entry: type one, tap Add amount, and the entry saves
+   their total. Typing a single amount and saving is exactly as fast as before. */
+var sumParts = [];
+function sumTotalValue(){
+  var s = 0;
+  sumParts.forEach(function(v){ s += num(v); });
+  return s;
+}
+function renderSum(){
+  var line = $("sumLine"), parts = $("sumParts"), tot = $("sumTotal");
+  if(!line) return;
+  if(!sumParts.length){
+    line.style.display = "none";
+    if(parts) parts.textContent = "";
+    if(tot) tot.textContent = "";
+    return;
+  }
+  line.style.display = "flex";
+  if(parts) parts.textContent = sumParts.map(function(v){ return fmt(v); }).join(" + ");
+  if(tot) tot.textContent = "= " + fmt(sumTotalValue());
+}
+function addToSum(){
+  var el = $("amountInput");
+  var v = num(String(el.value).replace(",", ".").replace(/[^\d.]/g, ""));
+  if(!(v > 0)){ el.focus(); return; }
+  sumParts.push(v);
+  el.value = "";
+  renderSum();
+  el.focus();
+}
+function clearSum(){
+  sumParts = [];
+  renderSum();
+  if(typeof showVoiceNote === "function") showVoiceNote("");
+}
+
+/* ================= voice entry =================
+   One spoken sentence fills the same sum line the calculator draws. Nothing is
+   saved from speech: the numbers land in the line, he checks them, and Save
+   still does the saving. */
+
+/* words he is likely to use, in both languages, mapped to his own categories.
+   A word only counts when that category exists in his list. */
+var VOICE_ALIAS = [
+  {id:"groceries",   w:["groceries","supermarket","بقالة","سوبر ماركت","خضار","فاكهة","لحمة","فراخ","بقاله"]},
+  {id:"eatingout",   w:["restaurant","eating out","takeaway","takeout","مطعم","مطاعم","اكل برا","أكل برا","عشاء برا"]},
+  {id:"food",        w:["food","اكل","أكل","طعام","ماكلة"]},
+  {id:"fuel",        w:["fuel","petrol","gasoline","gas","بنزين","سولار","وقود","تعبية"]},
+  {id:"publictransport", w:["public transport","bus","metro","أتوبيس","اتوبيس","مترو","ميكروباص","توك توك","مواصلات عامة"]},
+  {id:"transport",   w:["transport","transportation","taxi","uber","careem","مواصلات","نقل","تاكسي","أوبر","اوبر","كريم","تنقل"]},
+  {id:"elec",        w:["electricity","كهربا","كهرباء"]},
+  {id:"water",       w:["water bill","water","مياه","ماء","فاتورة مياه"]},
+  {id:"g",           w:["غاز","أنبوبة","انبوبة"]},
+  {id:"i",           w:["internet","wifi","نت","إنترنت","انترنت","واي فاي"]},
+  {id:"landline",    w:["landline","تليفون أرضي","تليفون ارضي","أرضي","ارضي"]},
+  {id:"telephone",   w:["telephone","phone","mobile","رصيد","شحن","تليفون","موبايل"]},
+  {id:"bills",       w:["bills","bill","فواتير","فاتورة"]},
+  {id:"home",        w:["rent","إيجار","ايجار","شقة"]},
+  {id:"maintenance", w:["maintenance","repairs","repair","صيانة","تصليح","إصلاح"]},
+  {id:"hb",          w:["home and bills","house","بيت","مصاريف البيت","البيت"]},
+  {id:"tuition",     w:["tuition","school","education","books","تعليم","مدرسة","مصاريف المدرسة","دروس","كتب"]},
+  {id:"medical",     w:["medicine","pharmacy","doctor","hospital","دوا","أدوية","ادوية","صيدلية","دكتور","دكاترة","مستشفى","كشف","تحاليل"]},
+  {id:"health",      w:["health","صحة","صحة"]},
+  {id:"baby",        w:["baby","diapers","طفل","الطفل","بيبي","بامبرز","حفاضات","لبن"]},
+  {id:"family",      w:["family","عيلة","أسرة","اسرة"]},
+  {id:"personal",    w:["personal care","haircut","salon","شخصي","حلاق","حلاقة","كوافير"]},
+  {id:"leisure",     w:["leisure","cinema","fun","ترفيه","خروج","خروجات","سينما"]},
+  {id:"pleasure",    w:["personal and leisure","personal & leisure"]},
+  {id:"charity",     w:["charity","صدقة","تبرع","زكاة","خير"]},
+  {id:"gifts",       w:["gifts","gift","present","هدايا","هدية"]},
+  {id:"giving",      w:["giving","تبرعات"]},
+  {id:"subs",        w:["subscriptions","subscription","netflix","spotify","اشتراكات","اشتراك","نتفلكس","سبوتيفاي"]},
+  {id:"other",       w:["unexpected","other","misc","غير متوقع","طارئ","مفاجئ","متنوع","أخرى","اخرى"]}
+];
+
+/* spoken numbers, both languages, in the normalized spelling the parser sees */
+var V_AR_UNIT = {"صفر":0,"واحد":1,"واحدة":1,"احد":1,"أحد":1,"اثنين":2,"اتنين":2,"اثنان":2,
+  "ثلاثة":3,"ثلاث":3,"تلاتة":3,"تلات":3,"أربعة":4,"اربعة":4,"أربع":4,"اربع":4,
+  "خمسة":5,"خمس":5,"ستة":6,"ست":6,"سبعة":7,"سبع":7,"ثمانية":8,"تمانية":8,"ثمان":8,"تسعة":9,"تسع":9};
+var V_AR_TEEN = {"عشرة":10,"عشر":10,"حداشر":11,"احدعشر":11,"اتناشر":12,"اثناعشر":12,
+  "تلاتاشر":13,"ثلاثةعشر":13,"اربعتاشر":14,"خمستاشر":15,"ستاشر":16,"سبعتاشر":17,"تمانتاشر":18,"تسعتاشر":19};
+var V_AR_TENS = {"عشرين":20,"تلاتين":30,"ثلاثين":30,"اربعين":40,"خمسين":50,"ستين":60,"سبعين":70,"تمنين":80,"تمانين":80,"تسعين":90};
+var V_AR_HUND = {"مية":100,"مايه":100,"مائة":100,"ميتين":200,"تلتمية":300,"تلاتمية":300,"اربعمية":400,
+  "خمسمية":500,"ستميه":600,"سبعمية":700,"تمنمية":800,"تسعمية":900};
+var V_AR_THOU = {"ألف":1000,"الف":1000,"الاف":1000,"ألاف":1000,"الفين":2000};
+var V_EN = {"zero":0,"one":1,"two":2,"three":3,"four":4,"five":5,"six":6,"seven":7,"eight":8,"nine":9,
+  "ten":10,"eleven":11,"twelve":12,"thirteen":13,"fourteen":14,"fifteen":15,"sixteen":16,"seventeen":17,
+  "eighteen":18,"nineteen":19,"twenty":20,"thirty":30,"forty":40,"fifty":50,"sixty":60,"seventy":70,
+  "eighty":80,"ninety":90,"hundred":100,"thousand":1000};
+
+/* the tables above are written in ordinary Arabic, the parser reads the
+   normalized spelling, so the keys are normalized once, in place */
+var V_MAPS_READY = false;
+function vReadyMaps(){
+  if(V_MAPS_READY) return;
+  V_MAPS_READY = true;
+  [V_AR_UNIT, V_AR_TEEN, V_AR_TENS, V_AR_HUND, V_AR_THOU].forEach(function(m){
+    var keys = Object.keys(m);
+    keys.forEach(function(k){
+      var n = voiceNorm(k);
+      if(n && n !== k && m[n] === undefined) m[n] = m[k];
+    });
+  });
+}
+/* one spelling for matching: no diacritics, one shape per letter, digits in ASCII */
+function voiceNorm(s){
+  var x = String(s || "");
+  x = x.replace(/[\u0660-\u0669]/g, function(d){ return String(d.charCodeAt(0) - 0x0660); });
+  x = x.replace(/[\u06F0-\u06F9]/g, function(d){ return String(d.charCodeAt(0) - 0x06F0); });
+  x = x.replace(/[\u064B-\u0652\u0670\u0640]/g, "");
+  x = x.replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ؤ/g, "و").replace(/ئ/g, "ي");
+  x = x.replace(/[^\u0621-\u064Aa-zA-Z0-9]+/g, " ");
+  return x.replace(/\s+/g, " ").trim().toLowerCase();
+}
+function vToken(t){
+  if(/^\d+$/.test(t)) return {v:parseInt(t, 10), digit:true};
+  if(V_AR_UNIT[t] !== undefined) return {v:V_AR_UNIT[t]};
+  if(V_AR_TEEN[t] !== undefined) return {v:V_AR_TEEN[t]};
+  if(V_AR_TENS[t] !== undefined) return {v:V_AR_TENS[t]};
+  if(V_AR_HUND[t] !== undefined) return {v:V_AR_HUND[t]};
+  if(V_AR_THOU[t] !== undefined) return {v:V_AR_THOU[t]};
+  if(V_EN[t] !== undefined) return {v:V_EN[t]};
+  return null;
+}
+/* "اثنين وعشرين" is one amount, "تسعة وثمانية" is two: only a modifier joins */
+function vCombine(cur, v){
+  if(!cur) return null;
+  if(v >= 1000) return (cur >= 1 && cur < 1000) ? cur * v : null;
+  if(v >= 100 && v % 100 === 0) return (cur < 1000 && cur % 1000 === 0) ? cur + v : null;
+  if(v >= 20 && v < 100 && v % 10 === 0) return (cur % 100 < 10) ? cur + v : null;
+  if(v >= 11 && v < 20) return (cur >= 100 && cur % 100 === 0) ? cur + v : null;
+  if(v >= 1 && v < 10) return (cur % 10 === 0) ? cur + v : null;
+  return null;
+}
+function voiceNumbers(norm){
+  var toks = norm ? norm.split(" ") : [];
+  var out = [], cur = 0, has = false;
+  function flush(){ if(has){ out.push(cur); cur = 0; has = false; } }
+  for(var i = 0; i < toks.length; i++){
+    var t = toks[i];
+    if(t === "و" || t === "and") continue;
+    var tv = vToken(t);
+    if(!tv && t.length > 1 && t.charAt(0) === "و") tv = vToken(t.slice(1));
+    if(!tv){ flush(); continue; }
+    if(!has){ cur = tv.v; has = true; continue; }
+    if(tv.digit){ flush(); cur = tv.v; has = true; continue; }
+    var c = vCombine(cur, tv.v);
+    if(c !== null) cur = c;
+    else { flush(); cur = tv.v; has = true; }
+  }
+  flush();
+  return out;
+}
+function voiceCat(norm){
+  var best = null, padded = " " + norm + " ";
+  function consider(id, score){
+    var c = id ? catById(id) : null;
+    if(!c || c.del) return;
+    if(!best || score > best.score) best = {id:id, score:score};
+  }
+  liveCats().forEach(function(c){
+    var n = voiceNorm(c.name);
+    if(n && padded.indexOf(" " + n + " ") >= 0) consider(c.id, n.length + (c.parent ? 1 : 0));
+  });
+  VOICE_ALIAS.forEach(function(a){
+    a.w.forEach(function(word){
+      var n = voiceNorm(word);
+      if(n && padded.indexOf(" " + n + " ") >= 0) consider(a.id, n.length + 3);
+    });
+  });
+  return best ? best.id : null;
+}
+/* the words that are not numbers: "مية وعشرين" must not read as the water bill */
+function voiceWordsOnly(norm){
+  return norm.split(" ").filter(function(t){
+    if(!t) return false;
+    if(/^\d+$/.test(t)) return false;
+    if(vToken(t)) return false;
+    if(t.length > 1 && t.charAt(0) === "و" && vToken(t.slice(1))) return false;
+    return true;
+  }).join(" ");
+}
+function parseVoiceText(text){
+  vReadyMaps();
+  var norm = voiceNorm(text);
+  var amounts = voiceNumbers(norm).filter(function(v){ return v > 0; });
+  var total = 0;
+  amounts.forEach(function(v){ total += v; });
+  return {text:String(text || "").replace(/\s+/g," ").trim(), norm:norm, amounts:amounts, total:total,
+          catId:voiceCat(voiceWordsOnly(norm))};
+}
+window.__fbVoiceParse = parseVoiceText;   /* the tests read it; it does nothing else */
+
+var VOICE = {rec:null, live:false, finalText:"", downAt:0, pass:"ar", first:null, err:""};
+/* Voice always understands Arabic and English. It listens in Arabic first and,
+   if that catches no amount, listens once more in English; there is nothing for
+   him to set. */
+function voiceSupported(){ return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
+function paintVoice(state){
+  var b = $("voiceBtn");
+  if(!b) return;
+  b.classList.toggle("live", state === "listening");
+  var lbl = b.querySelector("span");
+  if(lbl) lbl.textContent = state === "listening" ? t("voice.listening") : t("voice.speak");
+}
+/* what it heard, in the shape he can check at a glance: how many amounts, and
+   the category. The amounts themselves are in the line right above. */
+function showVoiceHeard(count, meta, warn, langName){
+  var el = $("voiceNote");
+  if(!el) return;
+  el.style.display = "block";
+  el.className = "voiceNote" + (warn ? " warn" : "");
+  var head = (count === 1)
+    ? t("voice.heardOneIn", {lang: langName || ""})
+    : t("voice.heardIn", {n: count, lang: langName || ""});
+  el.textContent = head + " · " + meta;
+}
+function showVoiceNote(msg, warn){
+  var el = $("voiceNote");
+  if(!el) return;
+  if(!msg){ el.style.display = "none"; el.textContent = ""; return; }
+  el.style.display = "block";
+  el.className = "voiceNote" + (warn ? " warn" : "");
+  el.textContent = msg;
+}
+function stopVoice(){
+  if(VOICE.rec && VOICE.live){ try { VOICE.rec.stop(); } catch(e){} }
+}
+/* what the sentence turned into: the numbers go into the same sum line the
+   calculator draws, the category is selected, and nothing is saved yet */
+function applyVoiceResult(r, lang){
+  if(!r || !r.amounts.length){
+    showVoiceNote(t("voice.noAmount"), true);
+    return;
+  }
+  sumParts = r.amounts.slice();
+  if(r.catId && addType === "expense"){ addCat = r.catId; renderAdd(); }
+  renderSum();
+  var meta = r.catId ? t("voice.cat", {name:catName(r.catId)}) : t("voice.noCat");
+  showVoiceHeard(r.amounts.length, meta, !r.catId, lang === "en" ? t("voice.langEn") : t("voice.langAr"));
+}
+function applyVoice(text){
+  applyVoiceResult(parseVoiceText(text), VOICE.pass || "ar");
+}
+/* Auto, first pass (Arabic) caught nothing usable: keep that attempt and listen
+   once more in English, then take whichever caught more amounts. The microphone
+   is one, so the second pass cannot run at the same time as the first. */
+function voiceEnded(txt){
+  var r = txt ? parseVoiceText(txt) : {amounts:[], catId:null};
+  if(VOICE.pass === "ar" && !r.amounts.length){
+    VOICE.first = r;
+    showVoiceNote(t("voice.tryOther"), true);
+    setTimeout(function(){ startVoice("en"); }, 400);
+    return;
+  }
+  if(VOICE.pass === "en" && VOICE.first){
+    var first = VOICE.first;
+    VOICE.first = null;
+    if(r.amounts.length > first.amounts.length) applyVoiceResult(r, "en");
+    else applyVoiceResult(first, "ar");
+    return;
+  }
+  if(!r.amounts.length){ showVoiceNote(t("voice.noAmount"), true); return; }
+  applyVoiceResult(r, VOICE.pass);
+}
+function startVoice(pass){
+  if(VOICE.live){ stopVoice(); return; }
+  if(!voiceSupported()){ toast(t("voice.unsupported"), true); return; }
+  if(!navigator.onLine){ toast(t("voice.offline"), true); showVoiceNote(t("voice.offline"), true); return; }
+  var lang = pass || "ar";   /* Arabic first; English is the second pass */
+  VOICE.pass = lang;
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var rec = new SR();
+  rec.lang = (lang === "ar") ? "ar-EG" : "en-US";
+  rec.interimResults = true;
+  rec.continuous = false;
+  rec.maxAlternatives = 1;
+  VOICE.rec = rec; VOICE.live = true; VOICE.finalText = ""; VOICE.err = "";
+  paintVoice("listening");
+  showVoiceNote(t("voice.listening"));
+  rec.onresult = function(e){
+    var txt = "", fin = false;
+    for(var i = 0; i < e.results.length; i++){
+      txt += e.results[i][0].transcript;
+      if(e.results[i].isFinal) fin = true;
+    }
+    txt = txt.replace(/\s+/g, " ").trim();
+    if(fin) VOICE.finalText = txt;
+    else showVoiceNote(t("voice.hearing", {text:txt}));
+  };
+  rec.onerror = function(e){
+    var code = (e && e.error) || "";
+    VOICE.err = code || "error";
+    VOICE.live = false;
+    paintVoice("idle");
+    if(code === "not-allowed" || code === "service-not-allowed"){
+      showVoiceNote(t("voice.denied"), true);
+    } else if(code === "network"){
+      showVoiceNote(t("voice.offline"), true);
+    } else if(code === "no-speech"){
+      showVoiceNote(t("voice.none"), true);
+    } else {
+      showVoiceNote(t("voice.noAmount"), true);
+    }
+  };
+  rec.onend = function(){
+    VOICE.live = false;
+    paintVoice("idle");
+    var txt = VOICE.finalText;
+    VOICE.finalText = "";
+    /* the recogniser failed (no microphone, no connection, nothing said): the
+       message is already on screen, and a second language would fail the same
+       way, so it is not tried */
+    if(VOICE.err){ VOICE.err = ""; return; }
+    voiceEnded(txt);
+  };
+  try { rec.start(); }
+  catch(e){ VOICE.live = false; paintVoice("idle"); toast(t("voice.unsupported"), true); }
+}
+
 function saveEntry(){
   var raw = String($("amountInput").value).replace(",", ".").replace(/[^\d.]/g, "");
-  var amt = num(raw);
+  var amt = num(raw) + sumTotalValue();
   if(!(amt > 0)){ toast(t("toast.needAmount"), true); return; }
   var d = $("dateInput").value;
   var m = d ? d.match(/^(\d{4})-(\d{2})-(\d{2})$/) : null;
@@ -4063,6 +4471,7 @@ function saveEntry(){
     toast(t(wasEditing ? "toast.updated" : "toast.saved", {label:label, amount:fmt(amt)}));
   }
   cur.y = y; cur.m = mo;
+  clearSum();
   newEntryReset();
   renderAll();
   checkThresholds(y, mo);
@@ -4070,6 +4479,7 @@ function saveEntry(){
   scheduleSync();
 }
 function startEdit(id){
+  clearSum();
   var found = null, key = null;
   Object.keys(DB.months).forEach(function(k){
     DB.months[k].tx.forEach(function(x){ if(x.id === id){ found = x; key = k; } });
@@ -4878,20 +5288,50 @@ function clearMonth(){
   saveDB(); renderAll(); scheduleSync();
   toast(t("toast.cleared"));
 }
+/* Firebase sends account emails from noreply@<project id>.firebaseapp.com
+   unless the template's sender domain was changed in the console */
+function resetSender(){
+  var p = (typeof FIREBASE !== "undefined" && FIREBASE && FIREBASE.projectId) ? String(FIREBASE.projectId) : "";
+  return p ? ("noreply@" + p + ".firebaseapp.com") : "";
+}
+function showResetNote(on){
+  var el = $("authResetNote");
+  if(!el) return;
+  if(!on){ el.style.display = "none"; el.textContent = ""; return; }
+  var sender = resetSender();
+  el.style.display = "block";
+  if(!sender){ el.textContent = t("auth.resetSpam"); return; }
+  /* the address stays on one line so it is easy to compare with the inbox */
+  var tpl = t("auth.resetFrom", {sender: "@@SENDER@@"});
+  var at = tpl.indexOf("@@SENDER@@");
+  el.textContent = "";
+  if(at < 0){ el.textContent = tpl; return; }
+  el.appendChild(document.createTextNode(tpl.slice(0, at)));
+  var b = document.createElement("b");
+  b.textContent = sender;
+  b.style.whiteSpace = "nowrap";
+  b.style.direction = "ltr";
+  b.style.unicodeBidi = "isolate";
+  b.style.fontWeight = "700";
+  el.appendChild(b);
+  el.appendChild(document.createTextNode(tpl.slice(at + 10)));
+}
 function doAuth(kind){
   var email = $("authEmail").value.trim();
   var pass = $("authPass").value;
   var err = $("authErr");
   err.textContent = "";
   err.style.color = "var(--out)";
+  showResetNote(false);
   if(!email || email.indexOf("@") < 1){ err.textContent = t("err.email"); return; }
   if(kind === "reset"){
     resetPassword(email).then(function(){
       err.style.color = "var(--in)";
       err.textContent = t("auth.resetSent");
+      showResetNote(true);
     }).catch(function(e){
       err.style.color = "var(--out)";
-      err.textContent = t(authErrorKey(e.message), {code: e.message});
+      err.textContent = t(resetErrorKey(e.message), {code: e.message});
     });
     return;
   }
@@ -5028,13 +5468,6 @@ function bind(){
     askAmount({title: t("home.editTotalInvested"), sub: t("home.totalEditHint"), value: totalInvested()},
       function(v){ setTotalInvested(v); });
   };
-  if($("verifyBtn")) $("verifyBtn").onclick = function(){
-    sendVerifyEmail().then(function(){
-      toast(t("verify.sent", {email: AUTH.email || ""}));
-    }).catch(function(){
-      toast(t("err.generic"), true);
-    });
-  };
   if($("hDeficitRow")) $("hDeficitRow").onclick = function(){ askCounted(); };
   if($("takeOutBtn")) $("takeOutBtn").onclick = function(){
     askAmount({title: t("home.takeOutTitle"), sub: t("home.takeOutSub"), value: 0},
@@ -5081,6 +5514,15 @@ function bind(){
     DB.alerts.upd = nowMs();
     saveDB(); scheduleSync();
   };
+  if($("sumAdd")) $("sumAdd").onclick = addToSum;
+  if($("voiceBtn")){
+    var vb = $("voiceBtn");
+    vb.style.display = voiceSupported() ? "inline-flex" : "none";
+    vb.addEventListener("pointerdown", function(e){ e.preventDefault(); VOICE.downAt = Date.now(); startVoice(); });
+    vb.addEventListener("pointerup", function(e){ e.preventDefault(); if(Date.now() - VOICE.downAt > 350) stopVoice(); });
+    vb.addEventListener("pointercancel", function(){ stopVoice(); });
+  }
+  if($("sumClear")) $("sumClear").onclick = clearSum;
   if($("quickAmts")) $("quickAmts").onclick = function(e){
     var b = e.target.closest("button[data-quick]");
     if(!b) return;

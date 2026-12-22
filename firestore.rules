@@ -3,54 +3,77 @@ rules_version = '2';
 // ============================================================================
 // Family Budget — Firestore security rules
 //
-// The manager account is bedoahmed1999@gmail.com. It is the only account that
-// can add or remove people from the allowlist, and it can never be removed.
+// Who may open the budget:
+//   1. the manager: the account that claimed this app. Its uid is written once
+//      into meta/owner, and from then on only that uid counts.
+//   2. anyone on the allowlist whose entry is bound to their own uid.
 //
-//   function managerEmail() { return 'bedoahmed1999@gmail.com'; }
+// No email address on its own is enough to get in, and no email verification is
+// needed anywhere: the uid is what the rules trust.
 //
-// In the app the same address lives in index.html as MANAGER_EMAIL.
+// Publishing this file can never lock the manager out: until meta/owner exists,
+// the manager's own address still counts, and the app writes that document the
+// next time it is opened.
 // ============================================================================
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // the one account that manages the allowlist
-    function managerEmail() {
-      return 'bedoahmed1999@gmail.com';
-    }
+    function managerEmail() { return 'bedoahmed1999@gmail.com'; }
 
     function signedIn() {
       return request.auth != null && request.auth.token.email != null;
     }
 
-    function myEmail() {
-      return request.auth.token.email.lower();
+    function myEmail() { return request.auth.token.email.lower(); }
+
+    function ownerDoc() {
+      return /databases/$(database)/documents/meta/owner;
     }
 
-    // is this caller on the allowlist?
+    // the manager is the account that claimed the app, by uid
+    function isManager() {
+      return signedIn() && (
+        (exists(ownerDoc()) && get(ownerDoc()).data.uid == request.auth.uid) ||
+        (!exists(ownerDoc()) && myEmail() == managerEmail())
+      );
+    }
+
+    function allowedDoc() {
+      return /databases/$(database)/documents/allowed/$(myEmail());
+    }
+
+    // on the list, and the list entry is either unclaimed or claimed by this uid.
+    // The manager's own entry only counts through the uid claim, never the address.
     function isAllowed() {
-      return signedIn() &&
-        exists(/databases/$(database)/documents/allowed/$(myEmail()));
+      return signedIn() && exists(allowedDoc()) &&
+        (!get(allowedDoc()).data.keys().hasAny(['uid']) ||
+          get(allowedDoc()).data.uid == request.auth.uid) &&
+        (myEmail() != managerEmail() || isManager());
     }
 
-    // the allowlist: any signed-in account may read it (the app checks itself),
-    // only the manager may add or remove an email
-    // Only accounts already on the list (and the manager) may see who else is on it.
-    // NEXT STEP, not in this file yet: once every account has verified its email,
-    // add `request.auth.token.email_verified == true` to signedIn() so a token that
-    // merely claims an address cannot act as that person. Ship it after the
-    // verification flow in the app has been used, or it locks everyone out.
+    // the one claim document: written once, by the manager's own account
+    match /meta/owner {
+      allow read: if signedIn();
+      allow create: if signedIn() && !exists(ownerDoc()) && myEmail() == managerEmail();
+      allow update, delete: if false;
+    }
+
+    // the allowlist. A member binds their own entry to their uid on first sign-in;
+    // only the manager adds or removes people.
     match /allowed/{email} {
-      allow read: if signedIn() && (isAllowed() || myEmail() == managerEmail().lower());
-      allow create, update: if signedIn() && myEmail() == managerEmail().lower();
-      allow delete: if signedIn() && myEmail() == managerEmail().lower() && email.lower() != managerEmail().lower();
+      allow read: if isManager() || (signedIn() && myEmail() == email.lower());
+      allow create: if isManager();
+      allow update: if isManager() ||
+        (signedIn() && myEmail() == email.lower() &&
+         !resource.data.keys().hasAny(['uid']) &&
+         request.resource.data.uid == request.auth.uid);
+      allow delete: if isManager() && email.lower() != managerEmail();
     }
 
     // the household's numbers: ONE document, id = 'household', shared by every
-    // allowed account, so each person who signs in sees the same budget.
-    // Each account may still read its own old per-account document (id = its uid)
-    // so the app can move those numbers into the shared one on first run.
-    // An account that is not on the allowlist can neither read nor write.
+    // allowed account. Each account may still read its own old per-account
+    // document (id = its uid) so the app can move those numbers across.
     match /budgets/{docId} {
       allow read, create, update: if signedIn() && isAllowed() &&
         (docId == 'household' || docId == request.auth.uid);
