@@ -80,6 +80,18 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // every entry is its own document, so two phones adding offline at the same
+    // time write two different documents and neither can overwrite the other.
+    // A deletion is a tombstone inside the entry, never a document delete.
+    match /entries/{entryId} {
+      allow read: if signedIn() && isAllowed();
+      allow create, update: if signedIn() && isAllowed() &&
+        request.resource.data.keys().hasAll(['json','upd']) &&
+        request.resource.data.json is string &&
+        request.resource.data.json.size() < 2000;
+      allow delete: if false;
+    }
+
     // everything else stays closed
     match /{document=**} {
       allow read, write: if false;

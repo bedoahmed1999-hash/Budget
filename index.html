@@ -627,9 +627,20 @@ nav.tabs button{font-size:var(--fs-tiny);font-weight:500}
 input,select,textarea,button{font-family:inherit}
 input,select,textarea{font-size:var(--fs-body);font-weight:400}
 input[type="number"],.num{font-variant-numeric:tabular-nums}
+/* the amounts line is a real field: he can fix a number or add one by hand */
+.sumLine input.sumField{
+  flex:1 1 120px;min-width:110px;border:1px dashed var(--line);border-radius:10px;
+  background:var(--card2);color:var(--text);font:inherit;font-size:14px;font-weight:700;
+  padding:6px 8px;direction:ltr;text-align:left;font-variant-numeric:tabular-nums;outline:none
+}
+.sumLine input.sumField:focus{border-style:solid;border-color:var(--accent)}
+.voiceBtn.live{animation:vpulse 1.6s ease-in-out infinite}
+@keyframes vpulse{0%,100%{box-shadow:0 0 0 0 rgba(185,28,28,0)}50%{box-shadow:0 0 0 5px rgba(185,28,28,.14)}}
+/* the keyboard is over the page, not shrinking it, so the page keeps room to
+   scroll the chips and the Save button above it */
+body.kb-open{padding-bottom:calc(var(--nav-h) + 62px + env(safe-area-inset-bottom) + var(--kb,0px))}
 </style>
 </head>
-
 <body>
 <div class="app">
   <header class="top">
@@ -772,7 +783,9 @@ input[type="number"],.num{font-variant-numeric:tabular-nums}
             <span data-i18n="voice.speak">Speak</span>
           </button>
           <div id="sumLine" class="sumLine" style="display:none">
-            <span id="sumParts"></span><b id="sumTotal"></b>
+            <input id="sumField" class="sumField" type="text" inputmode="text" autocomplete="off"
+              spellcheck="false" aria-label="Amounts" data-i18n-aria="add.sumField">
+            <b id="sumTotal"></b>
             <button type="button" id="sumClear" class="sumX" aria-label="Clear" data-i18n-aria="add.sumClear">&times;</button>
           </div>
         </div>
@@ -1181,6 +1194,13 @@ var API = {
   token:     "https://securetoken.googleapis.com/v1/token",
   firestore: "https://firestore.googleapis.com/v1/"
 };
+/* testing against the local Firebase emulator: firebase-config.js may point here,
+   and the shipped file leaves it empty so the real project is used */
+if(FIREBASE.emulator && FIREBASE.emulator.firestore){
+  API.firestore = FIREBASE.emulator.firestore;
+  API.identity  = (FIREBASE.emulator.auth || "") + "identitytoolkit.googleapis.com/v1/";
+  API.token     = (FIREBASE.emulator.auth || "") + "securetoken.googleapis.com/v1/token";
+}
 
 /* ================= i18n ================= */
 var STR = {
@@ -1207,7 +1227,11 @@ var STR = {
     "home.noPlan":"No plan for this month yet — set it in the Budget tab.",
     "home.noEntries":"No entries in {month} yet. Tap + to add the first one.",
     "home.showAll":"Show all {n} entries","home.showLess":"Show less","home.incomeTag":"income",
-    "add.expense":"Expense","add.income":"Income","add.amount":"Amount in Egyptian pounds","add.sumAdd":"Add amount","add.sumClear":"Clear the amounts","voice.speak":"Speak","voice.listening":"Listening…","voice.hearing":"Hearing: {text}","voice.heard":"Heard: {text}","voice.heardAmounts":"{n} amounts heard","voice.heardOne":"1 amount heard","voice.cat":"category: {name}","voice.noCat":"I did not catch the category. Pick it below.","voice.noAmount":"I did not catch an amount. Try again.","voice.unsupported":"This browser has no voice input.","voice.offline":"Voice needs a connection.","voice.denied":"The browser did not allow the microphone.","voice.none":"I did not hear anything.","voice.retry":"Say it again","voice.langAr":"Arabic","voice.langEn":"English","voice.heardIn":"{n} amounts heard in {lang}","voice.heardOneIn":"1 amount heard in {lang}","voice.tryOther":"No amount in Arabic. Listening in English now, say it once more.",
+    "add.expense":"Expense","add.income":"Income","add.amount":"Amount in Egyptian pounds","add.sumAdd":"Add amount",
+    "add.sumField":"Amounts","add.sumClear":"Clear the amounts","voice.speak":"Speak","voice.listening":"Listening…",
+    "voice.listeningHint":"Listening. Tap Speak again to stop.","voice.hearing":"Hearing: {text}","voice.heard":"Heard: {text}","voice.heardAmounts":"{n} amounts heard","voice.heardOne":"1 amount heard","voice.cat":"category: {name}","voice.noCat":"I did not catch the category. Pick it below.",
+    "voice.noCatNow":"No category heard, so it stays on {name}. Tap another chip to change.","voice.noAmount":"I did not catch an amount. Try again.","voice.unsupported":"This browser has no voice input.","voice.offline":"Voice needs a connection.","voice.denied":"The browser did not allow the microphone.","voice.none":"I did not hear anything.","voice.retry":"Say it again","voice.langAr":"Arabic","voice.langEn":"English","voice.heardIn":"{n} amounts heard in {lang}","voice.heardOneIn":"1 amount heard in {lang}","voice.tryOther":"No amount in Arabic. Listening in English now, say it once more.",
+    "voice.tryOtherCat":"No category in Arabic. Listening in English now, say the category again.",
     "add.date":"Date","add.today":"Today","add.yesterday":"Yesterday","add.forDate":"Adding for {date}",
     "add.category":"Category","add.source":"Income source","add.newCat":"+ New category","add.newSource":"+ New source",
     "add.note":"Note (optional)","add.save":"Save","add.saveEdit":"Save changes","add.cancel":"Cancel edit",
@@ -1321,7 +1345,11 @@ var STR = {
     "home.noPlan":"مفيش مخطط للشهر ده — حدده من الميزانية.",
     "home.noEntries":"مفيش حركات في {month}. اضغط ＋ وسجّل أول واحدة.",
     "home.showAll":"عرض كل الحركات ({n})","home.showLess":"عرض أقل","home.incomeTag":"دخل",
-    "add.expense":"مصروف","add.income":"دخل","add.amount":"المبلغ بالجنيه المصري","add.sumAdd":"ضيف مبلغ","add.sumClear":"امسح المبالغ","voice.speak":"اتكلم","voice.listening":"بسمع…","voice.hearing":"بسمع: {text}","voice.heard":"سمعت: {text}","voice.heardAmounts":"سمعت {n} مبالغ","voice.heardOne":"سمعت مبلغ واحد","voice.cat":"البند: {name}","voice.noCat":"مفتحتش البند. اختاره من تحت.","voice.noAmount":"مفتحتش مبلغ. جرب تاني.","voice.unsupported":"المتصفح ده مفيهوش إدخال صوتي.","voice.offline":"الصوت محتاج نت.","voice.denied":"المتصفح رفض المايك.","voice.none":"مسمعتش حاجة.","voice.retry":"قول تاني","voice.langAr":"عربي","voice.langEn":"إنجليزي","voice.heardIn":"سمعت {n} مبالغ ({lang})","voice.heardOneIn":"سمعت مبلغ واحد ({lang})","voice.tryOther":"مفتحتش مبلغ بالعربي. هسمع بالإنجليزي دلوقتي، قول تاني.",
+    "add.expense":"مصروف","add.income":"دخل","add.amount":"المبلغ بالجنيه المصري","add.sumAdd":"ضيف مبلغ",
+    "add.sumField":"المبالغ","add.sumClear":"امسح المبالغ","voice.speak":"اتكلم","voice.listening":"بسمع…",
+    "voice.listeningHint":"بسمع. دوس Speak تاني عشان توقف.","voice.hearing":"بسمع: {text}","voice.heard":"سمعت: {text}","voice.heardAmounts":"سمعت {n} مبالغ","voice.heardOne":"سمعت مبلغ واحد","voice.cat":"البند: {name}","voice.noCat":"مفتحتش البند. اختاره من تحت.",
+    "voice.noCatNow":"مفتحتش البند، فهو لسه على {name}. دوس على بند تاني تغيره.","voice.noAmount":"مفتحتش مبلغ. جرب تاني.","voice.unsupported":"المتصفح ده مفيهوش إدخال صوتي.","voice.offline":"الصوت محتاج نت.","voice.denied":"المتصفح رفض المايك.","voice.none":"مسمعتش حاجة.","voice.retry":"قول تاني","voice.langAr":"عربي","voice.langEn":"إنجليزي","voice.heardIn":"سمعت {n} مبالغ ({lang})","voice.heardOneIn":"سمعت مبلغ واحد ({lang})","voice.tryOther":"مفتحتش مبلغ بالعربي. هسمع بالإنجليزي دلوقتي، قول تاني.",
+    "voice.tryOtherCat":"مفتحتش البند بالعربي. هسمع بالإنجليزي دلوقتي، قول اسم البند تاني.",
     "add.date":"التاريخ","add.today":"النهاردة","add.yesterday":"امبارح","add.forDate":"بتسجل بتاريخ {date}",
     "add.category":"التصنيف","add.source":"مصدر الدخل","add.newCat":"＋ بند جديد","add.newSource":"＋ مصدر جديد",
     "add.note":"ملاحظة (اختياري)","add.save":"حفظ","add.saveEdit":"حفظ التعديل","add.cancel":"إلغاء التعديل",
@@ -1587,13 +1615,54 @@ function pushUndo(snap){
   redoStack.length = 0;
   paintUndo();
 }
+/* every entry of the budget, keyed by id, with the month it sits in */
+function collectEntries(db){
+  var out = {};
+  Object.keys((db && db.months) || {}).forEach(function(k){
+    (((db.months[k] || {}).tx) || []).forEach(function(x){ if(x && x.id) out[x.id] = {month:k, e:x}; });
+  });
+  return out;
+}
+function putEntry(db, month, entry){
+  if(!db.months[month]) db.months[month] = {plan:{}, planIncome:{}, planUpd:0, saving:0, savingUpd:0,
+    invest:0, investUpd:0, counted:null, countedUpd:0, grp:"", tx:[]};
+  var tx = db.months[month].tx || (db.months[month].tx = []);
+  for(var i = 0; i < tx.length; i++){ if(tx[i] && tx[i].id === entry.id){ tx[i] = entry; return; } }
+  tx.push(entry);
+}
+/* Undo has to mean the same thing on two phones. His own entry that the undo
+   takes back becomes a tombstone, so the other phone drops it too; an entry
+   another phone added meanwhile is left exactly where it is; and whatever the
+   snapshot restores is stamped now, so it wins over the older copy in the cloud. */
 function applySnap(s){
   var o = null;
   try { o = JSON.parse(s); } catch(e){ return; }
+  var before = collectEntries(DB);
+  var me = String((typeof AUTH !== "undefined" && AUTH && AUTH.email) || "").toLowerCase();
   DB.months = o.months || {};
   DB.opening = o.opening || {value:0, upd:0};
   DB.openingInvest = o.openingInvest || {value:0, upd:0};
   DB.takenOut = o.takenOut || {value:0, upd:0};
+  var now = nowMs();
+  var after = collectEntries(DB);
+  /* no account means nothing is shared: the snapshot simply wins, as before */
+  if(me) Object.keys(before).forEach(function(id){
+    if(after[id]) return;
+    var it = before[id];
+    var owner = String(it.e.byEmail || "").toLowerCase();
+    var mine = !owner || owner === me;      /* an old entry with no owner is his */
+    if(mine && !it.e.del){
+      putEntry(DB, it.month, {id:id, type:it.e.type, cat:it.e.cat, amount:0, date:it.e.date,
+        note:it.e.note || "", by:it.e.by || "", byEmail:it.e.byEmail || "", upd:now, del:1});
+    } else if(!mine){
+      putEntry(DB, it.month, it.e);        /* someone else's: the undo does not touch it */
+    }
+  });
+  after = collectEntries(DB);
+  Object.keys(after).forEach(function(id){
+    var a = after[id], b = before[id];
+    if(b && (num(a.e.upd) !== num(b.e.upd) || !!a.e.del !== !!b.e.del)) a.e.upd = now;
+  });
   saveDB(); renderAll(); scheduleSync();
 }
 function doUndo(){
@@ -2971,6 +3040,105 @@ function docPath(id){
   return "projects/" + FIREBASE.projectId + "/databases/(default)/documents/" + COLLECTION + "/" + (id || HOUSEHOLD_ID);
 }
 function legacyPath(){ return docPath(AUTH.uid); }   /* pre-share: one document per account */
+/* Every entry is its own document. Two phones adding offline at the same time
+   write two different documents, so neither can overwrite the other; the
+   household document keeps only the settings, the plans and the pots. */
+var ENTRIES = "entries";
+function entryUrl(id){
+  return API.firestore + "projects/" + FIREBASE.projectId + "/databases/(default)/documents/" +
+    ENTRIES + "/" + encodeURIComponent(String(id));
+}
+function entriesUrl(){
+  return API.firestore + "projects/" + FIREBASE.projectId + "/databases/(default)/documents/" + ENTRIES;
+}
+/* what this device has already stored, so a sync only writes what changed */
+var PUSHED = {};
+function cloudEntries(db){
+  var out = [];
+  Object.keys((db && db.months) || {}).forEach(function(k){
+    (((db.months[k] || {}).tx) || []).forEach(function(x){
+      if(x && x.id) out.push({month:k, e:x});
+    });
+  });
+  return out;
+}
+function fbPullEntries(){
+  var out = [], token = "", guard = 0;
+  function page(){
+    if(guard++ > 20) return Promise.resolve(out);
+    var u = entriesUrl() + "?pageSize=300" + (token ? "&pageToken=" + encodeURIComponent(token) : "");
+    return fetch(u, { headers: { "Authorization": "Bearer " + AUTH.idToken } })
+      .then(function(res){
+        if(res.status === 404) return {documents:[]};
+        if(res.status === 401 || res.status === 403) throw new Error("PERMISSION_DENIED");
+        if(!res.ok) throw new Error("PULL_" + res.status);
+        return res.json();
+      })
+      .then(function(d){
+        (d.documents || []).forEach(function(doc){
+          var f = doc.fields || {}, raw = f.json && f.json.stringValue;
+          if(!raw) return;
+          try {
+            var e = JSON.parse(raw);
+            if(e && e.id) out.push(e);
+          } catch(err){}
+        });
+        token = d.nextPageToken || "";
+        return token ? page() : out;
+      });
+  }
+  return page();
+}
+/* one write per entry: a phone never rewrites the whole budget */
+function fbPushEntries(db){
+  var list = cloudEntries(db).filter(function(it){ return PUSHED[it.e.id] !== num(it.e.upd); });
+  var i = 0, done = 0;
+  function next(){
+    if(i >= list.length) return Promise.resolve(done);
+    var it = list[i++];
+    var body = { fields: {
+      json:  { stringValue: JSON.stringify(it.e) },
+      month: { stringValue: it.month },
+      upd:   { integerValue: String(num(it.e.upd) || 0) },
+      by:    { stringValue: String(it.e.byEmail || "") }
+    }};
+    return fetch(entryUrl(it.e.id) +
+        "?updateMask.fieldPaths=json&updateMask.fieldPaths=month&updateMask.fieldPaths=upd&updateMask.fieldPaths=by", {
+      method:"PATCH",
+      headers:{ "Authorization":"Bearer " + AUTH.idToken, "Content-Type":"application/json" },
+      body: JSON.stringify(body)
+    }).then(function(res){
+      if(!res.ok){
+        return res.text().then(function(t){
+          throw new Error("PUSH_" + res.status + (t ? " " + t.slice(0,140) : ""));
+        });
+      }
+      PUSHED[it.e.id] = num(it.e.upd);
+      done++;
+      return next();
+    });
+  }
+  return next();
+}
+/* the household document plus the entry documents, as one budget */
+function mergeCloudEntries(blob, entries){
+  if(!blob) return null;
+  var raw = JSON.parse(JSON.stringify(blob));
+  raw.months = raw.months || {};
+  var seen = {};
+  Object.keys(raw.months).forEach(function(k){
+    (((raw.months[k] || {}).tx) || []).forEach(function(x){ if(x && x.id) seen[x.id] = 1; });
+  });
+  (entries || []).forEach(function(e){
+    var m = String(e.month || String(e.date || "").slice(0, 7) || "");
+    if(!/^\d{4}-\d{2}$/.test(m)) return;
+    if(seen[e.id]) return;
+    if(!raw.months[m]) raw.months[m] = {plan:{}, planIncome:{}, tx:[]};
+    if(!Array.isArray(raw.months[m].tx)) raw.months[m].tx = [];
+    raw.months[m].tx.push(e);
+  });
+  return normalizeDB(raw);
+}
 function hasEntries(db){
   if(!db || !db.months) return false;
   var ks = Object.keys(db.months);
@@ -3025,9 +3193,19 @@ function fbPull(path){
     });
   });
 }
+/* the household document holds the settings, the plans and the pots. The
+   entries live in their own documents, so the blob is written without them:
+   rewriting it can never drop an entry another phone added. */
+function dbForBlob(db){
+  var copy = JSON.parse(JSON.stringify(db));
+  Object.keys(copy.months || {}).forEach(function(k){
+    if(copy.months[k]) copy.months[k].tx = [];
+  });
+  return copy;
+}
 function fbPush(db){
   var body = { fields: {
-    json:      { stringValue: JSON.stringify(db) },
+    json:      { stringValue: JSON.stringify(dbForBlob(db)) },
     updatedAt: { integerValue: String(nowMs()) },
     email:     { stringValue: AUTH.email || "" }
   }};
@@ -3046,6 +3224,9 @@ function fbPush(db){
     return true;
   });
 }
+/* a phone that has just written may be missing what another phone wrote at the
+   same moment, so one more pull follows a few seconds later */
+var catchupTimer = 0;
 function syncNow(){
   if(!isConfigured()){ setSyncStatus("local"); return Promise.resolve(false); }
   if(!AUTH.uid){ setSyncStatus("signedout"); return Promise.resolve(false); }
@@ -3059,8 +3240,9 @@ function syncNow(){
         .then(function(){ return ensureAllowed(); })
         .then(function(ok){ if(!ok) throw new Error("NOT_ALLOWED"); return tok; });
     })
-    .then(pullHousehold)
-    .then(function(remote){
+    .then(function(){ return Promise.all([pullHousehold(), fbPullEntries()]); })
+    .then(function(res){
+      var remote = mergeCloudEntries(res[0], res[1]);
       var merged;
       if(!remote) merged = DB;                        /* nothing stored yet */
       else if(!hasOwnNumbers(DB)) merged = remote;    /* nothing of this device's own: take the household as it is */
@@ -3069,8 +3251,17 @@ function syncNow(){
       applySeeds(merged);
       DB = merged;
       saveDB();
-      if(!remote || FROM_LEGACY || !sameDB(merged, remote)){ FROM_LEGACY = false; return fbPush(merged); }
-      return true;
+      /* each entry first, on its own, then the settings document */
+      return fbPushEntries(merged).then(function(wrote){
+        if(wrote > 0){
+          clearTimeout(catchupTimer);
+          catchupTimer = setTimeout(function(){
+            if(AUTH.uid && navigator.onLine && !busySync) syncNow();
+          }, 3000);
+        }
+        if(!remote || FROM_LEGACY || !sameDB(merged, remote)){ FROM_LEGACY = false; return fbPush(merged); }
+        return true;
+      });
     })
     .then(function(){
       SYNC.lastAt = nowMs();
@@ -4103,36 +4294,51 @@ function newEntryReset(){
 }
 /* several amounts for one entry: type one, tap Add amount, and the entry saves
    their total. Typing a single amount and saving is exactly as fast as before. */
-var sumParts = [];
+var sumText = "";
+/* what he typed, read as amounts: a plus sign, a space or a comma all separate
+   one number from the next, and Arabic digits are the same as English ones */
+function sumParse(txt){
+  var s = String(txt || "");
+  s = s.replace(/[\u0660-\u0669]/g, function(d){ return String(d.charCodeAt(0) - 0x0660); });
+  s = s.replace(/[\u06F0-\u06F9]/g, function(d){ return String(d.charCodeAt(0) - 0x06F0); });
+  s = s.replace(/(\d),(\d)/g, "$1.$2");
+  return s.split(/[+\s\u060C,;]+/).map(function(t){
+    t = t.replace(/[^0-9.]/g, "");
+    var v = parseFloat(t);
+    return isFinite(v) ? v : 0;
+  }).filter(function(v){ return v > 0; });
+}
+function sumAmounts(){ return sumParse(sumText); }
 function sumTotalValue(){
   var s = 0;
-  sumParts.forEach(function(v){ s += num(v); });
+  sumAmounts().forEach(function(v){ s += v; });
   return s;
 }
-function renderSum(){
-  var line = $("sumLine"), parts = $("sumParts"), tot = $("sumTotal");
+function renderSum(paintField){
+  var line = $("sumLine"), field = $("sumField"), tot = $("sumTotal");
   if(!line) return;
-  if(!sumParts.length){
+  var amounts = sumAmounts();
+  if(!amounts.length && !String(sumText).trim()){
     line.style.display = "none";
-    if(parts) parts.textContent = "";
+    if(field) field.value = "";
     if(tot) tot.textContent = "";
     return;
   }
   line.style.display = "flex";
-  if(parts) parts.textContent = sumParts.map(function(v){ return fmt(v); }).join(" + ");
-  if(tot) tot.textContent = "= " + fmt(sumTotalValue());
+  if(field && paintField !== false) field.value = sumText;
+  if(tot) tot.textContent = amounts.length ? "= " + fmt(sumTotalValue()) : "";
 }
 function addToSum(){
   var el = $("amountInput");
   var v = num(String(el.value).replace(",", ".").replace(/[^\d.]/g, ""));
   if(!(v > 0)){ el.focus(); return; }
-  sumParts.push(v);
+  sumText = sumText.trim() ? (sumText.trim() + " + " + fmt(v)) : fmt(v);
   el.value = "";
   renderSum();
   el.focus();
 }
 function clearSum(){
-  sumParts = [];
+  sumText = "";
   renderSum();
   if(typeof showVoiceNote === "function") showVoiceNote("");
 }
@@ -4254,24 +4460,87 @@ function voiceNumbers(norm){
   flush();
   return out;
 }
+/* how many letters two words are apart, used only for short words */
+function vLev(a, b){
+  if(Math.abs(a.length - b.length) > 2) return 99;
+  var prev = [], cur = [], i, j;
+  for(j = 0; j <= b.length; j++) prev[j] = j;
+  for(i = 1; i <= a.length; i++){
+    cur[0] = i;
+    for(j = 1; j <= b.length; j++){
+      cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a.charAt(i-1) === b.charAt(j-1) ? 0 : 1));
+    }
+    prev = cur.slice();
+  }
+  return prev[b.length];
+}
+/* "المواصلات", "بالمواصلات", "ومواصلات" are the same word as "مواصلات" */
+function vStrip(w){
+  var x = w;
+  for(var i = 0; i < 3; i++){
+    if(x.length > 4 && (x.indexOf("وال") === 0 || x.indexOf("بال") === 0)) x = x.slice(3);
+    else if(x.length > 4 && x.indexOf("لل") === 0) x = x.slice(2);
+    else if(x.length > 4 && x.indexOf("ال") === 0) x = x.slice(2);
+    else if(x.length > 4 && x.charAt(0) === "و") x = x.slice(1);
+    else break;
+  }
+  return x;
+}
+/* words that join a sentence together: they are never a category on their own */
+var V_FILLER = {"and":1,"the":1,"for":1,"or":1,"of":1,"to":1,"in":1,"it":1,"on":1,
+  "في":1,"علي":1,"على":1,"من":1,"الي":1,"مع":1,"او":1,"حطها":1,"حط":1,"ضيف":1,"زود":1,"عشان":1,"بتاع":1};
+/* the category can be named anywhere in the sentence, with the definite
+   article or a prefix, as part of a longer word, or slightly misheard */
 function voiceCat(norm){
-  var best = null, padded = " " + norm + " ";
+  var words = norm.split(" ").map(vStrip).filter(function(w){ return w.length > 1; });
+  var flat = " " + words.join(" ") + " ";
+  var best = null;
   function consider(id, score){
     var c = id ? catById(id) : null;
     if(!c || c.del) return;
     if(!best || score > best.score) best = {id:id, score:score};
   }
+  function phraseScore(phrase, base){
+    var p = phrase.split(" ").map(vStrip).join(" ").trim();
+    if(!p) return 0;
+    return flat.indexOf(" " + p + " ") >= 0 ? base + p.length : 0;
+  }
+  function wordScore(phrase, base){
+    var ps = phrase.split(" ").map(vStrip).filter(function(w){ return w.length >= 3 && !V_FILLER[w]; });
+    var multi = ps.length > 1, s = 0;
+    ps.forEach(function(p){
+      words.forEach(function(w){
+        var v = 0;
+        if(w === p) v = base + p.length;
+        else if(p.length >= 4 && w.length >= 4){
+          if(w.indexOf(p) === 0 || p.indexOf(w) === 0){
+            v = base - 50 + Math.min(w.length, p.length);
+          } else {
+            var d = vLev(w, p);
+            if(d <= (p.length >= 7 ? 2 : 1)) v = base - 100 + p.length - (d - 1) * 15;
+          }
+        }
+        if(v && multi) v -= 40;
+        if(v > s) s = v;
+      });
+    });
+    return s;
+  }
   liveCats().forEach(function(c){
     var n = voiceNorm(c.name);
-    if(n && padded.indexOf(" " + n + " ") >= 0) consider(c.id, n.length + (c.parent ? 1 : 0));
+    if(!n) return;
+    var s = phraseScore(n, 400) || wordScore(n, 240);
+    if(s) consider(c.id, s + (c.parent ? 1 : 0));
   });
   VOICE_ALIAS.forEach(function(a){
     a.w.forEach(function(word){
       var n = voiceNorm(word);
-      if(n && padded.indexOf(" " + n + " ") >= 0) consider(a.id, n.length + 3);
+      if(!n) return;
+      var s = phraseScore(n, 300) || wordScore(n, 180);
+      if(s) consider(a.id, s);
     });
   });
-  return best ? best.id : null;
+  return best;
 }
 /* the words that are not numbers: "مية وعشرين" must not read as the water bill */
 function voiceWordsOnly(norm){
@@ -4289,16 +4558,39 @@ function parseVoiceText(text){
   var amounts = voiceNumbers(norm).filter(function(v){ return v > 0; });
   var total = 0;
   amounts.forEach(function(v){ total += v; });
+  var hit = voiceCat(voiceWordsOnly(norm));
   return {text:String(text || "").replace(/\s+/g," ").trim(), norm:norm, amounts:amounts, total:total,
-          catId:voiceCat(voiceWordsOnly(norm))};
+          catId:hit ? hit.id : null, catScore:hit ? hit.score : 0};
 }
 window.__fbVoiceParse = parseVoiceText;   /* the tests read it; it does nothing else */
 
-var VOICE = {rec:null, live:false, finalText:"", downAt:0, pass:"ar", first:null, err:""};
+var VOICE = {rec:null, live:false, acc:"", downAt:0, pass:"ar", first:null, err:"", stopped:false, restarts:0, armed:false};
 /* Voice always understands Arabic and English. It listens in Arabic first and,
    if that catches no amount, listens once more in English; there is nothing for
    him to set. */
 function voiceSupported(){ return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
+/* on a phone the keyboard covers the page instead of shrinking it, so the page
+   keeps room to scroll the category chips and the Save button above it */
+function watchKeyboard(){
+  var vv = window.visualViewport;
+  if(!vv) return;
+  function fit(){
+    var kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    document.documentElement.style.setProperty("--kb", kb + "px");
+    document.body.classList.toggle("kb-open", kb > 120);
+  }
+  vv.addEventListener("resize", fit);
+  vv.addEventListener("scroll", fit);
+  fit();
+  document.addEventListener("focusin", function(e){
+    var el = e.target;
+    if(!el || !el.id) return;
+    if(el.id !== "noteInput" && el.id !== "amountInput" && el.id !== "sumField") return;
+    setTimeout(function(){
+      try { el.scrollIntoView({block:"center", behavior:"smooth"}); } catch(err){}
+    }, 260);
+  });
+}
 function paintVoice(state){
   var b = $("voiceBtn");
   if(!b) return;
@@ -4327,7 +4619,12 @@ function showVoiceNote(msg, warn){
   el.textContent = msg;
 }
 function stopVoice(){
-  if(VOICE.rec && VOICE.live){ try { VOICE.rec.stop(); } catch(e){} }
+  if(VOICE.rec && VOICE.live){
+    VOICE.stopped = true;
+    try { VOICE.rec.stop(); } catch(e){ VOICE.stopped = false; }
+  } else {
+    VOICE.stopped = false;
+  }
 }
 /* what the sentence turned into: the numbers go into the same sum line the
    calculator draws, the category is selected, and nothing is saved yet */
@@ -4336,10 +4633,17 @@ function applyVoiceResult(r, lang){
     showVoiceNote(t("voice.noAmount"), true);
     return;
   }
-  sumParts = r.amounts.slice();
+  sumText = r.amounts.join(" + ");
   if(r.catId && addType === "expense"){ addCat = r.catId; renderAdd(); }
   renderSum();
-  var meta = r.catId ? t("voice.cat", {name:catName(r.catId)}) : t("voice.noCat");
+  /* nothing matched: the entry stays on the category he used last, and the
+     chips are right there to change it */
+  var meta = r.catId
+    ? t("voice.cat", {name:catName(r.catId)})
+    : t("voice.noCatNow", {name:catName(addCat) || "\u2014"});
+  if(r.catId && r.catLang && r.catLang !== lang){
+    meta += " (" + (r.catLang === "en" ? t("voice.langEn") : t("voice.langAr")) + ")";
+  }
   showVoiceHeard(r.amounts.length, meta, !r.catId, lang === "en" ? t("voice.langEn") : t("voice.langAr"));
 }
 function applyVoice(text){
@@ -4348,52 +4652,77 @@ function applyVoice(text){
 /* Auto, first pass (Arabic) caught nothing usable: keep that attempt and listen
    once more in English, then take whichever caught more amounts. The microphone
    is one, so the second pass cannot run at the same time as the first. */
+/* One sentence can mix the two languages: numbers in Arabic and the category
+   in English. So the English pass runs whenever the Arabic one is missing the
+   amounts OR the category, and the two transcripts are then merged: the
+   amounts from whichever attempt caught more, the category from whichever
+   recognised it. */
 function voiceEnded(txt){
-  var r = txt ? parseVoiceText(txt) : {amounts:[], catId:null};
-  if(VOICE.pass === "ar" && !r.amounts.length){
+  var said = String(txt || "").trim();
+  if(VOICE.pass === "ar"){
+    if(!said){ showVoiceNote(t("voice.none"), true); return; }
+    var r = parseVoiceText(said);
+    if(r.amounts.length && r.catId){ VOICE.first = null; applyVoiceResult(r, "ar"); return; }
     VOICE.first = r;
-    showVoiceNote(t("voice.tryOther"), true);
+    showVoiceNote(t(r.amounts.length ? "voice.tryOtherCat" : "voice.tryOther"), true);
     setTimeout(function(){ startVoice("en"); }, 400);
     return;
   }
-  if(VOICE.pass === "en" && VOICE.first){
-    var first = VOICE.first;
-    VOICE.first = null;
-    if(r.amounts.length > first.amounts.length) applyVoiceResult(r, "en");
-    else applyVoiceResult(first, "ar");
+  /* the English attempt: it may be silent, and the Arabic one still counts */
+  var r = said ? parseVoiceText(said) : {amounts:[], catId:null, catScore:0};
+  var first = VOICE.first;
+  VOICE.first = null;
+  if(!first){
+    if(!r.amounts.length){ showVoiceNote(t("voice.noAmount"), true); return; }
+    applyVoiceResult(r, "en");
     return;
   }
-  if(!r.amounts.length){ showVoiceNote(t("voice.noAmount"), true); return; }
-  applyVoiceResult(r, VOICE.pass);
+  var best = (r.amounts.length > first.amounts.length) ? r : first;
+  var cat = null, catLang = null;
+  if(first.catId && r.catId){
+    if(r.catScore > first.catScore){ cat = r.catId; catLang = "en"; }
+    else { cat = first.catId; catLang = "ar"; }
+  } else if(r.catId){ cat = r.catId; catLang = "en"; }
+  else if(first.catId){ cat = first.catId; catLang = "ar"; }
+  if(!best.amounts.length){ showVoiceNote(t("voice.noAmount"), true); return; }
+  applyVoiceResult({amounts:best.amounts, catId:cat, catLang:catLang}, best === r ? "en" : "ar");
 }
+/* it keeps listening until he taps the button again; nothing cuts it off */
 function startVoice(pass){
   if(VOICE.live){ stopVoice(); return; }
   if(!voiceSupported()){ toast(t("voice.unsupported"), true); return; }
   if(!navigator.onLine){ toast(t("voice.offline"), true); showVoiceNote(t("voice.offline"), true); return; }
   var lang = pass || "ar";   /* Arabic first; English is the second pass */
   VOICE.pass = lang;
+  VOICE.acc = "";
+  VOICE.err = "";
+  VOICE.stopped = false;
+  VOICE.restarts = 0;
+  vRun(lang);
+}
+function vRun(lang){
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var rec = new SR();
   rec.lang = (lang === "ar") ? "ar-EG" : "en-US";
   rec.interimResults = true;
-  rec.continuous = false;
+  rec.continuous = true;
   rec.maxAlternatives = 1;
-  VOICE.rec = rec; VOICE.live = true; VOICE.finalText = ""; VOICE.err = "";
+  VOICE.rec = rec; VOICE.live = true;
   paintVoice("listening");
-  showVoiceNote(t("voice.listening"));
+  showVoiceNote(t("voice.listeningHint"));
   rec.onresult = function(e){
-    var txt = "", fin = false;
-    for(var i = 0; i < e.results.length; i++){
-      txt += e.results[i][0].transcript;
-      if(e.results[i].isFinal) fin = true;
-    }
-    txt = txt.replace(/\s+/g, " ").trim();
-    if(fin) VOICE.finalText = txt;
-    else showVoiceNote(t("voice.hearing", {text:txt}));
+    var all = "";
+    for(var i = 0; i < e.results.length; i++) all += e.results[i][0].transcript + " ";
+    all = all.replace(/\s+/g, " ").trim();
+    if(all) VOICE.acc = all;
+    showVoiceNote(t("voice.hearing", {text: all || "\u2026"}));
   };
   rec.onerror = function(e){
-    var code = (e && e.error) || "";
-    VOICE.err = code || "error";
+    var code = (e && e.error) || "error";
+    /* a pause in the sentence is not a reason to stop: it listens on */
+    if(code === "no-speech" && !VOICE.stopped){ VOICE.restarts++; return; }
+    if(code === "aborted" && VOICE.stopped) return;
+    VOICE.err = code;
     VOICE.live = false;
     paintVoice("idle");
     if(code === "not-allowed" || code === "service-not-allowed"){
@@ -4408,13 +4737,18 @@ function startVoice(pass){
   };
   rec.onend = function(){
     VOICE.live = false;
+    /* the recogniser failed (no microphone, no connection): the message is
+       already on screen and a second language would fail the same way */
+    if(VOICE.err){ VOICE.err = ""; paintVoice("idle"); return; }
+    /* it ended by itself before he stopped it: keep listening */
+    if(!VOICE.stopped && VOICE.restarts < 40){
+      VOICE.restarts++;
+      setTimeout(function(){ if(!VOICE.stopped && !VOICE.live) vRun(lang); }, 250);
+      return;
+    }
     paintVoice("idle");
-    var txt = VOICE.finalText;
-    VOICE.finalText = "";
-    /* the recogniser failed (no microphone, no connection, nothing said): the
-       message is already on screen, and a second language would fail the same
-       way, so it is not tried */
-    if(VOICE.err){ VOICE.err = ""; return; }
+    var txt = VOICE.acc;
+    VOICE.stopped = false;
     voiceEnded(txt);
   };
   try { rec.start(); }
@@ -5518,11 +5852,28 @@ function bind(){
   if($("voiceBtn")){
     var vb = $("voiceBtn");
     vb.style.display = voiceSupported() ? "inline-flex" : "none";
-    vb.addEventListener("pointerdown", function(e){ e.preventDefault(); VOICE.downAt = Date.now(); startVoice(); });
-    vb.addEventListener("pointerup", function(e){ e.preventDefault(); if(Date.now() - VOICE.downAt > 350) stopVoice(); });
-    vb.addEventListener("pointercancel", function(){ stopVoice(); });
+    /* tap once to start, tap again to stop: it never stops by itself */
+    vb.addEventListener("pointerdown", function(e){
+      e.preventDefault();
+      if(!VOICE.live) startVoice();
+      else VOICE.armed = true;
+    });
+    vb.addEventListener("pointerup", function(e){
+      e.preventDefault();
+      if(VOICE.armed){ VOICE.armed = false; stopVoice(); }
+    });
+    vb.addEventListener("pointercancel", function(){ VOICE.armed = false; });
   }
   if($("sumClear")) $("sumClear").onclick = clearSum;
+  if($("sumField")){
+    var sf = $("sumField");
+    sf.addEventListener("input", function(){
+      sumText = sf.value;
+      renderSum(false);
+    });
+    sf.addEventListener("blur", function(){ renderSum(); });
+  }
+  watchKeyboard();
   if($("quickAmts")) $("quickAmts").onclick = function(e){
     var b = e.target.closest("button[data-quick]");
     if(!b) return;
