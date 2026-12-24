@@ -36,6 +36,10 @@ try {
   src:url("./cairo-latin.woff2") format("woff2");
   unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
 [data-detail]{cursor:pointer}
+/* while a popup is open only the popup moves */
+html.popup-open,html.popup-open body{overflow:hidden;overscroll-behavior:none}
+html.popup-open body>div{overscroll-behavior:contain}
+html.popup-open body>div *{overscroll-behavior:contain}
 </style>
 <style>
 :root{
@@ -2918,8 +2922,8 @@ function movedSinceCount(y, m){
   if(!mm) return {spent: 0, income: 0};
   var tot = monthTotals(y, m);
   if(mm.countedSpent !== null && mm.countedSpent !== undefined){
-    return {spent: Math.max(0, num(tot.expense) - num(mm.countedSpent)),
-            income: Math.max(0, num(tot.income) - num(mm.countedIncome))};
+    return {spent: num(tot.expense) - num(mm.countedSpent),
+            income: num(tot.income) - num(mm.countedIncome)};
   }
   var base = num(mm.countedUpd), spent = 0, income = 0;
   (mm.tx || []).forEach(function(x){
@@ -3648,9 +3652,9 @@ function renderHome(){
         income: fmt(tot.income), saving: fmt(tot.saving), invest: fmt(tot.invest),
         inst: fmt(inst.monthly), plan: fmt(tot.planExpense)
       })
-    : (mv.income > 0
+    : (mv.income !== 0
         ? t("home.heroCountedBoth", {counted: fmt(countedNow), out: fmt(mv.spent), inc: fmt(mv.income), left: fmt(remain)})
-        : (since > 0
+        : (since !== 0
             ? t("home.heroCounted", {counted: fmt(countedNow), since: fmt(since), left: fmt(remain)})
             : t("home.heroProjection", {left: fmt(remain)})));
   var clearBtn = $("hClearCount");
@@ -5196,11 +5200,13 @@ function saveEntry(){
   switchView("home");
   scheduleSync();
 }
-/* the phone's Back button: close a popup, then go Home, then ask once before leaving */
-var backArmed = !!(window.history.state && window.history.state.fb), leaving = false;
+/* the phone's Back button: close a popup, then go Home, then ask once before leaving.
+   Android ignores history entries added without a real tap, so a few are stocked
+   on each tap and none is added while handling Back. */
+var BACK_DEPTH = 3, backSkip = false;
+function backLevel(){ return (window.history.state && window.history.state.fb) || 0; }
 function armBack(){
-  if(backArmed || leaving) return;
-  try { window.history.pushState({fb:1}, ""); backArmed = true; } catch(e){}
+  try { for(var n = backLevel(); n < BACK_DEPTH; ) window.history.pushState({fb:++n}, ""); } catch(e){}
 }
 function openPopup(){
   var list = document.body.children;
@@ -5212,20 +5218,39 @@ function openPopup(){
   }
   return null;
 }
-["pointerdown","keydown"].forEach(function(n){
-  document.addEventListener(n, function(){ leaving = false; armBack(); }, true);
+new MutationObserver(function(){
+  document.documentElement.classList.toggle("popup-open", !!openPopup());
+}).observe(document.body, {childList:true});
+/* a drag that the popup itself cannot use must not reach the page behind it */
+var dragY = 0;
+document.addEventListener("touchstart", function(e){ dragY = e.touches[0].clientY; }, {passive:true});
+document.addEventListener("touchmove", function(e){
+  var y = e.touches[0].clientY, down = y > dragY;
+  dragY = y;
+  var pop = openPopup();
+  if(!pop || e.touches.length > 1) return;
+  for(var el = e.target; el && el !== document.body; el = el.parentNode){
+    if(el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(window.getComputedStyle(el).overflowY)){
+      if(down ? el.scrollTop > 0 : el.scrollTop + el.clientHeight < el.scrollHeight - 1) return;
+    }
+  }
+  if(e.cancelable) e.preventDefault();
+}, {passive:false});
+["click","touchend","keydown"].forEach(function(n){
+  document.addEventListener(n, armBack, true);
 });
 window.addEventListener("popstate", function(){
-  backArmed = false;
+  if(backSkip){ backSkip = false; return; }
   var pop = openPopup();
-  if(pop){ pop.click(); armBack(); return; }
+  if(pop){ pop.click(); return; }
   if(!$("view-home").classList.contains("active")){
     if(editingId) newEntryReset();
-    switchView("home"); renderAll(); armBack(); return;
+    switchView("home"); renderAll(); return;
   }
-  leaving = true;
+  /* on Home: drop the spare entries so the next Back really leaves */
+  var left = backLevel();
+  if(left > 0){ backSkip = true; window.history.go(-left); }
   toast(document.documentElement.lang === "ar" ? "اضغط رجوع مرة تانية للخروج" : "Press Back again to exit");
-  setTimeout(function(){ if(leaving){ leaving = false; armBack(); } }, 2500);
 });
 /* tap a figure on Home to see what it is made of */
 var potEdit = {};
@@ -5272,8 +5297,8 @@ function openDetail(kind){
       var mv = movedSinceCount(y, m);
       total = cashLeft(y, m);
       html = line(L("الفلوس وقت العد", "Counted cash"), fmt(counted)) +
-        line(L("دخل بعد العد", "Income since"), "+" + fmt(mv.income)) +
-        line(L("مصاريف بعد العد", "Spent since"), "−" + fmt(mv.spent));
+        line(L("تغير الدخل بعد العد", "Income change since"), (mv.income < 0 ? "−" : "+") + fmt(Math.abs(mv.income))) +
+        line(L("تغير المصاريف بعد العد", "Spending change since"), (mv.spent < 0 ? "+" : "−") + fmt(Math.abs(mv.spent)));
     }
     html += head(L("كل الدخل", "All income")) + entries(incomes) + head(L("كل المصاريف", "All spending")) + entries(spends);
   } else if(kind.indexOf("cat:") === 0){
