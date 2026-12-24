@@ -1,5 +1,5 @@
 /* ميزانية البيت — service worker */
-var CACHE = "family-budget-v57";
+var CACHE = "family-budget-v59";
 var ASSETS = ["./", "./index.html", "./firebase-config.js", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png",
               "./cairo-latin.woff2", "./cairo-arabic.woff2", "./cairo-latin-ext.woff2"];
 

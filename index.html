@@ -1654,6 +1654,20 @@ function todayObj(){ var d=new Date(); return {y:d.getFullYear(), m:d.getMonth()
 function dateStr(y,m,d){ return y+"-"+pad(m+1)+"-"+pad(d); }
 function daysInMonth(y,m){ return new Date(y, m+1, 0).getDate(); }
 function num(v){ var n = parseFloat(v); return isFinite(n) ? n : 0; }
+/* what a person types as money: Arabic digits, and 1,500 meaning fifteen hundred */
+function latinAmount(v){
+  return String(v === null || v === undefined ? "" : v)
+    .replace(/[\u0660-\u0669]/g, function(d){ return String(d.charCodeAt(0) - 0x0660); })
+    .replace(/[\u06F0-\u06F9]/g, function(d){ return String(d.charCodeAt(0) - 0x06F0); })
+    .replace(/\u066C/g, "").replace(/\u066B/g, ".")
+    .replace(/(\d),(?=\d{3}(?!\d))/g, "$1")
+    .replace(/(\d),(\d)/g, "$1.$2");
+}
+function toAmount(v){
+  var s = latinAmount(v), neg = /^[\s\u200e\u200f\u061c]*[-\u2212]/.test(s);
+  var n = num(s.replace(/[^\d.]/g, ""));
+  return neg ? -n : n;
+}
 function fmt(n){
   n = Math.round(num(n)*100)/100;
   try { return new Intl.NumberFormat(locale(),{maximumFractionDigits:2}).format(n); }
@@ -2094,6 +2108,22 @@ function mergeList(a, b, idKey){
   return out;
 }
 
+/* an entry lives in one month only: after its date is moved on one phone, the
+   other phone still holds the old copy, so the newest copy wins */
+function dropMovedCopies(db){
+  var best = {};
+  Object.keys(db.months).forEach(function(k){
+    (db.months[k].tx || []).forEach(function(x){
+      var b = best[x.id], fits = String(x.date || "").slice(0,7) === k;
+      if(!b || num(x.upd) > num(b.x.upd) || (num(x.upd) === num(b.x.upd) && fits && !b.fits))
+        best[x.id] = {x:x, k:k, fits:fits};
+    });
+  });
+  Object.keys(db.months).forEach(function(k){
+    db.months[k].tx = (db.months[k].tx || []).filter(function(x){ return best[x.id].k === k && best[x.id].x === x; });
+  });
+  return db;
+}
 function mergeDB(a, b){
   a = normalizeDB(a); b = normalizeDB(b);
   var out = emptyDB();
@@ -2182,7 +2212,7 @@ function mergeDB(a, b){
       tx: tx
     };
   });
-  return out;
+  return dropMovedCopies(out);
 }
 function sameDB(x,y){ return JSON.stringify(x) === JSON.stringify(y); }
 
@@ -4655,9 +4685,7 @@ var sumText = "";
    one number from the next, and Arabic digits are the same as English ones */
 function sumParse(txt){
   var s = String(txt || "");
-  s = s.replace(/[\u0660-\u0669]/g, function(d){ return String(d.charCodeAt(0) - 0x0660); });
-  s = s.replace(/[\u06F0-\u06F9]/g, function(d){ return String(d.charCodeAt(0) - 0x06F0); });
-  s = s.replace(/(\d),(\d)/g, "$1.$2");
+  s = latinAmount(s);
   return s.split(/[+\s\u060C,;]+/).map(function(t){
     t = t.replace(/[^0-9.]/g, "");
     var v = parseFloat(t);
@@ -4686,7 +4714,7 @@ function renderSum(paintField){
 }
 function addToSum(){
   var el = $("amountInput");
-  var v = num(String(el.value).replace(",", ".").replace(/[^\d.]/g, ""));
+  var v = Math.abs(toAmount(el.value));
   if(!(v > 0)){ el.focus(); return; }
   sumText = sumText.trim() ? (sumText.trim() + " + " + fmt(v)) : fmt(v);
   el.value = "";
@@ -5112,8 +5140,7 @@ function vRun(lang){
 }
 
 function saveEntry(){
-  var raw = String($("amountInput").value).replace(",", ".").replace(/[^\d.]/g, "");
-  var amt = num(raw) + sumTotalValue();
+  var amt = Math.abs(toAmount($("amountInput").value)) + sumTotalValue();
   if(!(amt > 0)){ toast(t("toast.needAmount"), true); return; }
   var d = $("dateInput").value;
   var m = d ? d.match(/^(\d{4})-(\d{2})-(\d{2})$/) : null;
@@ -5168,6 +5195,37 @@ function saveEntry(){
   switchView("home");
   scheduleSync();
 }
+/* the phone's Back button: close a popup, then go Home, then ask once before leaving */
+var backArmed = !!(window.history.state && window.history.state.fb), leaving = false;
+function armBack(){
+  if(backArmed || leaving) return;
+  try { window.history.pushState({fb:1}, ""); backArmed = true; } catch(e){}
+}
+function openPopup(){
+  var list = document.body.children;
+  for(var i = list.length - 1; i >= 0; i--){
+    var el = list[i];
+    if(el.tagName !== "DIV" || el.id === "authGate" || el.id === "blockedGate") continue;
+    var st = window.getComputedStyle(el);
+    if(st.position === "fixed" && st.display !== "none" && el.offsetHeight >= window.innerHeight * 0.9) return el;
+  }
+  return null;
+}
+["pointerdown","keydown"].forEach(function(n){
+  document.addEventListener(n, function(){ leaving = false; armBack(); }, true);
+});
+window.addEventListener("popstate", function(){
+  backArmed = false;
+  var pop = openPopup();
+  if(pop){ pop.click(); armBack(); return; }
+  if(!$("view-home").classList.contains("active")){
+    if(editingId) newEntryReset();
+    switchView("home"); renderAll(); armBack(); return;
+  }
+  leaving = true;
+  toast(document.documentElement.lang === "ar" ? "اضغط رجوع مرة تانية للخروج" : "Press Back again to exit");
+  setTimeout(function(){ if(leaving){ leaving = false; armBack(); } }, 2500);
+});
 function startEdit(id){
   clearSum();
   var found = null, key = null;
@@ -5736,7 +5794,7 @@ function askAmount(opts, cb){
     (opts.sub ? '<div style="color:var(--muted);margin-bottom:12px">'+esc(opts.sub)+'</div>' : '')+
     /* the pad opens empty: what he types is the whole number, and the figure it
        started from is only a grey placeholder so it cannot be appended to */
-    '<input id="askAmt" type="number" inputmode="numeric" step="1" autocomplete="off" min="'+(opts.min === undefined ? 0 : opts.min)+'" value="" placeholder="'+esc(fmt(num(opts.value)))+'" '+
+    '<input id="askAmt" type="text" inputmode="decimal" autocomplete="off" min="'+(opts.min === undefined ? 0 : opts.min)+'" value="" placeholder="'+esc(fmt(num(opts.value)))+'" '+
       'style="width:100%;text-align:center;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-variant-numeric:tabular-nums">'+
     '<div style="display:flex;gap:10px;margin-top:14px">'+
       '<button type="button" class="btn ghost" id="askAmtCancel" style="margin-top:0">'+esc(t("act.cancel"))+'</button>'+
@@ -5750,7 +5808,7 @@ function askAmount(opts, cb){
   function ok(){
     var raw = String(inp.value || "").trim();
     /* left empty: keep what it was rather than wiping the field to zero */
-    var v = (raw === "") ? num(opts.value) : num(raw);
+    var v = (raw === "") ? num(opts.value) : toAmount(raw);
     close(); cb(v);
   }
   box.querySelector("#askAmtCancel").onclick = close;
@@ -5823,12 +5881,12 @@ function openPlanSheet(planId){
     '<div class="field"><label>'+esc(t("plans.name"))+'</label>'+
       '<input id="plName" type="text" maxlength="40" placeholder="'+esc(t("plans.namePh"))+'"></div>'+
     '<div class="grid2">'+
-      '<div class="field"><label>'+esc(t("plans.price"))+'</label><input id="plPrice" type="number" inputmode="numeric" min="0" step="1"></div>'+
-      '<div class="field"><label>'+esc(t("plans.down"))+'</label><input id="plDown" type="number" inputmode="numeric" min="0" step="1"></div>'+
+      '<div class="field"><label>'+esc(t("plans.price"))+'</label><input id="plPrice" type="text" inputmode="numeric"></div>'+
+      '<div class="field"><label>'+esc(t("plans.down"))+'</label><input id="plDown" type="text" inputmode="numeric"></div>'+
     '</div>'+
     '<div class="grid2">'+
-      '<div class="field"><label>'+esc(t("plans.months"))+'</label><input id="plMonths" type="number" inputmode="numeric" min="1" max="120" step="1"></div>'+
-      '<div class="field"><label>'+esc(t("plans.rate"))+'</label><input id="plRate" type="number" inputmode="decimal" min="0" step="0.1"></div>'+
+      '<div class="field"><label>'+esc(t("plans.months"))+'</label><input id="plMonths" type="text" inputmode="numeric"></div>'+
+      '<div class="field"><label>'+esc(t("plans.rate"))+'</label><input id="plRate" type="text" inputmode="decimal"></div>'+
     '</div>'+
     '<div class="grid2">'+
       '<div class="field"><label>'+esc(t("plans.start"))+'</label><input id="plStart" type="month"></div>'+
@@ -5859,10 +5917,10 @@ function openPlanSheet(planId){
 
   function readDraft(){
     draft.name = g("plName").value.trim();
-    draft.price = num(g("plPrice").value);
-    draft.down = num(g("plDown").value);
-    draft.months = Math.max(1, Math.round(num(g("plMonths").value)) || 1);
-    draft.rate = num(g("plRate").value);
+    draft.price = toAmount(g("plPrice").value);
+    draft.down = toAmount(g("plDown").value);
+    draft.months = Math.max(1, Math.round(toAmount(g("plMonths").value)) || 1);
+    draft.rate = toAmount(g("plRate").value);
     draft.start = g("plStart").value || keyOf(cur.y, cur.m);
     draft.state = g("plState").value === "running" ? "running" : "planning";
   }
@@ -5986,7 +6044,8 @@ function exportJSON(){
                  cats:DB.cats, sources:DB.sources, months:DB.months, opening:DB.opening,
                  openingInvest:DB.openingInvest, planSeed:DB.planSeed, groupSeed:DB.groupSeed,
                  me:DB.me, last:DB.last,
-                 proposal:DB.proposal, plans:DB.plans};
+                 proposal:DB.proposal, plans:DB.plans,
+                 takenOut:DB.takenOut, planDefault:DB.planDefault};
   var blob = new Blob([JSON.stringify(payload, null, 1)], {type:"application/json"});
   var a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -6319,7 +6378,7 @@ function bind(){
     var b = e.target.closest("button[data-quick]");
     if(!b) return;
     var el = $("amountInput");
-    el.value = String(Math.round(num(el.value) + num(b.getAttribute("data-quick"))));
+    el.value = String(Math.round(toAmount(el.value) + num(b.getAttribute("data-quick"))));
     el.focus();
   };
   $("themeSeg").onclick = function(e){
@@ -6394,14 +6453,14 @@ function bind(){
     if(!el || !el.hasAttribute) return;
     if(el.hasAttribute("data-plan")){
       var mm = getMonth(cur.y, cur.m, true);
-      mm.plan[el.getAttribute("data-plan")] = Math.max(0, num(el.value));
+      mm.plan[el.getAttribute("data-plan")] = Math.max(0, toAmount(el.value));
       mm.planUpd = nowMs();
       saveDB(); renderAll(); scheduleSync();
       return;
     }
     if(el.hasAttribute("data-planinc")){
       var mi = getMonth(cur.y, cur.m, true);
-      mi.planIncome[el.getAttribute("data-planinc")] = Math.max(0, num(el.value));
+      mi.planIncome[el.getAttribute("data-planinc")] = Math.max(0, toAmount(el.value));
       mi.planUpd = nowMs();
       saveDB(); renderAll(); scheduleSync();
       return;
