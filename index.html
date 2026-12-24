@@ -35,6 +35,7 @@ try {
 @font-face{font-family:"Cairo";font-style:normal;font-weight:200 1000;font-display:swap;
   src:url("./cairo-latin.woff2") format("woff2");
   unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+[data-detail]{cursor:pointer}
 </style>
 <style>
 :root{
@@ -737,12 +738,12 @@ body.kb-open{padding-bottom:calc(var(--nav-h) + 62px + env(safe-area-inset-botto
     <section class="view active" id="view-home">
       <div class="hero">
         <div class="hero-row">
-          <div class="hero-col">
+          <div class="hero-col" data-detail="spent" role="button" tabindex="0">
             <div class="k" data-i18n="home.spent">Spent this month</div>
             <div class="v neg" id="hExpense">0</div>
           </div>
           <div class="divider"></div>
-          <div class="hero-col">
+          <div class="hero-col" data-detail="cash" role="button" tabindex="0">
             <div class="k" id="hCashLabel" data-i18n="home.left">Left of income</div>
             <div class="v pos" id="hCash">0</div>
           </div>
@@ -771,7 +772,7 @@ body.kb-open{padding-bottom:calc(var(--nav-h) + 62px + env(safe-area-inset-botto
       <div class="card" id="planCard" style="padding:12px 14px">
         <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
           <div class="k" style="color:var(--muted)" data-i18n="home.planTitle">Plan for this month</div>
-          <div class="amt" id="planTotal" style="">0</div>
+          <div class="amt" id="planTotal" data-detail="plan" role="button" tabindex="0">0</div>
         </div>
         <div class="kv"><span data-i18n="home.planExpenses">Expenses</span><b id="planExp">0</b></div>
         <button type="button" class="kv kvbtn" data-plan-saving="1"><span data-i18n="home.planSaving">Savings</span>
@@ -811,7 +812,7 @@ body.kb-open{padding-bottom:calc(var(--nav-h) + 62px + env(safe-area-inset-botto
       <div class="saveCard instCard">
         <div class="line">
           <span class="k" data-i18n="home.installments">Installments this month</span>
-          <span class="pot" id="instMonthly">0</span>
+          <span class="pot" id="instMonthly" data-detail="inst" role="button" tabindex="0">0</span>
         </div>
         <div class="line" style="margin-top:8px">
           <span class="k" style="" id="instCount">—</span>
@@ -820,7 +821,7 @@ body.kb-open{padding-bottom:calc(var(--nav-h) + 62px + env(safe-area-inset-botto
       </div>
 
       <div class="stats">
-        <div class="stat wide">
+        <div class="stat wide" data-detail="income" role="button" tabindex="0">
           <div class="k" data-i18n="home.income">Actual income</div>
           <div class="v pos" id="hIncome">0</div>
           <div class="note" id="hIncomeNote">—</div>
@@ -829,7 +830,7 @@ body.kb-open{padding-bottom:calc(var(--nav-h) + 62px + env(safe-area-inset-botto
 
       <div class="card" style="padding:13px 14px">
         <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
-          <div style=""><span data-i18n="home.vsPlan">Spent vs plan</span>: <span class="num" id="hBudget">0</span></div>
+          <div data-detail="vsplan" role="button" tabindex="0"><span data-i18n="home.vsPlan">Spent vs plan</span>: <span class="num" id="hBudget">0</span></div>
           <div class="amt" id="hBudgetPct" style="">0%</div>
         </div>
         <div class="note" id="hBudgetNote" style="color:var(--muted);margin-top:5px">—</div>
@@ -3732,7 +3733,7 @@ function renderHome(){
     box.innerHTML = rows.map(function(r){
       var pc = totAll > 0 ? Math.round(r.v / totAll * 100) : 0;
       var zero = !(r.v > 0);
-      return '<div class="topcat'+(zero ? " none" : "")+'" style="background:'+esc(r.color)+'">'+
+      return '<div role="button" tabindex="0" data-detail="cat:'+esc(r.id)+'" class="topcat'+(zero ? " none" : "")+'" style="background:'+esc(r.color)+'">'+
         '<div class="topcat-ic"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" '+
           'stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+
           iconFor(r.id)+'</svg></div>'+
@@ -5226,6 +5227,114 @@ window.addEventListener("popstate", function(){
   toast(document.documentElement.lang === "ar" ? "اضغط رجوع مرة تانية للخروج" : "Press Back again to exit");
   setTimeout(function(){ if(leaving){ leaving = false; armBack(); } }, 2500);
 });
+/* tap a figure on Home to see what it is made of */
+var potEdit = {};
+function openDetail(kind){
+  var ar = document.documentElement.lang === "ar";
+  function L(a, e){ return ar ? a : e; }
+  var y = cur.y, m = cur.m, mm = getMonth(y, m, true), tot = monthTotals(y, m);
+  var live = mm.tx.filter(function(x){ return !x.del; }).sort(function(a, b){
+    return a.date !== b.date ? (a.date < b.date ? 1 : -1) : num(b.upd) - num(a.upd);
+  });
+  var html = "", title = "", total = null;
+  function line(name, value, sub, id){
+    return '<div class="rowline"'+(id ? ' data-open="'+esc(id)+'" role="button" tabindex="0"' : '')+'>'+
+      '<div style="min-width:0;flex:1"><div class="nm cat-en">'+esc(name)+'</div>'+
+      (sub ? '<div class="dt">'+esc(sub)+'</div>' : '')+'</div>'+
+      '<span class="amt" style="direction:ltr">'+value+'</span></div>';
+  }
+  function head(x){ return '<div style="margin:14px 0 4px;color:var(--muted);font-weight:700">'+esc(x)+'</div>'; }
+  function entries(list){
+    if(!list.length) return '<div class="empty">'+L("لا يوجد إدخالات", "No entries")+'</div>';
+    return list.map(function(x){
+      var inc = x.type === "income";
+      var sub = fmtDate(x.date) + (x.note ? " · " + x.note : "") + (byName(x) ? " · " + byName(x) : "");
+      return line(inc ? srcName(x.cat) : catName(x.cat), (inc ? "+" : "−") + fmt(x.amount), sub, x.id);
+    }).join("");
+  }
+  var incomes = live.filter(function(x){ return x.type === "income"; });
+  var spends = live.filter(function(x){ return x.type !== "income"; });
+  if(kind === "spent"){
+    title = L("المصاريف", "Spent"); total = tot.expense; html = entries(spends);
+  } else if(kind === "income"){
+    title = L("الدخل", "Income"); total = tot.income; html = entries(incomes);
+  } else if(kind === "cash"){
+    var inst = committedFor(y, m).monthly, counted = countedCash(y, m);
+    title = counted === null ? L("المتبقي", "Cash left") : L("الفلوس اللي معاك", "Cash in hand");
+    if(counted === null){
+      total = tot.income - tot.expense - tot.saving - tot.invest - inst;
+      html = line(L("الدخل", "Income"), "+" + fmt(tot.income)) +
+        line(L("المصاريف", "Spent"), "−" + fmt(tot.expense)) +
+        line(L("التوفير", "Savings"), "−" + fmt(tot.saving)) +
+        line(L("الاستثمار", "Investment"), "−" + fmt(tot.invest)) +
+        line(L("الأقساط", "Installments"), "−" + fmt(inst));
+    } else {
+      var mv = movedSinceCount(y, m);
+      total = cashLeft(y, m);
+      html = line(L("الفلوس وقت العد", "Counted cash"), fmt(counted)) +
+        line(L("دخل بعد العد", "Income since"), "+" + fmt(mv.income)) +
+        line(L("مصاريف بعد العد", "Spent since"), "−" + fmt(mv.spent));
+    }
+    html += head(L("كل الدخل", "All income")) + entries(incomes) + head(L("كل المصاريف", "All spending")) + entries(spends);
+  } else if(kind.indexOf("cat:") === 0){
+    var id = kind.slice(4), ids = {};
+    (function walk(c){ ids[c] = 1; childrenOf(c).forEach(function(k){ walk(k.id); }); })(id);
+    title = catName(id); total = rollupCat(id, tot.byCat);
+    html = entries(spends.filter(function(x){ return ids[x.cat]; }));
+  } else if(kind === "vsplan" || kind === "plan"){
+    var planOnly = kind === "plan", pl = totalPlanned(y, m);
+    title = planOnly ? L("خطة الشهر", "Plan for this month") : L("المصروف مقابل الخطة", "Spent vs plan");
+    total = planOnly ? pl.total : tot.expense;
+    html = liveTopCats().map(function(c){
+      var p = 0;
+      (function walk(k){ p += num(mm.plan[k]); childrenOf(k).forEach(function(n){ walk(n.id); }); })(c.id);
+      var spent = rollupCat(c.id, tot.byCat);
+      return (p || (!planOnly && spent)) ? line(c.name, planOnly ? fmt(p) : fmt(spent) + " / " + fmt(p)) : "";
+    }).join("");
+    if(planOnly) html += line(L("التوفير", "Savings"), fmt(pl.saving)) + line(L("الاستثمار", "Investment"), fmt(pl.invest));
+  } else if(kind === "inst"){
+    title = L("أقساط الشهر", "Installments"); total = committedFor(y, m).monthly;
+    html = (DB.plans || []).filter(function(p){ return !p.del && planStatus(p, y, m) === "active"; }).map(function(p){
+      return line(p.name, fmt(planCalc(p).monthly), L("بداية: ", "Start: ") + p.start);
+    }).join("") || '<div class="empty">'+L("لا يوجد أقساط", "No installments")+'</div>';
+  } else if(kind === "savings" || kind === "invest"){
+    var sv = kind === "savings", field = sv ? "saving" : "invest", stop = potCutoff();
+    title = sv ? L("إجمالي التوفير", "Total saved") : L("إجمالي الاستثمار", "Total invested");
+    total = sv ? totalSaved() : totalInvested();
+    html = line(L("رصيد البداية", "Opening balance"), fmt(num((sv ? DB.opening : DB.openingInvest || {}).value)));
+    Object.keys(DB.months).sort().reverse().forEach(function(k){
+      var v = num(DB.months[k][field]);
+      if(k <= stop && v) html += line(fmtMonth(parseInt(k.slice(5), 10) - 1, parseInt(k.slice(0, 4), 10)), "+" + fmt(v));
+    });
+    if(sv && takenOutSaved() > 0) html += line(L("مسحوب", "Taken out"), "−" + fmt(takenOutSaved()));
+    html += '<button type="button" class="btn ghost" data-pot="'+kind+'">'+L("تعديل الإجمالي", "Edit total")+'</button>';
+  } else return;
+
+  var ov = document.createElement("div");
+  ov.className = "sheet";
+  ov.id = "detailSheet";
+  ov.innerHTML = '<div style="background:var(--card);color:var(--text);border-radius:18px 18px 0 0;padding:16px;width:100%;max-width:560px;max-height:82vh;display:flex;flex-direction:column">'+
+    '<div style="display:flex;justify-content:space-between;gap:10px;font-weight:800;font-size:1.15em"><span>'+esc(title)+'</span><span style="direction:ltr">'+fmt(total)+'</span></div>'+
+    '<div style="color:var(--muted);font-size:.9em">'+esc(fmtMonth(m, y))+'</div>'+
+    '<div style="overflow:auto;min-height:0;margin-top:8px">'+html+'</div>'+
+    '<button type="button" class="btn" data-close="1">'+L("إغلاق", "Close")+'</button></div>';
+  function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
+  ov.onclick = function(e){
+    if(e.target === ov || e.target.closest("[data-close]")){ close(); return; }
+    var pot = e.target.closest("[data-pot]");
+    if(pot){ close(); potEdit[pot.getAttribute("data-pot")](); return; }
+    var row = e.target.closest("[data-open]");
+    if(row){ close(); startEdit(row.getAttribute("data-open")); }
+  };
+  document.body.appendChild(ov);
+}
+document.addEventListener("click", function(e){
+  var el = e.target.closest ? e.target.closest("[data-detail]") : null;
+  if(el) openDetail(el.getAttribute("data-detail"));
+});
+document.addEventListener("keydown", function(e){
+  if(e.key === "Enter" && e.target.getAttribute && e.target.getAttribute("data-detail")) openDetail(e.target.getAttribute("data-detail"));
+});
 function startEdit(id){
   clearSum();
   var found = null, key = null;
@@ -6290,14 +6399,16 @@ function bind(){
     askAmount({title: t("home.editInvest"), sub: fmtMonth(cur.m, cur.y), value: num(getMonth(cur.y, cur.m, true).invest)},
       function(v){ setInvest(v); });
   };
-  $("savingPot").onclick = function(){
+  potEdit.savings = function(){
     askAmount({title: t("home.editTotalSaved"), sub: t("home.totalEditHint"), value: totalSaved()},
       function(v){ setTotalSaved(v); });
   };
-  $("investPot").onclick = function(){
+  potEdit.invest = function(){
     askAmount({title: t("home.editTotalInvested"), sub: t("home.totalEditHint"), value: totalInvested()},
       function(v){ setTotalInvested(v); });
   };
+  $("savingPot").setAttribute("data-detail", "savings");
+  $("investPot").setAttribute("data-detail", "invest");
   if($("hDeficitRow")) $("hDeficitRow").onclick = function(){ askCounted(); };
   if($("hClearCount")) $("hClearCount").onclick = function(e){
     if(e && e.stopPropagation) e.stopPropagation();
