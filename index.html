@@ -3626,37 +3626,19 @@ function renderHome(){
   var inst = committedFor(cur.y, cur.m);
   var remain = tot.income - tot.expense - tot.saving - tot.invest - inst.monthly;
 
-  /* once he has counted the cash for this month, the big number is what he
-     actually has in his hand, not the app's own arithmetic. The app's figure
-     stays in the small line under it, so the deficit beside it still adds up. */
+  /* the big number is always income minus what went out; a cash count only
+     feeds the Deficit line, so it can never change this figure */
   var countedNow = countedCash(cur.y, cur.m);
   var cash = $("hCash");
   var cashLabel = $("hCashLabel");
-  /* after counting, the big number is the counted cash minus everything spent
-     since, so it falls with every expense he records */
-  var cashNow = cashLeft(cur.y, cur.m);
-  var mv = movedSinceCount(cur.y, cur.m);
-  var since = mv.spent;
-  if(countedNow === null){
-    cash.textContent = fmt(remain);
-    cash.className = "v " + (remain < 0 ? "neg" : "pos");
-    if(cashLabel) cashLabel.textContent = t("home.left");
-  } else {
-    cash.textContent = fmt(cashNow);
-    cash.className = "v " + (cashNow < 0 ? "neg" : "pos");
-    if(cashLabel) cashLabel.textContent = t("home.inHand");
-  }
+  cash.textContent = fmt(remain);
+  cash.className = "v " + (remain < 0 ? "neg" : "pos");
+  if(cashLabel) cashLabel.textContent = t("home.left");
   $("hExpense").textContent = fmt(tot.expense);
-  $("hCashNote").textContent = (countedNow === null)
-    ? t("home.heroNote", {
-        income: fmt(tot.income), saving: fmt(tot.saving), invest: fmt(tot.invest),
-        inst: fmt(inst.monthly), plan: fmt(tot.planExpense)
-      })
-    : (mv.income !== 0
-        ? t("home.heroCountedBoth", {counted: fmt(countedNow), out: fmt(mv.spent), inc: fmt(mv.income), left: fmt(remain)})
-        : (since !== 0
-            ? t("home.heroCounted", {counted: fmt(countedNow), since: fmt(since), left: fmt(remain)})
-            : t("home.heroProjection", {left: fmt(remain)})));
+  $("hCashNote").textContent = t("home.heroNote", {
+    income: fmt(tot.income), saving: fmt(tot.saving), invest: fmt(tot.invest),
+    inst: fmt(inst.monthly), plan: fmt(tot.planExpense)
+  });
   var clearBtn = $("hClearCount");
   if(clearBtn) clearBtn.style.display = (countedNow === null) ? "none" : "";
   $("instMonthly").textContent = fmt(inst.monthly);
@@ -5284,22 +5266,14 @@ function openDetail(kind){
   } else if(kind === "income"){
     title = L("الدخل", "Income"); total = tot.income; html = entries(incomes);
   } else if(kind === "cash"){
-    var inst = committedFor(y, m).monthly, counted = countedCash(y, m);
-    title = counted === null ? L("المتبقي", "Cash left") : L("الفلوس اللي معاك", "Cash in hand");
-    if(counted === null){
-      total = tot.income - tot.expense - tot.saving - tot.invest - inst;
-      html = line(L("الدخل", "Income"), "+" + fmt(tot.income)) +
-        line(L("المصاريف", "Spent"), "−" + fmt(tot.expense)) +
-        line(L("التوفير", "Savings"), "−" + fmt(tot.saving)) +
-        line(L("الاستثمار", "Investment"), "−" + fmt(tot.invest)) +
-        line(L("الأقساط", "Installments"), "−" + fmt(inst));
-    } else {
-      var mv = movedSinceCount(y, m);
-      total = cashLeft(y, m);
-      html = line(L("الفلوس وقت العد", "Counted cash"), fmt(counted)) +
-        line(L("تغير الدخل بعد العد", "Income change since"), (mv.income < 0 ? "−" : "+") + fmt(Math.abs(mv.income))) +
-        line(L("تغير المصاريف بعد العد", "Spending change since"), (mv.spent < 0 ? "+" : "−") + fmt(Math.abs(mv.spent)));
-    }
+    var inst = committedFor(y, m).monthly;
+    title = L("المتبقي", "Cash left");
+    total = tot.income - tot.expense - tot.saving - tot.invest - inst;
+    html = line(L("الدخل", "Income"), "+" + fmt(tot.income)) +
+      line(L("المصاريف", "Spent"), "−" + fmt(tot.expense)) +
+      line(L("التوفير", "Savings"), "−" + fmt(tot.saving)) +
+      line(L("الاستثمار", "Investment"), "−" + fmt(tot.invest)) +
+      line(L("الأقساط", "Installments"), "−" + fmt(inst));
     html += head(L("كل الدخل", "All income")) + entries(incomes) + head(L("كل المصاريف", "All spending")) + entries(spends);
   } else if(kind.indexOf("cat:") === 0){
     var id = kind.slice(4), ids = {};
