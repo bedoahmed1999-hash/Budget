@@ -3626,19 +3626,25 @@ function renderHome(){
   var inst = committedFor(cur.y, cur.m);
   var remain = tot.income - tot.expense - tot.saving - tot.invest - inst.monthly;
 
-  /* the big number is always income minus what went out; a cash count only
-     feeds the Deficit line, so it can never change this figure */
+  /* the big number is income minus what went out, minus the deficit a cash
+     count revealed (deficit = that figure minus the cash in hand) */
   var countedNow = countedCash(cur.y, cur.m);
   var cash = $("hCash");
   var cashLabel = $("hCashLabel");
-  cash.textContent = fmt(remain);
-  cash.className = "v " + (remain < 0 ? "neg" : "pos");
+  var shown = countedNow === null ? remain : cashLeft(cur.y, cur.m);
+  var gap = remain - shown;
+  cash.textContent = fmt(shown);
+  cash.className = "v " + (shown < 0 ? "neg" : "pos");
   if(cashLabel) cashLabel.textContent = t("home.left");
   $("hExpense").textContent = fmt(tot.expense);
   $("hCashNote").textContent = t("home.heroNote", {
     income: fmt(tot.income), saving: fmt(tot.saving), invest: fmt(tot.invest),
     inst: fmt(inst.monthly), plan: fmt(tot.planExpense)
   });
+  if(countedNow !== null) $("hCashNote").textContent =
+    (document.documentElement.lang === "ar" ? "حساب الدخل والمصاريف " : "Income minus outgoings ") + fmt(remain) +
+    (gap < 0 ? (document.documentElement.lang === "ar" ? " + زيادة " : " + surplus ") : (document.documentElement.lang === "ar" ? " − عجز " : " − deficit ")) +
+    fmt(Math.abs(gap)) + " = " + fmt(shown);
   var clearBtn = $("hClearCount");
   if(clearBtn) clearBtn.style.display = (countedNow === null) ? "none" : "";
   $("instMonthly").textContent = fmt(inst.monthly);
@@ -5274,6 +5280,11 @@ function openDetail(kind){
       line(L("التوفير", "Savings"), "−" + fmt(tot.saving)) +
       line(L("الاستثمار", "Investment"), "−" + fmt(tot.invest)) +
       line(L("الأقساط", "Installments"), "−" + fmt(inst));
+    if(countedCash(y, m) !== null){
+      var gap = total - cashLeft(y, m);
+      html += line(gap < 0 ? L("زيادة", "Surplus") : L("العجز", "Deficit"), (gap < 0 ? "+" : "−") + fmt(Math.abs(gap)));
+      total = cashLeft(y, m);
+    }
     html += head(L("كل الدخل", "All income")) + entries(incomes) + head(L("كل المصاريف", "All spending")) + entries(spends);
   } else if(kind.indexOf("cat:") === 0){
     var id = kind.slice(4), ids = {};
