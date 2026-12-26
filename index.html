@@ -1702,6 +1702,209 @@ html[dir="rtl"] nav.tabs::before{
   background:linear-gradient(270deg,#6d28d9 0%,#c026d3 34%,#f43f5e 62%,#f59e0b 82%,#0d9488 100%);
 }
 </style>
+<style>
+/* Budget: type hierarchy and the rest of the interface. */
+:root{
+  --app-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;
+  --ui-violet:var(--hue-1);--ui-wash:var(--wash-1);
+  --ui-paper:var(--surface);--ui-paper-raised:var(--surface-2);
+  color-scheme:light;
+}
+html[data-theme="dark"]{color-scheme:dark;--ui-paper:var(--surface-2);--ui-paper-raised:var(--surface-3)}
+@media(prefers-color-scheme:dark){
+  html:not([data-theme="light"]):not([data-theme="dark"]){color-scheme:dark;--ui-paper:var(--surface-2);--ui-paper-raised:var(--surface-3)}
+}
+body{font-family:var(--app-sans);font-weight:500}
+html[lang="ar"] body{font-family:"Cairo",var(--app-sans)}
+.brand h1,.authbox h2,#blockedTitle{font-weight:850}
+.card h2,.sheet h3,.budget-panel-title,.budget-detail-heading,.budget-confirm h3{font-weight:800}
+.card h2 .num,.card h2 span,.monthbar .lbl{font-weight:800}
+.monthbar .lbl small,.brand .sub,.hint,.note,.dt,.stat .note,.hero .note,.saveCard .note{font-weight:500}
+.btn,.chip,.seg button,.dateBox .quick button,nav.tabs button,.planBtn,.syncpill{font-weight:700}
+nav.tabs button.on span,.seg button.on{font-weight:800}
+.hero .k,.stat .k,.saveCard .k,.field label,.dateBox label,.kv>span{font-weight:650}
+.hero .v,.stat .v,.saveCard .pot,.budget-detail-heading b,.amount input,#askAmt{
+  font-weight:850;letter-spacing:-.045em;font-variant-numeric:tabular-nums;
+}
+.rowline .nm,.rowline .nm b,.topcat-nm,.kv b,.budget .cat-en{font-weight:750}
+.rowline .amt,.topcat-val b,.planBtn .pv,table.budget td:is(.p,.a,.v,.avg,.act,.exp,.tot),.diffpill{
+  font-weight:800;font-variant-numeric:tabular-nums;
+}
+html[lang="ar"] :is(h1,h2,h3,button,.brand .sub,.monthbar .lbl small,.rowline .nm,.hint,.chip,.field label){letter-spacing:normal}
+html[lang="ar"] :is(.card h2,.sheet h3,.budget-panel-title,.budget-detail-heading){line-height:1.48}
+
+/* The rows keep their original content, icons and category colours. */
+#expCard{--row-hue:var(--hue-3);--row-wash:var(--wash-3)}
+#incCard{--row-hue:var(--hue-2);--row-wash:var(--wash-2)}
+#view-year{--row-hue:var(--hue-5);--row-wash:var(--wash-5)}
+#view-settings{--row-hue:var(--hue-1);--row-wash:var(--wash-1)}
+#plansCard{--row-hue:var(--hue-4);--row-wash:var(--wash-4)}
+#catManager,.budget-detail{--row-hue:var(--panel-hue,var(--hue-3));--row-wash:var(--panel-wash,var(--wash-3))}
+#srcManager,#usersList{--row-hue:var(--hue-2);--row-wash:var(--wash-2)}
+#bestWorstCard{--row-wash:var(--wash-4);--row-hue:var(--hue-4)}
+#planAmountsCard{--row-wash:var(--wash-5);--row-hue:var(--hue-5)}
+:is(#expCard,#incCard,#view-year) table.budget tr:not(.savrow):not(.pnl),
+:is(#expCard,#incCard,#view-year) table.budget tr.kid{
+  background:linear-gradient(125deg,var(--row-wash) 0%,transparent 85%),var(--ui-paper);
+  border-color:color-mix(in srgb,var(--row-hue) 28%,var(--line));
+}
+:is(#expCard,#incCard,#view-year) table.budget tr.kid2{
+  background:linear-gradient(125deg,color-mix(in srgb,var(--row-wash) 58%,transparent),transparent 80%),var(--ui-paper);
+}
+#incCard table.budget tr:not(.savrow):not(.pnl),
+html[data-theme="dark"] :is(#expCard,#incCard) table.budget tr:not(.savrow):not(.pnl){
+  background:linear-gradient(125deg,var(--row-wash) 0%,transparent 86%),var(--ui-paper);
+}
+:is(#view-budget,#view-year) table.budget tfoot tr:not(.savrow):not(.pnl){
+  background:linear-gradient(130deg,var(--row-wash),transparent),var(--ui-paper-raised);
+  border-color:color-mix(in srgb,var(--row-hue) 54%,var(--line));
+}
+:is(#view-budget,#view-year) table.budget td[data-l]::before{
+  font-size:.73rem;font-weight:700;letter-spacing:0;white-space:normal;line-height:1.25;
+}
+:is(#view-budget,#view-year) table.budget td[data-l]{min-width:0;direction:inherit}
+:is(#view-budget,#view-year) table.budget td .diffpill{padding-inline:6px;max-width:100%;overflow-wrap:anywhere}
+:is(#view-budget,#view-year) table.budget td :is(.pv,.diffpill){unicode-bidi:isolate;direction:ltr}
+:is(#view-budget,#view-year) table.budget td .planBtn{border-color:color-mix(in srgb,var(--row-hue) 32%,var(--line))}
+:is(#view-budget,#view-year) table.budget td .planBtn .pv{font-size:clamp(14px,4.5vw,20px);overflow-wrap:anywhere}
+:is(#view-budget,#view-year) table.budget td:not(.cat-en){overflow-wrap:anywhere}
+:is(#view-budget,#view-year) .budget .pen{font-size:.8em}
+:is(#view-settings,#view-year) .kv>span{min-width:0}
+:is(#view-settings,#view-year) .kv>b{min-width:0;overflow-wrap:anywhere;text-align:end}
+:is(#view-settings,#view-year) .kv,
+:is(#catManager,#srcManager,#usersList,#plansList,#yearTable,#planEditor,#bestWorstCard,.budget-detail) .rowline,
+#plansList .planitem{
+  padding:9px 10px;margin-block:5px;border:1px solid color-mix(in srgb,var(--row-hue,var(--ui-violet)) 26%,var(--line));
+  border-radius:13px;background:linear-gradient(120deg,var(--row-wash,var(--ui-wash)),transparent 76%),var(--ui-paper);
+}
+:is(#catManager,#srcManager,#usersList,#plansList,#yearTable,#planEditor,#bestWorstCard,.budget-detail) .rowline:last-child{
+  border-bottom:1px solid color-mix(in srgb,var(--row-hue,var(--ui-violet)) 26%,var(--line));
+}
+#catManager .kidrow{margin-inline-start:9px}
+#catManager .rowline input[data-rename-cat],#srcManager .rowline input[data-rename-src]{font-weight:700}
+#usersList .nm{overflow-wrap:anywhere}
+#view-settings :is(#openingInput,#openingInvestInput,#reportTimeInput,#meNameInput,#newEmailInput){font-weight:700;max-width:54%}
+#view-settings #newEmailInput{max-width:none}
+#view-settings input[type="checkbox"]{accent-color:var(--accent)}
+#view-settings .swatches{
+  padding:10px;margin:4px 0 9px;border:1px solid var(--line);border-radius:14px;
+  background:linear-gradient(135deg,var(--wash-3),var(--wash-5)),var(--ui-paper);
+}
+:is(#view-settings,#view-year) .seg{border-color:var(--line);background:linear-gradient(125deg,var(--wash-1),var(--wash-5)),var(--ui-paper)}
+:is(#view-settings,#view-year) .seg button.on{background:var(--surface);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hue-1) 38%,var(--line)),0 3px 7px -4px var(--accent)}
+#view-year .legend{font-weight:700}
+
+/* App-owned pickers and editors share the same coloured sheet surfaces. */
+.sheet,.budget-confirm{
+  --panel-hue:var(--hue-1);--panel-wash:var(--wash-1);--panel-wash-secondary:var(--wash-5);
+}
+.sheet.budget-amount{--panel-hue:var(--hue-2);--panel-wash:var(--wash-2)}
+.sheet.budget-choice,.sheet.budget-users{--panel-hue:var(--hue-3);--panel-wash:var(--wash-3)}
+.sheet.budget-installment{--panel-hue:var(--hue-4);--panel-wash:var(--wash-4)}
+.sheet.budget-detail{--panel-hue:var(--hue-5);--panel-wash:var(--wash-5);--panel-wash-secondary:var(--wash-1)}
+.budget-confirm.budget-risk{--panel-hue:var(--hue-3);--panel-wash:var(--wash-3)}
+.sheet .box,.budget-confirm{
+  color:var(--text);
+  border-color:color-mix(in srgb,var(--panel-hue) 50%,var(--line));
+  background:linear-gradient(135deg,var(--panel-wash) 0%,transparent 45%,var(--panel-wash-secondary) 100%),
+    linear-gradient(180deg,var(--surface),var(--surface-2));
+}
+.sheet .box{padding-block-end:max(17px,env(safe-area-inset-bottom));max-height:92vh;max-height:92dvh}
+.sheet.budget-compact{padding:14px;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+.sheet.budget-compact .box{max-width:480px;border:1px solid color-mix(in srgb,var(--panel-hue) 40%,var(--line));border-radius:22px;padding:17px;max-height:83dvh}
+.sheet.budget-choice .box{max-height:80vh;max-height:80dvh}
+.budget-panel-title,.sheet h3,.budget-detail-heading,.budget-confirm h3{
+  display:flex;align-items:center;gap:9px;line-height:1.28;font-size:19px;overflow-wrap:anywhere;
+}
+.budget-panel-title::before,.sheet h3::before,.budget-detail-heading::before,.budget-confirm h3::before{
+  content:"";width:4px;height:18px;border-radius:3px;background:var(--panel-hue);flex:0 0 auto;
+}
+.budget-panel-title{margin:0 0 9px}
+.budget-panel-title + .budget-panel-sub{margin:0 0 11px;color:var(--muted);font-size:14px}
+.budget-detail .box{max-width:560px;max-height:82vh;max-height:82dvh;display:flex;flex-direction:column}
+.budget-detail-heading{margin:0 0 3px}
+.budget-detail-heading b{margin-inline-start:auto;direction:ltr;white-space:nowrap}
+.budget-detail .box>div:nth-of-type(2){overflow:auto;min-height:0;margin-top:10px;padding-inline:1px}
+.budget-detail .rowline .dt{line-height:1.5}
+.budget-detail [data-open]{cursor:pointer}
+.sheet :is(#askInput,#askAmt,#plState),.sheet .field input{
+  border:1px solid color-mix(in srgb,var(--panel-hue) 37%,var(--line));
+  background:var(--ui-paper);color:var(--text);font-weight:650;
+}
+.sheet #askAmt{font-size:24px;font-weight:850;min-height:50px}
+.sheet #askInput{font-size:17px;min-height:48px}
+.sheet :is(#askInput,#askAmt):focus{outline:2px solid var(--accent);outline-offset:2px}
+.sheet input::placeholder{color:var(--muted);opacity:1}
+.sheet [data-choice]{
+  width:100%;text-align:start;display:flex;align-items:center;gap:9px;min-height:44px;
+  padding:9px 12px;margin:0 0 7px;color:var(--text);font-weight:700;cursor:pointer;
+  border:1px solid color-mix(in srgb,var(--panel-hue) 34%,var(--line));border-radius:12px;
+  background:linear-gradient(135deg,var(--panel-wash),transparent 75%),var(--ui-paper);
+  box-shadow:0 1px 2px rgba(18,24,41,.08),inset 0 1px 0 var(--hair);
+}
+.sheet [data-choice]:active{transform:translateY(1px)}
+.sheet [data-choice] span:first-child:not(.cat-en){flex:none}
+.sheet .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sheet .field input,.sheet .field select{min-width:0;font-size:16px}
+.sheet .field select{direction:inherit;text-align:start}
+.sheet .field option{background:var(--ui-paper);color:var(--text)}
+.sheet .sched th,.sheet .sched td{padding:5px;font-size:12px}
+.sheet .sched th{font-weight:800;background:var(--panel-wash)}
+.sheet .sched td{font-weight:650}
+.sheet .sched tr:nth-child(odd) td{background:var(--ui-paper)}
+.sheet .saveCard{background:linear-gradient(130deg,var(--panel-wash),transparent),var(--ui-paper)}
+.budget-confirm{
+  inset:auto 0 max(14px,env(safe-area-inset-bottom));margin:0 auto;
+  width:min(calc(100% - 28px),480px);max-width:none;max-height:85vh;
+  border:1px solid color-mix(in srgb,var(--panel-hue) 45%,var(--line));border-radius:22px;
+  padding:17px;box-shadow:0 -24px 50px -20px rgba(0,0,0,.45),inset 0 1px 0 var(--hair);
+}
+.budget-confirm[open]{animation:sheetUp .28s var(--ease-out)}
+.budget-confirm::backdrop{background:var(--scrim);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.budget-confirm h3{margin:0 0 9px}
+.budget-confirm p{font-size:15px;line-height:1.6;margin:0 0 15px;overflow-wrap:anywhere}
+.budget-confirm-actions{display:flex;gap:9px}
+.budget-confirm-actions .btn{flex:1;min-width:0;margin:0}
+html:has(.budget-confirm[open]){overflow:hidden}
+@supports (appearance:base-select) and selector(::picker(select)){
+  #plState,#plState::picker(select){appearance:base-select}
+  #plState{align-items:center;min-height:44px}
+  #plState::picker-icon{color:var(--accent)}
+  #plState::picker(select){
+    padding:5px;border:1px solid var(--line);border-radius:13px;background:var(--ui-paper);
+    color:var(--text);box-shadow:var(--shadow);
+  }
+  #plState option{min-height:42px;padding:6px 9px;white-space:normal;border-radius:8px}
+  #plState option:checked{background:var(--accent-soft);color:var(--accent);font-weight:800}
+  #plState option:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+}
+@media(prefers-reduced-motion:reduce){.budget-confirm[open]{animation:none}}
+#planEditor .perow:not(.pehead){
+  border:1px solid color-mix(in srgb,var(--hue-5) 28%,var(--line));border-radius:12px;
+  background:linear-gradient(125deg,var(--wash-5),transparent 75%),var(--ui-paper);
+  margin-block:5px;padding:7px 7px;
+}
+#planEditor :is(.penm,.peact,.pediff,.pehead){font-weight:750}
+#planEditor .planBtn .pv{font-size:14px}
+#plansList .planitem .nm{font-weight:800}
+#plansList .planitem .dt{line-height:1.4}
+.sheet #askInput{width:100%;padding:11px 12px;border-radius:13px;margin-bottom:12px}
+.sheet #askAmt{width:100%;padding:11px;text-align:center;border-radius:13px;font-variant-numeric:tabular-nums}
+/* A few compact controls need flexible text without moving their layout. */
+nav.tabs button:not(.fab){font-size:clamp(11px,3.6vw,16px)}
+#view-settings #acctEmail{font-size:15px;direction:ltr;unicode-bidi:isolate}
+#view-settings .kv:has(#acctEmail)>span{flex-shrink:0}
+#view-settings #acctSync{font-size:15px}
+#view-settings #acctSync bdi{white-space:nowrap}
+.budget-detail-heading>b{direction:inherit}
+.budget-detail .nm.cat-en{text-align:match-parent}
+.sheet .field #plStart{padding-inline:9px;font-size:14px}
+@media(max-width:355px){
+  .sheet.budget-installment .grid2:has(#plStart){grid-template-columns:1fr}
+}
+html[dir="rtl"] .budget-detail .nm.cat-en{text-align:right}
+#view-settings #acctSync{direction:ltr;unicode-bidi:isolate}
+</style>
 </head>
 <body>
 <div class="app">
@@ -2815,12 +3018,11 @@ function wireUndo(){
 /* one-field modal, used for adding / renaming a category or a source */
 function askName(opts, cb){
   var ov = document.createElement("div");
-  ov.style.cssText = "position:fixed;inset:0;background:rgba(2,6,23,.55);z-index:80;display:flex;align-items:flex-end;justify-content:center;padding:14px";
+  ov.className = "sheet budget-compact budget-names";
   var box = document.createElement("div");
-  box.style.cssText = "background:var(--card);color:var(--text);border-radius:18px;padding:16px;width:100%;max-width:480px;box-shadow:var(--shadow)";
-  box.innerHTML = '<div style="margin-bottom:10px">'+esc(opts.title)+'</div>'+
-    '<input id="askInput" type="text" maxlength="28" placeholder="'+esc(opts.placeholder||"")+'" '+
-    'style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);outline:none;margin-bottom:12px">'+
+  box.className = "box";
+  box.innerHTML = '<h3 class="budget-panel-title">'+esc(opts.title)+'</h3>'+
+    '<input id="askInput" type="text" maxlength="28" placeholder="'+esc(opts.placeholder||"")+'">'+
     '<div style="display:flex;gap:8px"><button id="askOk" class="btn" style="margin:0">'+esc(t("prompt.save"))+'</button>'+
     '<button id="askCancel" class="btn ghost" style="margin:0">'+esc(t("prompt.cancel"))+'</button></div>';
   ov.appendChild(box); document.body.appendChild(ov);
@@ -2842,13 +3044,12 @@ function askName(opts, cb){
 /* bottom sheet with a list of choices, used by "merge into" */
 function askChoice(opts, cb){
   var ov = document.createElement("div");
-  ov.style.cssText = "position:fixed;inset:0;background:rgba(2,6,23,.55);z-index:80;display:flex;align-items:flex-end;justify-content:center;padding:14px";
+  ov.className = "sheet budget-compact budget-choice";
   var box = document.createElement("div");
-  box.style.cssText = "background:var(--card);color:var(--text);border-radius:18px;padding:14px;width:100%;max-width:480px;box-shadow:var(--shadow);max-height:80vh;overflow:auto";
-  var html = '<div style="margin-bottom:10px">'+esc(opts.title)+'</div>';
+  box.className = "box";
+  var html = '<h3 class="budget-panel-title">'+esc(opts.title)+'</h3>';
   opts.options.forEach(function(o, i){
-    html += '<button data-choice="'+i+'" style="width:100%;text-align:start;border:1px solid var(--line);background:var(--card2);'+
-      'border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer;display:flex;align-items:center;gap:8px">'+
+    html += '<button type="button" data-choice="'+i+'">'+
       (o.color ? '<span style="width:9px;height:9px;border-radius:99px;background:'+esc(o.color)+';display:inline-block"></span>' : '')+
       '<span class="cat-en">'+esc(o.label)+'</span></button>';
   });
@@ -2867,6 +3068,34 @@ function askChoice(opts, cb){
     if(e.target.id === "choiceCancel") close();
   };
   ov.onclick = function(e){ if(e.target === ov) close(); };
+}
+
+/* Use a themed, modal confirmation without changing any confirmed action. */
+function askConfirmation(message, destructive){
+  var dialog = document.createElement("dialog");
+  if(typeof dialog.showModal !== "function") return Promise.resolve(window.confirm(message));
+  var title = LANG === "ar" ? "تأكيد" : "Confirm";
+  var reviewedDB = DB;
+  dialog.className = "budget-confirm" + (destructive ? " budget-risk" : "");
+  dialog.setAttribute("aria-label", title);
+  dialog.innerHTML = '<h3>'+esc(title)+'</h3><p>'+esc(message)+'</p>'+
+    '<form method="dialog" class="budget-confirm-actions">'+
+    '<button type="submit" value="cancel" class="btn ghost" autofocus>'+esc(t("act.cancel"))+'</button>'+
+    '<button type="submit" value="accept" class="btn'+(destructive ? ' danger' : '')+'">'+esc(t("act.ok"))+'</button></form>';
+  return new Promise(function(resolve){
+    dialog.addEventListener("close", function(){
+      var accepted = dialog.returnValue === "accept";
+      dialog.remove();
+      if(accepted && DB !== reviewedDB){
+        toast(LANG === "ar" ? "البيانات اتزامنت. راجعها واضغط تاني." : "The budget synced. Check the current details and try again.");
+        resolve(false);
+        return;
+      }
+      resolve(accepted);
+    }, {once:true});
+    document.body.appendChild(dialog);
+    dialog.showModal();
+  });
 }
 
 /* ================= normalising / merging ================= */
@@ -3568,10 +3797,10 @@ function applyGroupProposal(db){
   applyGroupPlan(db);
   return changed;
 }
-function restoreFlatCats(){
+async function restoreFlatCats(){
   var snap = DB.proposal;
   if(!snap || !snap.cats){ toast(t("toast.noProposal"), true); return; }
-  if(!confirm(t("confirm.restoreFlat"))) return;
+  if(!(await askConfirmation(t("confirm.restoreFlat"), true))) return;
   var now = nowMs(), before = {}, cur = {};
   snap.cats.forEach(function(c){ before[c.id] = c; });
   DB.cats.forEach(function(c){ cur[c.id] = c; });
@@ -4575,9 +4804,13 @@ function setSyncStatus(s){
 function renderSyncInfo(){
   var e = $("acctEmail"); if(e) e.textContent = AUTH.email || "—";
   var s = $("acctSync");
-  if(s) s.textContent = SYNC.lastAt
-    ? new Intl.DateTimeFormat(locale(), {hour:"2-digit", minute:"2-digit", day:"2-digit", month:"2-digit"}).format(new Date(SYNC.lastAt))
-    : t("set.never");
+  if(s && SYNC.lastAt){
+    var stamp = new Date(SYNC.lastAt);
+    var day = new Intl.DateTimeFormat(locale(), {day:"2-digit", month:"2-digit"}).format(stamp);
+    var time = new Intl.DateTimeFormat(locale(), {hour:"2-digit", minute:"2-digit"}).format(stamp);
+    var withoutMarks = /[\u061c\u200e\u200f]/g;
+    s.innerHTML = '<bdi dir="ltr">'+esc(day.replace(withoutMarks,""))+'</bdi> · <bdi dir="ltr">'+esc(time.replace(withoutMarks,""))+'</bdi>';
+  } else if(s) s.textContent = t("set.never");
   var o = $("acctOnline");
   if(o) o.textContent = navigator.onLine ? t("set.online") : t("set.offline");
 }
@@ -4883,7 +5116,7 @@ function renderBudget(){
         '<span class="pv">'+fmt(planOwn)+'</span><span class="pen">&#9998;</span></button>'+planSub;
     var cls = depth === 1 ? ' class="kid"' : (depth === 2 ? ' class="kid2"' : '');
     return '<tr'+cls+'>'+
-      '<td class="cat-en" style="font-weight:'+(depth?500:600)+'">'+
+      '<td class="cat-en">'+
         catIcon(c.id, c.color || "#64748b", 24, "tbl")+esc(c.name)+
         (c.id === "subs" ? '<span class="subnote">'+esc(t("subs.note"))+'</span>' : '')+'</td>'+
       '<td class="p" data-rollup="'+planTotal+'" data-l="'+esc(t("budget.plan"))+'">'+planCell+'</td>'+
@@ -5098,7 +5331,7 @@ function renderPlans(){
   });
   box.innerHTML = plans.map(function(p){
     var c = planCalc(p);
-    return '<div style="padding:9px 0;border-bottom:1px solid var(--line)">'+
+    return '<div class="planitem">'+
       '<div style="display:flex;align-items:center;gap:8px;justify-content:space-between">'+
         '<div class="nm cat-en" style="">'+esc(p.name)+'</div>'+
         statusPill(p)+
@@ -5458,7 +5691,7 @@ function drawTrend(st){
   var months = st.months;
   if(!months.length){
     ctx.fillStyle = cssVar("--muted");
-    ctx.font = "500 12px Cairo, system-ui, sans-serif";
+    ctx.font = "650 12px Cairo, system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(t("stats.noteZero"), w/2, h/2);
     return;
@@ -5488,7 +5721,7 @@ function drawTrend(st){
     roundRectPath(ctx, cx + 1, h - padB - he, barW, he, 2);
     if(i % step === 0){
       ctx.fillStyle = muted;
-      ctx.font = "400 11px Cairo, system-ui, sans-serif";
+      ctx.font = "550 11px Cairo, system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.fillText(monthShort(mo.m), cx, h - 6);
     }
@@ -5504,7 +5737,7 @@ function drawShare(st){
   var note = $("catChartNote");
   if(!items.length){
     ctx.fillStyle = cssVar("--muted");
-    ctx.font = "500 12px Cairo, system-ui, sans-serif";
+    ctx.font = "650 12px Cairo, system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(t("stats.noteZero"), w/2, h/2);
     note.textContent = "";
@@ -5529,12 +5762,12 @@ function drawShare(st){
   ctx.fill();
   ctx.globalCompositeOperation = "source-over";
   ctx.fillStyle = cssVar("--text");
-  ctx.font = "600 15px Cairo, system-ui, sans-serif";
+  ctx.font = "800 15px Cairo, system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(fmt(total), cx, cy - 7);
   ctx.fillStyle = cssVar("--muted");
-  ctx.font = "400 11px Cairo, system-ui, sans-serif";
+  ctx.font = "550 11px Cairo, system-ui, sans-serif";
   ctx.fillText(t("stats.expense"), cx, cy + 12);
   note.innerHTML = items.slice(0, 8).map(function(it){
     return '<span style="display:inline-flex;align-items:center;gap:4px;margin:2px 6px;white-space:nowrap">'+
@@ -5558,7 +5791,7 @@ function drawSavingLine(st){
   });
   if(!series.length){
     ctx.fillStyle = cssVar("--muted");
-    ctx.font = "500 12px Cairo, system-ui, sans-serif";
+    ctx.font = "650 12px Cairo, system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(t("stats.noteZero"), w/2, h/2);
     return;
@@ -5603,7 +5836,7 @@ function drawSavingLine(st){
   ctx.fill();
 
   ctx.fillStyle = cssVar("--muted");
-  ctx.font = "400 11px Cairo, system-ui, sans-serif";
+  ctx.font = "550 11px Cairo, system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText(monthShort(st.months[0].m), px(0), h - 4);
   ctx.fillText(monthShort(st.months[st.months.length-1].m), px(series.length-1), h - 4);
@@ -6186,6 +6419,7 @@ function openPopup(){
   var list = document.body.children;
   for(var i = list.length - 1; i >= 0; i--){
     var el = list[i];
+    if(el.tagName === "DIALOG" && el.open && el.classList.contains("budget-confirm")) return el;
     if(el.tagName !== "DIV" || el.id === "authGate" || el.id === "blockedGate") continue;
     var st = window.getComputedStyle(el);
     if(st.position === "fixed" && st.display !== "none" && el.offsetHeight >= window.innerHeight * 0.9) return el;
@@ -6216,7 +6450,7 @@ document.addEventListener("touchmove", function(e){
 window.addEventListener("popstate", function(){
   if(backSkip){ backSkip = false; return; }
   var pop = openPopup();
-  if(pop){ pop.click(); return; }
+  if(pop){ if(pop.tagName === "DIALOG") pop.close(); else pop.click(); return; }
   if(!$("view-home").classList.contains("active")){
     if(editingId) newEntryReset();
     switchView("home"); renderAll(); return;
@@ -6307,12 +6541,12 @@ function openDetail(kind){
   } else return;
 
   var ov = document.createElement("div");
-  ov.className = "sheet";
+  ov.className = "sheet budget-detail";
   ov.id = "detailSheet";
-  ov.innerHTML = '<div style="background:var(--card);color:var(--text);border-radius:18px 18px 0 0;padding:16px;width:100%;max-width:560px;max-height:82vh;display:flex;flex-direction:column">'+
-    '<div style="display:flex;justify-content:space-between;gap:10px;font-weight:800;font-size:1.15em"><span>'+esc(title)+'</span><span style="direction:ltr">'+fmt(total)+'</span></div>'+
+  ov.innerHTML = '<div class="box">'+
+    '<h3 class="budget-detail-heading"><span>'+esc(title)+'</span><b><bdi dir="ltr">'+fmt(total)+'</bdi></b></h3>'+
     '<div style="color:var(--muted);font-size:.9em">'+esc(fmtMonth(m, y))+'</div>'+
-    '<div style="overflow:auto;min-height:0;margin-top:8px">'+html+'</div>'+
+    '<div>'+html+'</div>'+
     '<button type="button" class="btn" data-close="1">'+L("إغلاق", "Close")+'</button></div>';
   function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
   ov.onclick = function(e){
@@ -6361,13 +6595,13 @@ function undoEntry(id){
   saveDB(); renderAll(); scheduleSync();
   toast(t("toast.undone"));
 }
-function deleteTx(id){
+async function deleteTx(id){
   var found = null;
   Object.keys(DB.months).forEach(function(k){
     DB.months[k].tx.forEach(function(x){ if(x.id === id && !x.del){ found = x; } });
   });
   if(!found) return;
-  if(!confirm(t("toast.askDelete"))) return;
+  if(!(await askConfirmation(t("toast.askDelete"), true))) return;
   pushUndo();
   var now = nowMs();
   Object.keys(DB.months).forEach(function(k){
@@ -6437,7 +6671,7 @@ function renameCategory(id, name){
   c.name = name; c.upd = nowMs();
   saveDB(); renderAll(); scheduleSync();
 }
-function deleteCategory(id){
+async function deleteCategory(id){
   var c = catById(id);
   var kids = childrenOf(id);
   var live = liveCats();
@@ -6451,7 +6685,7 @@ function deleteCategory(id){
   var ask = kids.length
     ? t("confirm.delParent", {name: catName(id), n: used, c: kids.length})
     : (used ? t("confirm.delCat", {n: used}) : t("confirm.delCatPlain"));
-  if(!confirm(ask)) return;
+  if(!(await askConfirmation(ask, true))) return;
   var now = nowMs();
   var target = null;
   for(var i=0;i<live.length;i++){ if(live[i].id !== id && live[i].id === "other") target = "other"; }
@@ -6527,7 +6761,7 @@ function renameSource(id, name){
   s.name = name; s.upd = nowMs();
   saveDB(); renderAll(); scheduleSync();
 }
-function deleteSource(id){
+async function deleteSource(id){
   var live = liveSources();
   if(live.length <= 1){ toast(t("toast.needOne"), true); return; }
   var used = 0;
@@ -6539,7 +6773,7 @@ function deleteSource(id){
   var target = null;
   for(var i=0;i<live.length;i++){ if(live[i].id !== id){ target = live[i].id; break; } }
   if(!target){ toast(t("toast.needOne"), true); return; }
-  if(!confirm(used ? t("confirm.delSource", {n:used, target: srcName(target)}) : t("confirm.delSourcePlain"))) return;
+  if(!(await askConfirmation(used ? t("confirm.delSource", {n:used, target: srcName(target)}) : t("confirm.delSourcePlain"), true))) return;
   var now = nowMs();
   Object.keys(DB.months).forEach(function(k){
     var mm = DB.months[k];
@@ -6580,11 +6814,11 @@ function makeDefaultPlan(){
   saveDB(); renderAll(); scheduleSync();
   toast(t("toast.defaultPlan", {month: fmtMonth(cur.m, cur.y)}));
 }
-function copyBudgetFromPrev(){
+async function copyBudgetFromPrev(){
   var d = new Date(cur.y, cur.m - 1, 1);
   var prev = DB.months[keyOf(d.getFullYear(), d.getMonth())];
   if(!prev){ toast(t("toast.noPrev"), true); return; }
-  if(!confirm(t("confirm.copy", {month: fmtMonth(d.getMonth(), d.getFullYear())}))) return;
+  if(!(await askConfirmation(t("confirm.copy", {month: fmtMonth(d.getMonth(), d.getFullYear())})))) return;
   var mm = getMonth(cur.y, cur.m, true);
   mm.plan = {};
   DB.cats.forEach(function(c){ mm.plan[c.id] = num(prev.plan[c.id]); });
@@ -6825,9 +7059,9 @@ function renderUsers(){
    second, explicit confirmation that names the email */
 function sheetBase(){
   var ov = document.createElement("div");
-  ov.style.cssText = "position:fixed;inset:0;background:rgba(2,6,23,.6);z-index:92;display:flex;align-items:flex-end;justify-content:center;padding:14px";
+  ov.className = "sheet budget-compact budget-users";
   var box = document.createElement("div");
-  box.style.cssText = "background:var(--card);color:var(--text);border-radius:18px;padding:16px;width:100%;max-width:480px;box-shadow:var(--shadow)";
+  box.className = "box";
   ov.appendChild(box);
   document.body.appendChild(ov);
   function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
@@ -6837,7 +7071,7 @@ function sheetBase(){
 function openUserMenu(em){
   var sh = sheetBase(), box = sh.box;
   box.innerHTML =
-    '<div style="font-weight:600;margin-bottom:2px;direction:ltr;text-align:start">'+esc(em)+'</div>'+
+    '<h3 class="budget-panel-title"><bdi dir="ltr">'+esc(em)+'</bdi></h3>'+
     '<div style="color:var(--muted);margin-bottom:14px">'+esc(t("set.usersHint"))+'</div>'+
     '<button type="button" class="btn ghost" id="uRemove" style="margin-top:0;color:var(--out)">'+esc(t("users.removeEmail"))+'</button>'+
     '<button type="button" class="btn ghost" id="uCancel" style="margin-top:10px">'+esc(t("act.cancel"))+'</button>';
@@ -6847,9 +7081,9 @@ function openUserMenu(em){
 function confirmUserRemove(em){
   var sh = sheetBase(), box = sh.box;
   box.innerHTML =
-    '<div style="font-weight:600;margin-bottom:6px">'+esc(t("users.removeTitle", {email: em}))+'</div>'+
+    '<h3 class="budget-panel-title">'+esc(t("users.removeTitle", {email: em}))+'</h3>'+
     '<div style="color:var(--muted);margin-bottom:14px">'+esc(t("users.removeBody"))+'</div>'+
-    '<button type="button" class="btn" id="uYes" style="margin-top:0;background:var(--out);border-color:var(--out)">'+esc(t("act.remove"))+'</button>'+
+    '<button type="button" class="btn danger" id="uYes" style="margin-top:0">'+esc(t("act.remove"))+'</button>'+
     '<button type="button" class="btn ghost" id="uNo" style="margin-top:10px">'+esc(t("act.cancel"))+'</button>';
   box.querySelector("#uNo").onclick = sh.close;
   box.querySelector("#uYes").onclick = function(){
@@ -6891,16 +7125,15 @@ function addSubCategory(parentId){
 /* one small editor for every planned amount */
 function askAmount(opts, cb){
   var ov = document.createElement("div");
-  ov.style.cssText = "position:fixed;inset:0;background:rgba(2,6,23,.6);z-index:90;display:flex;align-items:flex-end;justify-content:center;padding:14px";
+  ov.className = "sheet budget-compact budget-amount";
   var box = document.createElement("div");
-  box.style.cssText = "background:var(--card);color:var(--text);border-radius:18px;padding:16px;width:100%;max-width:480px;box-shadow:var(--shadow)";
+  box.className = "box";
   box.innerHTML =
-    '<div style="margin-bottom:4px">'+esc(opts.title || "")+'</div>'+
-    (opts.sub ? '<div style="color:var(--muted);margin-bottom:12px">'+esc(opts.sub)+'</div>' : '')+
+    '<h3 class="budget-panel-title">'+esc(opts.title || "")+'</h3>'+
+    (opts.sub ? '<div class="budget-panel-sub">'+esc(opts.sub)+'</div>' : '')+
     /* the pad opens empty: what he types is the whole number, and the figure it
        started from is only a grey placeholder so it cannot be appended to */
-    '<input id="askAmt" type="text" inputmode="decimal" autocomplete="off" min="'+(opts.min === undefined ? 0 : opts.min)+'" value="" placeholder="'+esc(fmt(num(opts.value)))+'" '+
-      'style="width:100%;text-align:center;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-variant-numeric:tabular-nums">'+
+    '<input id="askAmt" type="text" inputmode="decimal" autocomplete="off" min="'+(opts.min === undefined ? 0 : opts.min)+'" value="" placeholder="'+esc(fmt(num(opts.value)))+'">'+
     '<div style="display:flex;gap:10px;margin-top:14px">'+
       '<button type="button" class="btn ghost" id="askAmtCancel" style="margin-top:0">'+esc(t("act.cancel"))+'</button>'+
       '<button type="button" class="btn" id="askAmtOk" style="margin-top:0">'+esc(t("act.ok"))+'</button>'+
@@ -6978,7 +7211,7 @@ function openPlanSheet(planId){
        start:keyOf(cur.y, cur.m), state:"planning"};
 
   var ov = document.createElement("div");
-  ov.className = "sheet";
+  ov.className = "sheet budget-installment";
   var box = document.createElement("div");
   box.className = "box";
   box.innerHTML =
@@ -7078,8 +7311,8 @@ function openPlanSheet(planId){
     toast(t("toast.planSaved"));
   };
 }
-function deletePlan(id){
-  if(!confirm(t("plans.deleteAsk"))) return;
+async function deletePlan(id){
+  if(!(await askConfirmation(t("plans.deleteAsk"), true))) return;
   var now = nowMs();
   (DB.plans || []).forEach(function(p){ if(p.id === id){ p.del = 1; p.upd = now; } });
   saveDB(); renderAll(); scheduleSync();
@@ -7179,12 +7412,12 @@ function unusedSeedSource(db){
 }
 function importJSON(file){
   var reader = new FileReader();
-  reader.onload = function(){
+  reader.onload = async function(){
     var obj;
     try { obj = JSON.parse(String(reader.result)); }
     catch(e){ toast(t("toast.badFile"), true); return; }
     if(!obj || (!obj.months && !obj.cats)){ toast(t("toast.badFile"), true); return; }
-    if(!confirm(t("toast.importConfirm"))) return;
+    if(!(await askConfirmation(t("toast.importConfirm")))) return;
     var inc = normalizeDB(obj);
     /* A history import brings ENTRIES ONLY. Plan amounts, planned income and the
        monthly saving / investment are never taken from the file: the plan he set
@@ -7212,11 +7445,11 @@ function importJSON(file){
   reader.onerror = function(){ toast(t("toast.readFail"), true); };
   reader.readAsText(file);
 }
-function clearMonth(){
+async function clearMonth(){
   var mm = getMonth(cur.y, cur.m, false);
   var n = mm ? mm.tx.filter(function(x){ return !x.del; }).length : 0;
   if(!n){ toast(t("toast.alreadyEmpty")); return; }
-  if(!confirm(t("confirm.clear", {n:n, month: fmtMonth(cur.m, cur.y)}))) return;
+  if(!(await askConfirmation(t("confirm.clear", {n:n, month: fmtMonth(cur.m, cur.y)}), true))) return;
   var now = nowMs();
   mm.tx.forEach(function(x){ if(!x.del){ x.del = 1; x.upd = now; } });
   saveDB(); renderAll(); scheduleSync();
@@ -7296,8 +7529,8 @@ function doAuth(kind){
     btn.disabled = false; btn.textContent = old;
   });
 }
-function signOut(){
-  if(!confirm(t("confirm.signOut"))) return;
+async function signOut(){
+  if(!(await askConfirmation(t("confirm.signOut")))) return;
   clearSession();
   showGate(true);
   setSyncStatus("signedout");
@@ -7985,7 +8218,7 @@ async function importExcel(file){
   try {
     var book = await xlsxMonths(await file.arrayBuffer());
     if(!Object.keys(book.months).length){ toast(t("toast.xlsxNone"), true); return; }
-    if(!confirm(t("toast.importConfirm"))) return;
+    if(!(await askConfirmation(t("toast.importConfirm")))) return;
     applyWorkbook(book);
   } catch(e){
     toast(t("toast.badExcel"), true);
@@ -7993,10 +8226,10 @@ async function importExcel(file){
 }
 function importCSV(file){
   var reader = new FileReader();
-  reader.onload = function(){
+  reader.onload = async function(){
     var book = csvMonths(String(reader.result), file.name);
     if(!Object.keys(book.months).length){ toast(t("toast.xlsxNone"), true); return; }
-    if(!confirm(t("toast.importConfirm"))) return;
+    if(!(await askConfirmation(t("toast.importConfirm")))) return;
     applyWorkbook(book);
   };
   reader.onerror = function(){ toast(t("toast.readFail"), true); };
