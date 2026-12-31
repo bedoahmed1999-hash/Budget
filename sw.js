@@ -1,104 +1,71 @@
-/* fitness habit service worker
-   Rule: the page always comes from the network when there is one, so a new upload shows up on the
-   next open. The cache is only a fallback for being offline, and for assets whose URL carries the
-   version. Installing must never be able to fail: every install fetch is guarded, and the 79 animated
-   GIFs are precached here so a card whose picture was never opened still shows offline. */
-const C='fh-v145';
-const CORE=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png',
-  /* v137: only the shell lives here now. Every clip, GIF and chunk is downloaded by the app's own
-     download screen, which reports real bytes - so the same file is never fetched twice. */
-  './images.bundle.js?v=2302352f01b1957faec441845cfd94fd-6','./media.bundle.js?v=154d897caa626e50d60ce2fcc75d5133'];
+/* ميزانية البيت — service worker */
+var CACHE = "family-budget-v64";
+var ASSETS = ["./", "./index.html", "./firebase-config.js", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png",
+              "./cairo-latin.woff2", "./cairo-arabic.woff2", "./cairo-latin-ext.woff2"];
 
-self.addEventListener('install',e=>{
-  e.waitUntil((async()=>{
-    const c=await caches.open(C);
-    /* one failed request must not abort the install and leave the old worker in charge */
-    /* v138: the page has just loaded the shell, so read it from the browser cache instead of
-       pulling the same bytes down a second time. */
-    const put=async u=>{
-      try{ await c.add(new Request(u,{cache:'force-cache'})); return }catch(e){}
-      /* a bad or missing browser-cache entry must never be pinned into the worker's cache */
-      try{ await c.add(new Request(u,{cache:'reload'})); }catch(e){}
-    };
-    await Promise.all(CORE.map(put));
-    await self.skipWaiting();
-  })());
+self.addEventListener("install", function(e){
+  e.waitUntil(
+    caches.open(CACHE).then(function(c){ /* one missing file must not stop the whole app from working offline */
+      return Promise.all(ASSETS.map(function(a){
+        return c.add(new Request(a, {cache:"reload"})).catch(function(){});
+      }));
+    }).then(function(){ return self.skipWaiting(); })
+  );
 });
 
-self.addEventListener('activate',e=>{
-  e.waitUntil((async()=>{
-    const ks=await caches.keys();
-    await Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)));
-    await self.clients.claim();
-  })());
+self.addEventListener("activate", function(e){
+  e.waitUntil(
+    caches.keys().then(function(keys){
+      return Promise.all(keys.map(function(k){ return k === CACHE ? null : caches.delete(k); }));
+    }).then(function(){ return self.clients.claim(); })
+  );
 });
 
-async function keep(req,res){ try{ const c=await caches.open(C); await c.put(req,res); }catch(e){} }
+self.addEventListener("fetch", function(e){
+  var req = e.request;
+  if(req.method !== "GET") return;
+  var url = new URL(req.url);
+  if(url.origin !== self.location.origin) return;   /* Firebase calls go straight to the network */
 
-self.addEventListener('fetch',e=>{
-  const req=e.request;
-  if(req.method!=='GET') return;
-  let url; try{ url=new URL(req.url); }catch(err){ return }
-  if(url.origin!==self.location.origin) return;
-
-  /* the document: from the cache at once when it is there, refreshed in the background, so a
-     second open transfers almost nothing. The refresh means a new upload shows on the next open. */
-  if(req.mode==='navigate'){
-    e.respondWith((async()=>{
-      const hit=(await caches.match(req))||(await caches.match('./index.html'));
-      const net=fetch(req.url,{cache:'no-store',credentials:'same-origin'})
-        .then(res=>{ if(res&&res.ok) keep(req,res.clone()); return res; })
-        .catch(()=>null);
-      if(hit){ e.waitUntil(net.then(()=>{})); return hit; }
-      const res=await net;
-      return res || Response.error();
-    })());
-    return;
-  }
-
-  /* assets whose URL carries ?v= can never go stale: cache first */
-  if(url.searchParams.has('v')){
-    e.respondWith((async()=>{
-      const hit=await caches.match(req);
-      if(hit) return hit;
-      const res=await fetch(req);
-      if(res&&res.ok) keep(req,res.clone());
-      return res;
-    })());
-    return;
-  }
-
-  /* clips are their own files: cache first, so anything opened once still plays in a gym with no signal */
-  if(/\/clip-[^\/]+\.mp4$/.test(url.pathname)){
-    const key=new Request(url.origin+url.pathname);
-    e.respondWith((async()=>{
-      const hit=await caches.match(key);
-      if(hit) return hit;
-      try{
-        const res=await fetch(key,{cache:'no-store'});
-        if(res&&res.ok){ const c=await caches.open(C); await c.put(key,res.clone()); }
+  /* the launcher reads manifest.json when an icon is installed: never serve it
+     from cache, or an old name / old artwork sticks to the home screen */
+  if(/\/manifest\.json$/.test(url.pathname)){
+    e.respondWith(
+      fetch(req).then(function(res){
+        var copy = res.clone();
+        caches.open(CACHE).then(function(c){ c.put("./manifest.json", copy); });
         return res;
-      }catch(err){ return Response.error(); }
-    })());
+      }).catch(function(){ return caches.match("./manifest.json"); })
+    );
     return;
   }
 
-  /* everything else: network first, cache as the fallback */
-  e.respondWith((async()=>{
-    try{
-      const res=await fetch(req);
-      if(res&&res.ok) keep(req,res.clone());
-      return res;
-    }catch(err){
-      return (await caches.match(req)) || Response.error();
-    }
-  })());
+  /* open from the phone at once, then fetch the newer copy for next time */
+  var key = req.mode === "navigate" ? "./index.html" : req;
+  function load(){ return fetch(req.mode === "navigate" ? new Request(req.url, {cache:"no-cache"}) : req)
+    .then(function(res){
+      if(!res.ok) return res;
+      var copy = res.clone();
+      return caches.open(CACHE).then(function(c){ return c.put(key, copy); }).then(function(){ return res; });
+    }); }
+  var update = req.mode === "navigate" || /firebase-config\.js$/.test(url.pathname);
+  e.respondWith(
+    caches.match(key).then(function(hit){
+      if(hit){
+        if(update) e.waitUntil(load().catch(function(){}));
+        return hit;
+      }
+      return load();
+    })
+  );
 });
 
-self.addEventListener('notificationclick',e=>{
+/* tapping a notification opens the app */
+self.addEventListener("notificationclick", function(e){
   e.notification.close();
-  e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{
-    for(const c of list){ if('focus' in c) return c.focus(); }
-    return clients.openWindow('./');
-  }));
+  e.waitUntil(
+    self.clients.matchAll({type:"window", includeUncontrolled:true}).then(function(list){
+      return list.length ? list[0].focus() : self.clients.openWindow("./index.html");
+    })
+  );
 });
